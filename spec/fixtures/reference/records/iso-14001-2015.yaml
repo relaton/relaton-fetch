@@ -1,0 +1,61 @@
+---
+id: ISO140012015
+schema_version: v1.5.6
+fetched: '2026-12-24'
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Environmental management systems - Requirements with guidance for use
+  type: title-main
+  format: text/plain
+- language: en
+  script: Latn
+  content: Environmental management systems - Requirements with guidance for use
+  type: main
+  format: text/plain
+source:
+- type: src
+  content: https://www.iso.org/standard/60857.html
+docidentifier:
+- content: ISO 14001:2015
+  type: ISO
+  primary: true
+docnumber: '14001'
+date:
+- type: published
+  at: '2015'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: International Organization for Standardization
+    abbreviation:
+      content: ISO
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: '60'
+  substage:
+    content: '60'
+copyright:
+- from: '2015'
+  owner:
+  - organization:
+      name:
+      - content: International Organization for Standardization
+      abbreviation:
+        content: ISO
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: international-standard
+  flavor: iso
+  structuredidentifier:
+    type: ISO
+    project_number:
+      content: ISO 14001

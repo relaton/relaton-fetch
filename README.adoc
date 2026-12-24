@@ -1,0 +1,123 @@
+= relaton-fetch
+
+Producer side of relaton: the crawlers, scrapers and index builders that fill
+the `relaton-data-*` repositories.
+
+`relaton-fetch` exists **only** to populate the `relaton-data-*` repositories.
+It depends on `relaton` (the bibliographic models and `Relaton::Index`) and on
+`pubid` (the structured identifier grammars); `relaton` never depends on it.
+The dependency direction is one-way and is not negotiable
+(link:docs/architecture.md[architecture]).
+
+== Install (bootstrap)
+
+The gem is not published yet: `VERSION` is `0.0.0` and the first release number
+is the owner's decision. Data repositories use it from git during bootstrap:
+
+[source,ruby]
+----
+# Gemfile
+gem "relaton", git: "https://github.com/relaton/relaton.git", branch: "main"
+gem "relaton-fetch", git: "https://github.com/relaton/relaton-fetch.git", branch: "main"
+----
+
+Once a release carries the framework, the gemspec's bounded constraint
+(`~> 0.1`, `>= 0.1.0`) resolves it and the Gemfile line goes away.
+
+== What it does
+
+A *dataset* is one adapter: a file under `lib/relaton-fetch/adapters/` plus one
+`autoload` line. The adapter declares what its dataset is and how to read its
+standards body; everything else is the shared pipeline and is never edited for a
+flavor:
+
+[source,ruby]
+----
+module Relaton
+  module Fetch
+    module Adapters
+      class Cen < Adapter
+        dataset "cen"                  # the relaton-data-cen repository
+        pubid_flavor :CenCenelec       # the pubid Identifier that parses its ids
+        display "CEN"
+        source_url "https://standards.cencenelec.eu"
+        extra_options({ "committee" => "restrict to one TC_CODE_LIST value" })
+
+        def enumerate(ctx)   # -> Enumerable of Record (the catalogue walk)
+        def fetch(record, ctx) # -> Document (one record)
+      end
+    end
+  end
+end
+----
+
+The pipeline: `prepare` → `enumerate` → `fetch` (a worker pool) → `validate` →
+store write (atomic, under `data/`) → prune (guarded, with tombstones) →
+`after_crawl` → `IndexBuilder` (the `index-vN` yaml, its zip, its release
+manifest, and optionally the legacy `index-v1`) → run report. One bad record
+never stops a crawl: it is counted, listed and warned about.
+
+Three crawl modes cover the fleet:
+
+[cols="1,3"]
+|===
+| `:enumerable` | record at a time (default): CEN, BSI, GB, WMO, EVS, …
+| `:passthrough` | bulk: one synthetic record per declared source; `fetch` calls the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`, which writes `data/` itself
+| `:index_only` | no crawl: the run is an index build over `data/` (IHO, EASC, GOST, IALA, OIML, Adobe)
+|===
+
+== Use
+
+[source,sh]
+----
+bundle exec relaton-fetch list              # the datasets this gem can crawl
+bundle exec relaton-fetch cen               # crawl into the current directory (the data repo root)
+bundle exec relaton-fetch cen --limit 50    # a partial crawl: prunes nothing
+bundle exec relaton-fetch index cen --output ../relaton-data-cen
+bundle exec relaton-fetch check cen         # round-trip every record through its model
+bundle exec relaton-fetch version
+----
+
+Every command and flag is in link:docs/cli.md[the CLI reference].
+
+== The data-repo contract in brief
+
+Inside the output repository (a `relaton-data-*` repo) the gem owns:
+
+[source]
+----
+data/<slug>.yaml              one Relaton record per file (the gem writes these)
+index-vN.yaml                 the machine index (structured pubid rows)
+index-vN.zip                  the artifact consumers download
+index-vN.release.json         its release manifest (sha256, bytes, count, …)
+index-v1.yaml / .zip          the legacy index, only when the adapter derives it
+provenance.json               which revision produced this corpus, when, by which run
+crawl-report.json             the run's counts, timings, failures and unindexed ids
+tombstones.yaml               the documents a prune removed
+.relaton-fetch-stage.txt      every path the run produced — `xargs git add` it
+----
+
+*Nothing is written outside the output directory.* The shared crawler workflow
+only does `skip_commit`, the "branch moved" guard and `git push`; it no longer
+owns provenance, tombstones, the report, the zip or the release manifest — the
+gem does. See link:docs/data-repo-contract.md[the data-repo contract] for the
+schemas and the rules.
+
+== Adding a flavor
+
+One adapter file, one `autoload` line, one spec with the shared examples, one
+doc page, one data repository. The step-by-step — with a worked CEN example —
+is link:docs/adding-a-flavor.md[adding a flavor].
+
+== Documentation
+
+* link:docs/architecture.md[Architecture] — the pipeline, the Context object, the modes, the error taxonomy, the dependency direction
+* link:docs/adding-a-flavor.md[Adding a flavor] — the checklist and the worked example
+* link:docs/data-repo-contract.md[The data-repo contract] — layout, index naming, provenance/report/manifest schemas, ownership
+* link:docs/cli.md[The CLI] — every command and flag
+* link:docs/adapters/README.md[Adapters] — the per-dataset notes (the spec-only reference adapter is the one shipped today)
+* link:CLAUDE.md[CLAUDE.md] — the invariants this repository is held to
+
+== Licence
+
+BSD-2-Clause (see `LICENSE`).

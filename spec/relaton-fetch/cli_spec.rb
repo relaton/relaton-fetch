@@ -1,0 +1,168 @@
+# frozen_string_literal: true
+
+RSpec.describe Relaton::Fetch::CLI do
+  def run(*argv)
+    described_class.start(argv)
+  end
+
+  describe "list" do
+    it "prints the datasets it can crawl" do
+      expect { run("list") }.to output(/DATASET\s+DISPLAY/).to_stdout
+    end
+
+    it "hides a spec-only adapter" do
+      expect { run("list") }.not_to output(/reference/).to_stdout
+    end
+
+    it "shows a spec-only adapter under --all" do
+      expect { run("list", "--all") }.to output(/reference/).to_stdout
+    end
+  end
+
+  describe "version" do
+    it "prints the gem version" do
+      expect { run("version") }.to output(/#{Regexp.escape(Relaton::Fetch::VERSION)}/).to_stdout
+    end
+  end
+
+  describe "an unknown dataset" do
+    it "exits non-zero" do
+      status = nil
+      begin
+        run("nope")
+      rescue SystemExit => e
+        status = e.status
+      end
+
+      expect(status).to eq(1)
+    end
+
+    it "prints the datasets that do exist" do
+      expect do
+        begin
+          run("nope")
+        rescue SystemExit
+          nil
+        end
+      end.to output(/unknown dataset `nope`.*Available datasets/m).to_stderr
+    end
+  end
+
+  describe "help" do
+    it "lists the uniform flags and the dataset's own options" do
+      expect { run("crawl", "reference", "--help") }
+        .to output(/\[--output=OUTPUT\].*\[--limit=N\].*\[--resume\].*\[--skip-existing\].*\[--force\]/m).to_stdout
+      expect { run("crawl", "reference", "--help") }
+        .to output(/\[--index-name=INDEX_NAME\].*\[--no-index\].*\[--dry-run\].*\[--fixture=FIXTURE\]/m).to_stdout
+    end
+
+    it "names the dataset's declared positional arguments" do
+      expect { run("crawl", "reference", "--help") }
+        .to output(/Crawl the Reference/).to_stdout
+    end
+  end
+
+  describe "crawl" do
+    it "crawls the reference adapter into --output" do
+      expect do
+        run("reference", "--output", output_root, "--fixture", reference_fixture, "--delay", "0")
+      end.to output(/crawled reference: 11 written/).to_stdout
+      expect(output_files).to include("crawl-report.json", "index-v2.yaml", "provenance.json")
+    end
+
+    it "takes the dataset in the first position (the fleet's fetch command)" do
+      expect do
+        run("reference", "--output", output_root, "--fixture", reference_fixture,
+            "--delay", "0", "--limit", "2")
+      end.to output(/2 written/).to_stdout
+      expect(Dir[File.join(output_root, "data", "*.yaml")].size).to eq(2)
+    end
+
+    it "honours --no-index" do
+      expect do
+        run("crawl", "reference", "--output", output_root, "--fixture", reference_fixture,
+            "--delay", "0", "--no-index")
+      end.to output(/crawled reference/).to_stdout
+      expect(Dir[File.join(output_root, "index-v*")]).to be_empty
+    end
+  end
+
+  describe "positionals" do
+    # The Registry reads the Adapters namespace, so the adapter under test is
+    # registered there for the length of the example.
+    around do |example|
+      Relaton::Fetch::Adapters.const_set(:SecretiveFixture, SpecAdapters::Secretive)
+      example.run
+    ensure
+      Relaton::Fetch::Adapters.module_eval { remove_const(:SecretiveFixture) }
+    end
+
+    it "refuses a crawl whose required positional is missing" do
+      expect do
+        begin
+          run("secretive", "--output", output_root)
+        rescue SystemExit
+          nil
+        end
+      end.to output(/missing required argument\(s\): TOKEN/).to_stderr
+    end
+
+    it "passes the declared positionals to the adapter, in declaration order" do
+      adapter = SpecAdapters::Secretive.new
+      ctx = Relaton::Fetch::Context.build(
+        adapter,
+        { output: output_root, positionals: { "MODE" => "full", "TOKEN" => "ghp_x" } },
+        logger: spec_logger,
+      )
+
+      expect(ctx.positional("MODE")).to eq("full")
+      expect(ctx.positional("TOKEN")).to eq("ghp_x")
+    end
+
+    it "splits a secrets.args string carrying several positionals" do
+      # iec receives `mode KEY SECRET` as ONE space-separated string from the
+      # shared workflow; each word maps to the next declared positional.
+      values = described_class.new.positionals_for(SpecAdapters::Secretive, ["full ghp_x"])
+      expect(values.keys).to eq(%w[MODE TOKEN])
+      expect(values.values).to eq(["full", "ghp_x"])
+    end
+  end
+
+  describe "index" do
+    it "rebuilds the index over data/ without crawling" do
+      FileUtils.mkdir_p(File.join(output_root, "data"))
+      File.write(File.join(output_root, "data", "iso-9001-2015.yaml"),
+                 SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+
+      expect { run("index", "reference", "--output", output_root) }
+        .to output(/built .*index-v2.yaml \(1 rows\)/).to_stdout
+      expect(File.exist?(File.join(output_root, "index-v2.yaml"))).to be(true)
+    end
+  end
+
+  describe "check" do
+    it "passes on a clean corpus" do
+      FileUtils.mkdir_p(File.join(output_root, "data"))
+      File.write(File.join(output_root, "data", "iso-9001-2015.yaml"),
+                 SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+
+      expect { run("check", "reference", "--output", output_root) }
+        .to output(/1 records checked, 0 failed/).to_stdout
+    end
+
+    it "fails on a mutated record, reporting the file and the field" do
+      FileUtils.mkdir_p(File.join(output_root, "data"))
+      path = File.join(output_root, "data", "iso-9001-2015.yaml")
+      File.write(path, SpecAdapters.iso_item("ISO 9001:2015").to_yaml.sub(/^docnumber: .*/, "docnumber: 9001"))
+
+      expect { run("check", "reference", "--output", output_root) }.to raise_error(SystemExit)
+      expect do
+        begin
+          run("check", "reference", "--output", output_root)
+        rescue SystemExit
+          nil
+        end
+      end.to output(/data\/iso-9001-2015\.yaml: docnumber/).to_stderr
+    end
+  end
+end

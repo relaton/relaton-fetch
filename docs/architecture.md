@@ -1,0 +1,191 @@
+# Architecture
+
+`relaton-fetch` is the producer side of relaton's fetch/client split
+(relaton/relaton#873, #861). It populates `relaton-data-*` repositories; it
+never reads one.
+
+## Dependency direction
+
+```
+relaton-fetch  ──▶  relaton   (models: Relaton::Bib, the flavor Item classes; Relaton::Index)
+               ──▶  pubid     (the flavor Identifier grammars)
+
+relaton        ──✗   relaton-fetch      (never — not a dependency, not an optional require)
+```
+
+* `relaton-fetch` may depend on `relaton` and `pubid`; `relaton` must **never**
+  depend on `relaton-fetch`. A consumer of the data (the `relaton` gem) reads
+  the index and the records; it has no business loading a crawler.
+* A change that would put anything from this gem into `relaton` is a design
+  error, not a convenience.
+* Data repositories depend on both.
+
+## Files
+
+```
+lib/relaton-fetch.rb            entry point: one autoload line per component
+lib/relaton-fetch/
+  version.rb                    VERSION = "0.0.0" (unreleased placeholder)
+  errors.rb                     Errors::Error and the taxonomy
+  adapter.rb                    Adapter: the declaration DSL + the template method #run
+  context.rb                    Context: one crawl's state (options, store, http, pacer, …)
+  record.rb                     Record: one catalogue row
+  document.rb                   Document: a built item + where it came from
+  provenance.rb                 Provenance: provenance.json
+  store.rb                      Store: atomic YAML store over data/, tombstones
+  index_builder.rb              IndexBuilder: index-vN.yaml + .zip + .release.json (+ index-v1)
+  checker.rb                    Checker: the check_data round-trip validator
+  http.rb                       HTTP: Net::HTTP agent (timeouts, retries, Retry-After, per-host pacing)
+  telemetry.rb                  Telemetry: counters, timings, errors by kind, crawl-report.json
+  registry.rb                   Registry: dataset slug => adapter class (reads Adapters' autoloads)
+  cli.rb                        CLI: Thor commands (bin/relaton-fetch)
+  adapters.rb                   one autoload line per adapter
+  adapters/<flavor>.rb          a dataset
+  pacing.rb  pacing/pacer.rb  pacing/governor.rb
+  workers.rb workers/pool.rb
+```
+
+Nothing in this gem holds **module-level state**: no `@@` variables, no
+mutable module constants, no singletons. Everything a crawl needs is a field of
+the `Context` the run was given. Two crawls in one process — or two Ractors
+with one context each — share nothing:
+
+```ruby
+ctx_a = Relaton::Fetch::Context.build(adapter_a, output: "a")
+ctx_b = Relaton::Fetch::Context.build(adapter_b, output: "b")
+# ctx_a.telemetry, ctx_a.pacer, ctx_a.governor, ctx_a.store, ctx_a.http
+# are all distinct objects from ctx_b's.
+```
+
+The one deliberate exception lives in the CLI process: `CLI.start` declares an
+adapter's own flags onto the Thor command before dispatch (the option set
+depends on the dataset on the command line). It is a one-shot process's
+class-level state, it touches no crawl state, and it is why the CLI is the only
+place allowed to mutate a class.
+
+## The Context
+
+`Relaton::Fetch::Context` is what the pipeline hands to every step:
+
+| field | what it is |
+|---|---|
+| `adapter` | the adapter instance running this crawl (its instance handle: a multi-source adapter keeps its session here) |
+| `options` | `Context::Options` — the uniform flags, plus `extra` (the adapter's own) and `positionals` |
+| `output_dir` | the output repository root (absolute) |
+| `store` | `Store` over `<output_dir>/data` and the run's artifacts |
+| `http` | `HTTP` agent (pacer + governor wired in) |
+| `pacer` | `Pacing::Pacer` — one shared request timeline for the whole pool |
+| `governor` | `Pacing::Governor` — one shared cooldown ladder for the whole pool |
+| `telemetry` | `Telemetry` — counters, timings, errors by kind, the report |
+| `logger` | the crawl's `Logger` |
+| `run_id`, `run_attempt`, `repository`, `source_revision`, `workflow`, `command` | the run's identity (from the GitHub Actions environment; a local run gets a clock-derived id) |
+| `positionals` | the declared positional arguments, by name; `ctx.positional("TOKEN")` |
+| `started_at` | when the context was built (`prune_unwritten` compares mtimes against it) |
+
+Secrets are declared, never inferred: `positional "TOKEN", secret: true` puts
+the value in `ctx.secrets`; `ctx.mask(text)` replaces each of them with `***`;
+the context installs itself as the telemetry's masker, so every log line,
+annotation and report entry is masked.
+
+`ctx.run_subprocess(cmd, env:, gemfile:)` runs a child with
+`Bundler.with_unbundled_env` and, when `gemfile:` is given, `BUNDLE_GEMFILE`
+pointing at a child Gemfile. It exists for one reason: a dataset whose legacy
+`index-v1` rows need **pubid v1** cannot load it in-process (its constants
+collide with the v2 ones already loaded), so it spawns a child. The base class
+never loads pubid v1.
+
+## The pipeline
+
+`Adapter#run(ctx)` is a template method. **Subclasses never override it** —
+they override steps:
+
+```
+prepare(ctx)                     open sessions, clone an input repo, read a cache
+  ↓
+enumerate(ctx)                   -> Enumerable<Record>          (the catalogue walk)
+  ↓  --since filter, --limit cut
+fetch(record, ctx)               -> Document      (Workers::Pool, --workers; :enumerable)
+  ↓  validate(doc, ctx)          default: round-trip + row identity + pubid parse
+  ↓  before_write(doc, ctx)      last look at a document
+store                            atomic write under data/ (resume / skip-existing / force)
+  ↓
+prune                            guard policy, tombstones (complete crawls only)
+  ↓
+after_crawl(ctx)                 close sessions, merge a static tree, stage a cursor file
+  ↓
+IndexBuilder                     index-vN.yaml, .zip, .release.json (+ index-v1 when declared)
+  ↓
+provenance.json, crawl-report.json, .relaton-fetch-stage.txt
+```
+
+`--dry-run` writes nothing at all: no record, no index, no report.
+
+### Modes
+
+| mode | `enumerate` | `fetch` | how the pipeline counts |
+|---|---|---|---|
+| `:enumerable` (default) | the adapter's catalogue rows | builds one `Document` | per record: validate, store write, prune by name |
+| `:passthrough` | one synthetic `Record` per declared `sources` entry | calls the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`; the fetcher writes `data/` itself | from the filesystem: the `data/` snapshot before and after each source; `validate_corpus(ctx)` afterwards |
+| `:index_only` | nothing, by design | never called | the index build over what `data/` already holds |
+
+`crawl false` goes further: neither `prepare`, `enumerate` nor `after_crawl`
+runs — the run is only an index build (or nothing at all when the adapter also
+declares no `index_name`).
+
+A passthrough source that raises is counted and listed; the next source still
+runs. `prune_unwritten true` deletes the `data/` files this run did not write
+(mtime older than `ctx.started_at`), under the same guard policy as pruning.
+
+### Pruning
+
+`prune :guard` (the default) deletes the records a *complete* crawl did not
+see, but refuses to delete more than 10% of the existing corpus without
+`--force`. A crawl with `--limit` or `--since` is partial and prunes nothing.
+Every deletion writes a `tombstones.yaml` entry (unless `tombstones false`).
+
+### Name collisions
+
+`file_name_for(doc)` must be deterministic and unique for the corpus. The
+default slugs the printed id the CEN way (`"EN 285:2015+A1:2021"` →
+`en-285-2015-plus-a1-2021`). If two different designations slug to the same
+name, the first keeps the bare name and the second takes a digest of its own
+id (`<name>-<sha256(id)[0,8]>`), counted as `collisions`. A corpus whose
+designations collide should override `file_name_for` to be injective.
+
+## The error taxonomy
+
+Every error is a `Relaton::Fetch::Errors::Error`.
+
+| class | means | the pipeline's reaction |
+|---|---|---|
+| `UpstreamError` | a transport failure or a 4xx/5xx (`status`, `url`) | retried when 408/5xx; then the record is counted as failed and the crawl continues |
+| `Throttled < UpstreamError` | 429, with `retry_after` | opens the shared governor cooldown; retried after the hint; the crawl stops once the governor gives up |
+| `UpstreamChanged` | the page or API shape changed | never retried; a record failure |
+| `ValidationError` | the document does not round-trip, is not the row's document, or has no docidentifier (`field`) | a record failure |
+| `IndexBuildError` | no index could be produced at all | fatal — there is nothing to publish |
+| `UnknownDataset` | `relaton-fetch <slug>` named no adapter | the CLI prints the dataset list and exits non-zero |
+
+**One bad record never stops a crawl.** `fetch`, `validate` and
+`before_write` are wrapped per record: a raise is counted
+(`records_failed`), listed in the report and warned — never propagated. An
+error in the pipeline itself (an `IndexBuildError`, a broken enumeration, a
+governor give-up) is not swallowed.
+
+## Politeness
+
+* `Pacing::Pacer` — the whole pool starts at most one request per `--delay`
+  seconds, by reserving a slot on a shared timeline (a host's latency counts
+  toward the gap, it is not added on top). Idle time never banks up slots.
+* `Pacing::Governor` — one shared cooldown: 60 s, 120 s, 240 s, 480 s, capped
+  at 15 min; a server `Retry-After` raises the floor; after 5 consecutive
+  rounds with no success the crawl latches "given up" and stops.
+* `HTTP` — Net::HTTP with open/read timeouts, retries honouring `Retry-After`,
+  a per-host gate that serializes same-host request starts (responses are
+  awaited concurrently, so workers hide latency but never raise the rate), and
+  an identifying User-Agent (`relaton-fetch/<version> (+…)`).
+
+## The output contract
+
+Everything a run writes stays inside the output directory. The Store builds
+every path from its root and rejects a name that would escape it. See
+[data-repo-contract.md](data-repo-contract.md).

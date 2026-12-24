@@ -1,0 +1,61 @@
+---
+id: ISO223012019
+schema_version: v1.5.6
+fetched: '2026-12-24'
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Security and resilience - Business continuity management systems - Requirements
+  type: title-main
+  format: text/plain
+- language: en
+  script: Latn
+  content: Security and resilience - Business continuity management systems - Requirements
+  type: main
+  format: text/plain
+source:
+- type: src
+  content: https://www.iso.org/standard/75106.html
+docidentifier:
+- content: ISO 22301:2019
+  type: ISO
+  primary: true
+docnumber: '22301'
+date:
+- type: published
+  at: '2019'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: International Organization for Standardization
+    abbreviation:
+      content: ISO
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: '60'
+  substage:
+    content: '60'
+copyright:
+- from: '2019'
+  owner:
+  - organization:
+      name:
+      - content: International Organization for Standardization
+      abbreviation:
+        content: ISO
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: international-standard
+  flavor: iso
+  structuredidentifier:
+    type: ISO
+    project_number:
+      content: ISO 22301

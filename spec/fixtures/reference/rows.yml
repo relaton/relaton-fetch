@@ -1,0 +1,63 @@
+---
+# The reference adapter's catalogue: the rows it enumerates. Each row names the
+# record fixture its `fetch` reads (records/<file>), or carries `fail`, which
+# makes the fetch raise — the pipeline's "one bad record never stops a crawl"
+# case.
+#
+#   iso-tr-12345-rev.yaml   a real record whose primary docidentifier the ISO
+#                           grammar cannot read: written to data/, left out of
+#                           index-v2, and listed in crawl-report.json
+#   ISO 99999:2026          no fixture at all: its fetch fails, it is counted
+#                           and reported, and the crawl finishes
+#
+# `updated_at` is what `--since` filters on, so the dates are spread across
+# years on purpose.
+rows:
+- id: ISO 9001:2015
+  url: https://www.iso.org/standard/62085.html
+  updated_at: 2015-09-15
+  file: iso-9001-2015.yaml
+- id: ISO 14001:2015
+  url: https://www.iso.org/standard/60857.html
+  updated_at: 2015-11-15
+  file: iso-14001-2015.yaml
+- id: ISO 55001:2014
+  url: https://www.iso.org/standard/55088.html
+  updated_at: 2014-01-20
+  file: iso-55001-2014.yaml
+- id: ISO 13485:2016
+  url: https://www.iso.org/standard/59752.html
+  updated_at: 2016-03-01
+  file: iso-13485-2016.yaml
+- id: ISO/IEC 27001:2022
+  url: https://www.iso.org/standard/27001
+  updated_at: 2022-10-27
+  file: iso-iec-27001-2022.yaml
+- id: ISO 22000:2018
+  url: https://www.iso.org/standard/65479.html
+  updated_at: 2018-06-19
+  file: iso-22000-2018.yaml
+- id: ISO 31000:2018
+  url: https://www.iso.org/standard/65694.html
+  updated_at: 2018-02-13
+  file: iso-31000-2018.yaml
+- id: ISO 50001:2018
+  url: https://www.iso.org/standard/69426.html
+  updated_at: 2018-08-21
+  file: iso-50001-2018.yaml
+- id: ISO 45001:2018
+  url: https://www.iso.org/standard/63787.html
+  updated_at: 2018-03-12
+  file: iso-45001-2018.yaml
+- id: ISO 22301:2019
+  url: https://www.iso.org/standard/75106.html
+  updated_at: 2019-10-30
+  file: iso-22301-2019.yaml
+- id: ISO TR 12345 rev
+  url: https://www.iso.org/standard/12345
+  updated_at: 2024-05-06
+  file: iso-tr-12345-rev.yaml
+- id: ISO 99999:2026
+  url: https://www.iso.org/standard/99999
+  updated_at: 2026-02-02
+  fail: the detail page has no results table any more

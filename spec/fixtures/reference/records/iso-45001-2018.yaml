@@ -1,0 +1,63 @@
+---
+id: ISO450012018
+schema_version: v1.5.6
+fetched: '2026-12-24'
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Occupational health and safety management systems - Requirements with guidance
+    for use
+  type: title-main
+  format: text/plain
+- language: en
+  script: Latn
+  content: Occupational health and safety management systems - Requirements with guidance
+    for use
+  type: main
+  format: text/plain
+source:
+- type: src
+  content: https://www.iso.org/standard/63787.html
+docidentifier:
+- content: ISO 45001:2018
+  type: ISO
+  primary: true
+docnumber: '45001'
+date:
+- type: published
+  at: '2018'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: International Organization for Standardization
+    abbreviation:
+      content: ISO
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: '60'
+  substage:
+    content: '60'
+copyright:
+- from: '2018'
+  owner:
+  - organization:
+      name:
+      - content: International Organization for Standardization
+      abbreviation:
+        content: ISO
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: international-standard
+  flavor: iso
+  structuredidentifier:
+    type: ISO
+    project_number:
+      content: ISO 45001

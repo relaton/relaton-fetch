@@ -1,0 +1,39 @@
+---
+id: ISOTR12345rev
+schema_version: v1.5.6
+fetched: '2026-12-24'
+type: standard
+title:
+- language: en
+  script: Latn
+  content: A draft the grammar cannot read
+  type: title-main
+  format: text/plain
+source:
+- type: src
+  content: https://www.iso.org/standard/12345
+docidentifier:
+- content: ISO TR 12345 rev
+  type: ISO
+  primary: true
+docnumber: '12345'
+date:
+- type: published
+  at: '2024'
+language:
+- en
+script:
+- Latn
+copyright:
+- from: '2024'
+  owner:
+  - organization:
+      name:
+      - content: International Organization for Standardization
+      abbreviation:
+        content: ISO
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: technical-report
+  flavor: iso

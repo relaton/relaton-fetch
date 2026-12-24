@@ -1,0 +1,40 @@
+# Gem build artifacts
+*.gem
+pkg/
+
+# Bundler
+.bundle/
+vendor/bundle/
+# Libraries resolve their own bundles: a committed lock pins consumers.
+Gemfile.lock
+
+# RSpec
+.rspec_status
+spec/examples.txt
+spec/**/examples.txt
+
+# Coverage
+coverage/
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Local agent/tooling state
+.claude/settings.local.json
+.claude/worktrees/
+
+# Rubocop URL-inherit cache (created when inherit_from points at a URL)
+.rubocop-http*
+
+# A local crawl's output (never committed from a library repo)
+data/
+crawl-report.json
+index-v*.yaml
+index-v*.zip
+index-v*.release.json
+tombstones.yaml
+provenance.json
