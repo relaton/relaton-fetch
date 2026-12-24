@@ -1,0 +1,151 @@
+# frozen_string_literal: true
+
+#
+# Adapter classes the specs declare for themselves — the modes, the secrets,
+# the collision case — so an edge of the contract can be exercised without a
+# real dataset. They live OUTSIDE `Relaton::Fetch::Adapters`, so the Registry
+# (which reads that namespace's constants) never sees them: a spec adapter
+# cannot leak into `relaton-fetch list`.
+#
+module SpecAdapters
+  ISO_FIXTURE = File.expand_path("../fixtures/reference/records/iso-9001-2015.yaml", __dir__)
+
+  # An ISO item whose primary docidentifier is the given designation.
+  def self.iso_item(printed)
+    item = ::Relaton::Iso::Item.from_yaml(File.read(ISO_FIXTURE, encoding: "UTF-8"))
+    item.docidentifier = [::Relaton::Iso::Docidentifier.new(content: printed, type: "ISO", primary: true)]
+    item
+  end
+
+  # Declares positionals, one of them a secret.
+  class Secretive < Relaton::Fetch::Adapter
+    dataset "secretive"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Secretive"
+    positional "MODE", desc: "full or top_up"
+    positional "TOKEN", desc: "the access token", secret: true, required: true
+
+    def enumerate(ctx)
+      []
+    end
+  end
+
+  # Passthrough: one synthetic record per source; the "flavor fetcher" writes
+  # data/ itself, as a wrapped flavor's DataFetcher does.
+  class Bulk < Relaton::Fetch::Adapter
+    dataset "bulk"
+    mode :passthrough
+    sources "alpha", { "beta" => "data/projects" }
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Bulk"
+    source_url "https://example.invalid/bulk"
+
+    def fetch(record, ctx)
+      source = record.raw["source"]
+      target = source == "beta" ? ctx.store.dir : File.join(ctx.store.dir, "projects")
+      FileUtils.mkdir_p(target)
+      printed = source == "beta" ? "ISO 27001:2022" : "ISO 9001:2015"
+      File.write(File.join(target, "#{source}.yaml"), SpecAdapters.iso_item(printed).to_yaml)
+    end
+
+    def validate_corpus(ctx)
+      return unless ctx.store.count.zero?
+
+      raise Relaton::Fetch::Errors::ValidationError.new("nothing was written", field: :corpus)
+    end
+  end
+
+  # Index-only: enumerate yields nothing by design; the run is an index build.
+  class IndexOnly < Relaton::Fetch::Adapter
+    dataset "index-only-fixture"
+    mode :index_only
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Index only"
+  end
+
+  # No crawl at all — not even prepare/after_crawl.
+  class NoCrawl < Relaton::Fetch::Adapter
+    dataset "no-crawl-fixture"
+    crawl false
+    index_name nil
+  end
+
+  # A non-relaton source: no pubid flavor, no index, no model.
+  class Raw < Relaton::Fetch::Adapter
+    dataset "raw-fixture"
+    item_class nil
+    index_name nil
+    display "Raw extractor"
+
+    def enumerate(ctx)
+      []
+    end
+
+    def fetch(record, ctx)
+      raise NotImplementedError
+    end
+  end
+
+  # Two designations that slug to the same file name.
+  class Colliding < Relaton::Fetch::Adapter
+    dataset "colliding-fixture"
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Colliding"
+
+    def enumerate(ctx)
+      ["ISO 1000:2015", "ISO-1000:2015"].map { |id| Relaton::Fetch::Record.new(id: id) }
+    end
+
+    def fetch(record, ctx)
+      Relaton::Fetch::Document.new(item: SpecAdapters.iso_item(record.printed_id),
+                                   fetched_at: Date.today, source_url: record.url)
+    end
+  end
+end
+
+module SpecAdapters
+  # A passthrough whose second source raises: the first source's work stands.
+  class HalfBrokenBulk < Relaton::Fetch::Adapter
+    dataset "half-broken-fixture"
+    mode :passthrough
+    sources "good", "broken"
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Half broken"
+
+    def fetch(record, ctx)
+      raise Relaton::Fetch::Errors::UpstreamChanged, "the API shape changed" if record.raw["source"] == "broken"
+
+      FileUtils.mkdir_p(ctx.store.dir)
+      File.write(File.join(ctx.store.dir, "good.yaml"),
+                 SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+    end
+  end
+
+  # A passthrough that writes nothing: validate_corpus refuses the empty corpus.
+  class EmptyBulk < Relaton::Fetch::Adapter
+    dataset "empty-bulk-fixture"
+    mode :passthrough
+    sources "nothing"
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Empty"
+
+    def fetch(record, ctx); end
+
+    def validate_corpus(ctx)
+      return unless ctx.store.count.zero?
+
+      raise Relaton::Fetch::Errors::ValidationError.new("nothing was written", field: :corpus)
+    end
+  end
+end

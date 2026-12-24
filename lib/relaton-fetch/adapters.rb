@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+module Relaton
+  module Fetch
+    #
+    # Every dataset this gem can populate, one file and one line each.
+    #
+    # Adding a flavor: drop `lib/relaton-fetch/adapters/<flavor>.rb` here and
+    # add one `autoload` line below. Nothing else in the gem changes — not the
+    # pipeline, not the CLI, not the index builder (see
+    # docs/adding-a-flavor.md). `Relaton::Fetch::Registry` reads these
+    # constants, and `spec/relaton-fetch/registry_spec.rb` fails if a file
+    # under this directory has no line here.
+    #
+    module Adapters
+      # The pipeline's own fixture-driven adapter: it enumerates from a local
+      # rows file and reads its records from disk, so the specs exercise the
+      # whole pipeline with no network. Spec-only — `relaton-fetch list`
+      # hides it unless `--all` is given.
+      autoload :Reference, "relaton-fetch/adapters/reference"
+    end
+  end
+end

@@ -1,0 +1,187 @@
+# frozen_string_literal: true
+
+require "digest"
+require "json"
+require "zip"
+
+module Relaton
+  module Fetch
+    #
+    # Builds the machine index a data repository publishes, from the records a
+    # crawl just wrote:
+    #
+    #   index-v2.yaml          the rows (`{id: <pubid hash>, file: data/x.yaml}`),
+    #                          built through `Relaton::Index` with the adapter's
+    #                          declared `pubid_class`
+    #   index-v2.zip           the artifact a consumer downloads
+    #   index-v2.release.json  the release manifest — content address, row
+    #                          count, when, from which revision
+    #   index-v1.yaml/.zip     the legacy string-id index, when the adapter
+    #                          declares `derives_v1`
+    #
+    # The manifest mirrors the step relaton/support's shared crawler workflow
+    # performs, so a repo produced by `relaton-fetch` and one produced by a
+    # data repo's own crawler carry the same record beside the same artifact.
+    #
+    # One rule the data-repository format is emphatic about, and this class
+    # keeps: **an id the pubid class cannot parse is warned about and listed,
+    # never fatal.** The record stays in `data/`, unindexed — but a build that
+    # could not write an index at all raises {IndexBuildError}, because then
+    # there is no publishable artifact.
+    #
+    class IndexBuilder
+      # The release manifest's schema version, and the artifact it describes.
+      MANIFEST_VERSION = 1
+
+      # The legacy string-id index's base name, without extension.
+      V1_NAME = "index-v1"
+
+      # @return [Array<Hash>] the records whose id would not parse
+      attr_reader :unindexed
+
+      # @return [Integer] rows written to the structured index
+      attr_reader :count
+
+      # @return [Adapter] the adapter whose dataset is indexed
+      attr_reader :adapter
+
+      # @return [Context] the run this build belongs to
+      attr_reader :ctx
+
+      # @param adapter [Adapter]
+      # @param ctx [Context]
+      def initialize(adapter, ctx)
+        @adapter = adapter
+        @ctx = ctx
+        @unindexed = []
+        @count = 0
+      end
+
+      #
+      # Build everything the run publishes.
+      #
+      # @return [self]
+      # @raise [IndexBuildError] no index could be written
+      #
+      def build
+        # A committed `index-v1.yaml` is never deleted: a dataset that froze its
+        # v1 (cie, itu-r, nist, ids) declares `derives_v1 false` and this build
+        # touches only the index the adapter names.
+        raise Errors::IndexBuildError, "#{adapter.class} declares no index_name" unless ctx.index_name
+
+        build_structured
+        zip(ctx.index_path)
+        write_manifest
+        build_v1 if adapter.class.settings[:derives_v1]
+        self
+      end
+
+      # @return [Relaton::Index::Type] the structured index, built and saved
+      def build_structured
+        index = Relaton::Index.find_or_create(
+          adapter.dataset, file: ctx.index_path, pubid_class: adapter.class.pubid_class
+        )
+        index.remove_all
+        ctx.store.paths.sort.each { |path| add_record(index, path) }
+        index.save
+        close(index)
+        @count = ctx.store.paths.size - @unindexed.size
+        index
+      rescue Errors::IndexBuildError
+        raise
+      rescue StandardError => e
+        raise Errors::IndexBuildError, "cannot build #{ctx.index_path}: #{e.message}"
+      end
+
+      # The legacy string-id index, from the rows the adapter derives.
+      def build_v1
+        path = File.join(ctx.output_dir, "#{V1_NAME}.yaml")
+        index = Relaton::Index.find_or_create(adapter.dataset, file: path)
+        index.remove_all
+        adapter.derive_v1_rows(ctx).each { |printed, file| index.add_or_update(printed, file) }
+        index.save
+        close(index)
+        zip(path)
+      rescue StandardError => e
+        raise Errors::IndexBuildError, "cannot build #{V1_NAME}: #{e.message}"
+      end
+
+      # Zip an index yaml into its sibling `.zip`, from scratch (a stale zip is
+      # removed first, so re-running never raises a duplicate entry). The
+      # archive stores the yaml at its bare basename — the layout the relaton
+      # consumer expects.
+      #
+      # @param yaml_path [String]
+      # @return [String] the zip path
+      #
+      def zip(yaml_path)
+        zip_path = yaml_path.sub(/\.yaml\z/, ".zip")
+        File.delete(zip_path) if File.exist?(zip_path)
+        Zip::File.open(zip_path, create: true) do |archive|
+          archive.add(File.basename(yaml_path), yaml_path)
+        end
+        zip_path
+      end
+
+      #
+      # The release manifest beside the zip: what it is, how big, how many
+      # rows, when it was built and from which revision.
+      #
+      # @return [Hash] the manifest as it was written
+      #
+      def manifest
+        {
+          "version" => MANIFEST_VERSION,
+          "index" => ctx.index_name,
+          "sha256" => Digest::SHA256.file(ctx.index_zip_path).hexdigest,
+          "bytes" => File.size(ctx.index_zip_path),
+          "count" => @count,
+          "generated" => Time.now.utc.iso8601,
+          "source_revision" => ctx.source_revision,
+          "run_id" => ctx.run_id,
+          "repository" => ctx.repository,
+        }
+      end
+
+      # @return [String] the manifest path written
+      def write_manifest
+        ctx.store.write_file(ctx.release_manifest_path, JSON.pretty_generate(manifest) + "\n")
+      end
+
+      private
+
+      def add_record(index, path)
+        item = adapter.class.resolved_item_class.from_yaml(File.read(path, encoding: "UTF-8"))
+        docid = item.docidentifier.find(&:primary) || item.docidentifier.first
+        return skip(path, item.id, "no docidentifier") unless docid
+
+        add_pubid(index, docid.content.to_s, path)
+      rescue StandardError => e
+        skip(path, nil, e.message)
+      end
+
+      # A docid pubid cannot read is warned about and left out of the index,
+      # not fatal: the record stays in data/, unindexed, never lost.
+      def add_pubid(index, printed, path)
+        pubid = adapter.class.pubid_class.parse(printed)
+        index.add_or_update pubid, path.delete_prefix("#{ctx.output_dir}/")
+      rescue StandardError => e
+        skip(path, printed, e.message)
+      end
+
+      def skip(path, printed, message)
+        rel = path.delete_prefix("#{ctx.output_dir}/")
+        @unindexed << { "file" => rel, "id" => printed.to_s, "error" => message }
+        ctx.telemetry.record(:unindexed, @unindexed.last)
+        ctx.telemetry.warn("cannot index #{rel} (#{printed}): #{message}")
+      end
+
+      # The Index pool is process-wide (per Ractor): a built index is closed so
+      # a second run in the same process starts from an empty one.
+      def close(index)
+        Relaton::Index.close(adapter.dataset)
+        index.remove_all
+      end
+    end
+  end
+end

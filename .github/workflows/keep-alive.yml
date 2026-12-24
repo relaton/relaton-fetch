@@ -1,0 +1,16 @@
+name: keep-alive
+
+on:
+  schedule:
+  - cron: "0 0 1 * *" # on the first day-of-month
+  workflow_dispatch:
+
+# Re-enabling a workflow through the Actions API is this workflow's entire job;
+# actions: write is the grant that allows it (and closes the CodeQL
+# actions/missing-workflow-permissions alert).
+permissions:
+  actions: write
+
+jobs:
+  keep-alive:
+    uses: relaton/support/.github/workflows/keep-alive.yml@main

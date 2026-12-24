@@ -1,0 +1,135 @@
+# frozen_string_literal: true
+
+require "zip"
+
+RSpec.describe Relaton::Fetch::IndexBuilder do
+  let(:adapter) { Relaton::Fetch::Adapters::Reference.new }
+  let(:ctx) { build_context(adapter, extra: { fixture: reference_fixture }) }
+
+  def write_record(printed, file_name = nil)
+    item = SpecAdapters.iso_item(printed)
+    name = file_name || Relaton::Fetch::Adapter.slug_for(printed)
+    ctx.store.write(name, item.to_yaml)
+  end
+
+  def build
+    described_class.new(adapter, ctx).tap(&:build)
+  end
+
+  describe "the structured index" do
+    before do
+      write_record("ISO 9001:2015")
+      write_record("ISO 14001:2015")
+    end
+
+    it "writes index-v2.yaml with one row per record" do
+      builder = build
+
+      expect(builder.count).to eq(2)
+      rows = YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol])
+      expect(rows.map { |row| row[:file] }).to eq(
+        %w[data/iso-14001-2015.yaml data/iso-9001-2015.yaml]
+      )
+    end
+
+    it "keys each row with the structured pubid hash the pubid class deserializes" do
+      build
+
+      rows = YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol])
+      parsed = rows.map { |row| adapter.class.pubid_class.from_hash(row[:id]) }
+
+      expect(parsed.map(&:to_s)).to contain_exactly("ISO 9001:2015", "ISO 14001:2015")
+    end
+
+    it "zips the yaml under its bare basename" do
+      build
+
+      names = Zip::File.open(ctx.index_zip_path) { |zip| zip.entries.map(&:name) }
+      expect(names).to eq(["index-v2.yaml"])
+      expect(File.exist?(ctx.index_zip_path)).to be(true)
+    end
+
+    it "writes a release manifest beside the zip" do
+      build
+
+      manifest = JSON.parse(File.read(ctx.release_manifest_path))
+      expect(manifest).to include(
+        "version" => 1,
+        "index" => "index-v2",
+        "sha256" => Digest::SHA256.file(ctx.index_zip_path).hexdigest,
+        "bytes" => File.size(ctx.index_zip_path),
+        "count" => 2,
+        "repository" => "relaton/relaton-data-reference",
+        "run_id" => "424242",
+        "source_revision" => "cafebabe",
+      )
+      expect(manifest["generated"]).to match(/\A\d{4}-\d{2}-\d{2}T/)
+    end
+
+    it "is idempotent: a second build rewrites the same rows" do
+      build
+      first = File.read(ctx.index_path)
+      build
+
+      expect(File.read(ctx.index_path)).to eq(first)
+    end
+  end
+
+  describe "an id the pubid class cannot parse" do
+    before do
+      write_record("ISO 9001:2015")
+      write_record("ISO TR 12345 rev")
+    end
+
+    it "is warned about and listed, not fatal" do
+      builder = build
+
+      expect(builder.unindexed.map { |row| row["id"] }).to eq(["ISO TR 12345 rev"])
+      expect(ctx.telemetry.count(:records_unindexed)).to eq(1)
+      expect(log_io.string).to include("cannot index")
+      expect(File.exist?(ctx.index_path)).to be(true)
+    end
+
+    it "keeps the record and the other rows in the index" do
+      build
+
+      rows = YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol])
+      expect(rows.size).to eq(1)
+      expect(ctx.store.exist?("iso-tr-12345-rev")).to be(true)
+    end
+  end
+
+  describe "the legacy index" do
+    it "derives index-v1 rows from the records' primary docidentifiers" do
+      write_record("ISO 9001:2015")
+      write_record("ISO 14001:2015")
+      build
+
+      rows = YAML.safe_load_file(File.join(ctx.output_dir, "index-v1.yaml"),
+                                 permitted_classes: [Date, Symbol])
+      expect(rows.map { |row| row[:id] }).to contain_exactly("ISO 9001:2015", "ISO 14001:2015")
+      expect(File.exist?(File.join(ctx.output_dir, "index-v1.zip"))).to be(true)
+    end
+
+    it "does not derive index-v1 when the adapter declares derives_v1 false" do
+      klass = Class.new(adapter.class) { derives_v1 false }
+      other = build_context(klass.new)
+      FileUtils.mkdir_p(other.store.dir)
+      File.write(File.join(other.store.dir, "iso-9001-2015.yaml"),
+                 SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+
+      described_class.new(klass.new, other).build
+
+      expect(File.exist?(File.join(other.output_dir, "index-v1.yaml"))).to be(false)
+    end
+  end
+
+  describe "a dataset with no index_name" do
+    it "raises IndexBuildError" do
+      raw = SpecAdapters::Raw.new
+
+      expect { described_class.new(raw, build_context(raw)).build }
+        .to raise_error(Relaton::Fetch::Errors::IndexBuildError, /no index_name/)
+    end
+  end
+end

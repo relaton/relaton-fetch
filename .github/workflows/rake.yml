@@ -1,0 +1,26 @@
+name: rake
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ v* ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+# Least privilege: the cascade is off (release is manual workflow_dispatch),
+# so nothing here dispatches or pushes — contents: read covers it (also
+# satisfies CodeQL actions/missing-workflow-permissions).
+permissions:
+  contents: read
+
+jobs:
+  rake:
+    uses: metanorma/ci/.github/workflows/generic-rake.yml@main
+    with:
+      skip-java-setup: true
+      cascade: false

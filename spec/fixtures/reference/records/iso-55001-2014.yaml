@@ -1,0 +1,61 @@
+---
+id: ISO550012014
+schema_version: v1.5.6
+fetched: '2026-12-24'
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Asset management - Management systems - Requirements
+  type: title-main
+  format: text/plain
+- language: en
+  script: Latn
+  content: Asset management - Management systems - Requirements
+  type: main
+  format: text/plain
+source:
+- type: src
+  content: https://www.iso.org/standard/55088.html
+docidentifier:
+- content: ISO 55001:2014
+  type: ISO
+  primary: true
+docnumber: '55001'
+date:
+- type: published
+  at: '2014'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: International Organization for Standardization
+    abbreviation:
+      content: ISO
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: '60'
+  substage:
+    content: '60'
+copyright:
+- from: '2014'
+  owner:
+  - organization:
+      name:
+      - content: International Organization for Standardization
+      abbreviation:
+        content: ISO
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: international-standard
+  flavor: iso
+  structuredidentifier:
+    type: ISO
+    project_number:
+      content: ISO 55001

@@ -1,0 +1,104 @@
+# The CLI
+
+`bin/relaton-fetch` is a Thor command line over `Relaton::Fetch::CLI`.
+
+```
+relaton-fetch list [--all]
+relaton-fetch <DATASET> [POSITIONAL_ARGUMENTS] [FLAGS]     # == relaton-fetch crawl <DATASET> …
+relaton-fetch crawl <DATASET> [POSITIONAL_ARGUMENTS] [FLAGS]
+relaton-fetch index <DATASET> [--output DIR] [--index-name NAME]
+relaton-fetch check <DATASET> [--output DIR] [--glob GLOB]
+relaton-fetch version
+relaton-fetch help [COMMAND]
+```
+
+A dataset named in the first position implies `crawl`, which is the form a
+data repository's workflow uses: `bundle exec relaton-fetch cen`.
+
+A parse/validation failure is a non-zero exit (so a crawl that cannot start
+never looks like a green workflow run). An unknown dataset exits 1 and prints
+the list of datasets that do exist.
+
+## `list`
+
+Prints the datasets this gem can populate — dataset slug, display name, source,
+index name, prune policy. Spec-only adapters (the reference fixture adapter) are
+hidden unless `--all` is given.
+
+## `crawl <DATASET>`
+
+Runs the pipeline for the dataset and writes the output repository (the current
+directory unless `--output` says otherwise).
+
+### Uniform flags
+
+| flag | default | what it does |
+|---|---|---|
+| `--output DIR` | `.` | the output repository root; records go to `DIR/data`, the index to `DIR/` |
+| `--limit N` | — | crawl at most N records. A partial crawl prunes nothing |
+| `--resume` | off | skip records already fetched today (restart an interrupted crawl) |
+| `--skip-existing` | off | skip any record whose data file exists |
+| `--force` | off | rewrite records already on disk, and let the prune guard delete |
+| `--[no-]prune` | on (the adapter's policy) | delete records a complete crawl did not see; `--no-prune` never deletes |
+| `--workers N` | 4 | concurrent fetch workers |
+| `--delay SECONDS` | 0.5 | minimum seconds between request *starts*, shared by every worker |
+| `--rows-file PATH` | — | cache the enumerated rows at PATH, or read them back |
+| `--since DATE` | — | crawl only records updated on or after DATE (`YYYY-MM-DD`) |
+| `--index-name NAME` | the adapter's | publish the index under this base name |
+| `--[no-]index` | on | build the index after the crawl; `--no-index` writes records only |
+| `--dry-run` | off | write nothing at all; report what the crawl would do |
+
+### Adapter flags
+
+An adapter's own `extra_options` are declared onto the command for that
+dataset: `relaton-fetch cen --help` lists the uniform flags plus CEN's own
+(`--committee …`, `--rows-file …`). Their values reach the adapter as
+`ctx.options.extra`.
+
+### Positional arguments and secrets
+
+An adapter may declare positional arguments, in order.
+`relaton-fetch crawl <DATASET> --help` prints them:
+
+```
+Positional arguments (in this order):
+  MODE              full or top_up
+  TOKEN [secret] (required)  the access token
+```
+
+They come after the dataset and before the flags, and are reached through
+`ctx.positional("TOKEN")`. `secrets.args` arrives from the shared workflow as
+one space-separated string, so each trailing word is split on whitespace before
+it is mapped to the next declared positional. A `secret` value is masked
+(`***`) in every log line, annotation and report; it never appears in
+`crawl-report.json` (only its argument's name does).
+
+A missing `required` positional fails the command before anything runs.
+
+## `index <DATASET>`
+
+Rebuilds the dataset's index over `data/` without crawling:
+`index-vN.yaml`, its `.zip`, its `.release.json`, and the `index-v1` when the
+adapter derives it. Unindexable ids are printed and listed, not fatal.
+
+## `check <DATASET>`
+
+Round-trips every record under `data/` through the dataset's model
+(`Item.from_yaml(yaml).to_yaml == yaml`), reports the file and the field of
+every mismatch with a line diff, and exits 1 if any record failed.
+
+`--glob GLOB` narrows the check (default `data/*.{yaml,yml}`).
+
+## `version`
+
+Prints `Relaton::Fetch::VERSION` (`0.0.0` — unreleased).
+
+## Environment
+
+| variable | meaning |
+|---|---|
+| `GITHUB_RUN_ID`, `GITHUB_RUN_ATTEMPT`, `GITHUB_SHA`, `GITHUB_REPOSITORY`, `GITHUB_WORKFLOW` | the run's identity in `provenance.json` and the report; a local run gets a clock-derived id and `relaton/relaton-data-<dataset>` |
+| `GITHUB_ACTIONS` | when set, warnings and errors are also emitted as `::warning` / `::error` annotation lines |
+| `RELATON_FETCH_LOG_LEVEL` | `debug`/`info`/`warn`/`error` (default `info`) |
+| `RELATON_FETCH_COMMAND` | overrides the `crawler` string provenance records |
+| `RELATON_FETCH_THROTTLE_BASE`, `RELATON_FETCH_THROTTLE_MAX`, `RELATON_FETCH_THROTTLE_GIVEUP` | the governor's ladder (defaults 60 s, 900 s, 5 rounds) |

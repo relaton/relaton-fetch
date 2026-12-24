@@ -1,0 +1,180 @@
+# The data-repo contract
+
+What a `relaton-data-*` repository looks like after a `relaton-fetch` run, and
+who owns what. This is the producer half of
+`relaton/relaton`'s `docs/data-repository-format.adoc` (the consumer half).
+
+## Layout
+
+```
+relaton-data-<dataset>/
+├── data/
+│   ├── <slug>.yaml              one Relaton record per file
+│   └── <sub>/…                  when a source writes a subdirectory (iec: data/projects)
+├── index-vN.yaml                the machine index (structured pubid rows)
+├── index-vN.zip                 the artifact consumers download
+├── index-vN.release.json        the release manifest
+├── index-v1.yaml / .zip         the legacy string-id index, only when `derives_v1`
+├── provenance.json              which revision produced the corpus, when, by which run
+├── crawl-report.json            the run's counts, timings, failures, unindexed ids
+├── tombstones.yaml              the documents a prune removed
+├── .relaton-fetch-stage.txt     every path the run produced
+└── .github/workflows/…          Cimas-managed (crawler, deploy, keep-alive, check-index)
+```
+
+## Who owns what
+
+The gem owns the run's artifacts. The shared crawler workflow
+(`relaton/support/.github/workflows/crawler.yml`) keeps **only** three things:
+
+| owner | files / steps |
+|---|---|
+| **the gem** (`relaton-fetch`) | `data/*`, `index-vN.yaml`, `index-vN.zip`, `index-vN.release.json`, `index-v1.*` (when derived), `provenance.json`, `tombstones.yaml`, `crawl-report.json`, `.relaton-fetch-stage.txt` |
+| the shared workflow | `skip_commit`, the "branch moved" guard, `git push` |
+
+There must be exactly **one** writer of `tombstones.yaml`: the workflow derives
+tombstones from deleted paths at `HEAD`, the gem from its prune ledger — two
+writers of the same file is a conflict, not a redundancy. The gem's ledger
+wins; the workflow's provenance/tombstone/manifest/zip steps are retired in
+the migration wave (this scaffold is the gem side; the workflow change is a
+later wave).
+
+`.relaton-fetch-stage.txt` is how the workflow stages what the gem produced
+without knowing the dataset: one repo-relative path per line — the changed
+records, the index artifacts, provenance, the report, tombstones, and whatever
+the adapter declared in `commit_paths` (or staged itself in `after_crawl`).
+The workflow can `xargs git add < .relaton-fetch-stage.txt`. It exists because
+`echo data/* | xargs git add` cannot see a dotfile (the digest ledger
+`data/.digests.yaml`) and knows nothing about `last_modified.txt`,
+`cellar-since.txt` or `current.yaml`.
+
+## Index naming
+
+The index base name (`index-v2`, `index-v3`, …) is the adapter's `index_name`
+declaration; `--index-name` overrides it for one run. Rules:
+
+* The version number encodes the index **structure**, not the data
+  (`v1` = plain string ids, `v2` = structured pubid hashes).
+* The zip's single entry is the yaml at its bare basename
+  (`index-v2.zip` → `index-v2.yaml`) — the layout the relaton consumer reads.
+* A row is `{ id: <pubid hash>, file: data/<slug>.yaml }`, exactly two keys.
+  `file` is relative to the repository root.
+* An id the pubid class cannot parse is **warned about and listed**, never
+  fatal: the record stays in `data/`, unindexed, and appears in
+  `crawl-report.json` (`lists.unindexed`). No index at all (a missing
+  `index_name`) is an `IndexBuildError`.
+* `derives_v1 true` also builds `index-v1.yaml`/`.zip` from the records'
+  primary docidentifiers. **Leave it false on a dataset whose `index-v1.yaml`
+  is committed and frozen** (cie, itu-r, nist, ids): the IndexBuilder never
+  deletes or rewrites a committed `index-v1` it was not asked to derive.
+
+## `index-vN.release.json`
+
+Written beside the zip; mirrors the manifest step of relaton/support's shared
+crawler workflow, so a gem-produced repository and a workflow-produced one
+carry the same record beside the same artifact.
+
+```json
+{
+  "version": 1,
+  "index": "index-v2",
+  "sha256": "41fe71ce…",
+  "bytes": 748,
+  "count": 52,
+  "generated": "2026-11-23T09:06:55Z",
+  "source_revision": "3e97517b…",
+  "run_id": "45143933260",
+  "repository": "relaton/relaton-data-adobe"
+}
+```
+
+`index` is the base name (fetch `"#{index}.zip"`); `sha256` + `bytes` are the
+content address and size of the zip; `count` is the rows written.
+
+## `provenance.json`
+
+```json
+{
+  "repository": "relaton/relaton-data-adobe",
+  "workflow": "Crawl",
+  "run_id": "45143933260",
+  "run_attempt": "1",
+  "source_revision": "3e97517b…",
+  "crawler": "bundle exec relaton-fetch adobe",
+  "crawled_at": "2026-11-23T09:06:55Z"
+}
+```
+
+## `crawl-report.json`
+
+```json
+{
+  "version": 1,
+  "dataset": "cen",
+  "repository": "relaton/relaton-data-cen",
+  "run_id": "45143933260",
+  "source_revision": "3e97517b…",
+  "started_at": "…", "finished_at": "…", "duration_seconds": 312.4,
+  "counts": {
+    "records_seen": 1200, "records_enumerated": 1200, "records_skipped": 0,
+    "records_fetched": 1198, "records_unchanged": 0, "records_written": 1198,
+    "records_failed": 2, "records_unindexed": 1, "records_pruned": 0,
+    "prune_refused": 0, "collisions": 0, "sources_fetched": 0,
+    "files_written": 0
+  },
+  "timings": { "total": 312.4 },
+  "upstream_errors": { "UpstreamChanged": 1, "UpstreamError": 1 },
+  "lists": { "failed": [ … ], "unindexed": [ … ], "pruned": [ … ], "collisions": [ … ] },
+  "lists_truncated": [],
+  "options": { "output": ".", "limit": null, "…": "…", "positionals": ["TOKEN"] },
+  "http": { "requests": 4321, "retries": 7, "throttled": 0 },
+  "pacing": { "gap": 0.5, "requests": 4321, "slept": 120.5, "throttle_rounds": 0,
+              "throttled": 0, "gave_up": false }
+}
+```
+
+`lists` are capped at 500 entries each and `lists_truncated` names the ones
+that were cut. A `secret: true` positional appears **by name only** in
+`options.positionals` — never its value (the context masks it out of every
+line the report could carry).
+
+## `tombstones.yaml`
+
+```yaml
+- id: en-13306-2017
+  file: data/en-13306-2017.yaml
+  tombstoned_at: '2026-12-25'
+  run_id: '45143933260'
+```
+
+One entry per deleted file; publishing the same path again clears its entry.
+A document that returns under a new file name keeps its marker (the
+conservative direction).
+
+## Rules
+
+1. **Nothing is written outside the output directory.** The Store builds every
+   path from its root and raises `ArgumentError` for a name or path that would
+   escape it. A crawl is a guest in the data repository.
+2. **A reader never sees a half-written file.** Every write goes to a
+   temporary file in the same directory and is renamed into place.
+3. **A partial crawl deletes nothing.** Only a complete crawl prunes;
+   `:guard` refuses more than 10% deletion without `--force`.
+4. **An unparseable id is reported, never dropped** — the record stays, the
+   index skips it, the report lists it.
+5. **`--dry-run` writes nothing at all.**
+
+## Not hosted here
+
+* **`rfcs` and `rfcsubseries` are FROZEN.** Their `Relaton::Ietf::DataFetcher`
+  is the legacy split gem's (branch `lutaml-integration`), which writes
+  `index-v1`; the monorepo constant of the same name writes `index-v2`. One
+  gem cannot carry both, and both repos are already `ingest: false`
+  (superseded by `relaton-data-ietf`) while every released relaton still reads
+  their `index-v1`. Freeze — no adapter — and retire per the note in
+  relaton/support's `configs.yml`.
+* **`NIST-Tech-Pubs` is not on the shared pipeline.** It uploads an artifact to
+  `nist-pages` from its own workflow rather than committing; it is not hosted
+  by `relaton-fetch`.
+* **`relaton-data-sdo`** is an organizations/logo manifest, not a document
+  index; no adapter.
