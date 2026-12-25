@@ -24,3 +24,8 @@ jobs:
     with:
       skip-java-setup: true
       cascade: false
+      # Ruby 4.1 is a required leg here: the shared matrix still marks 4.1
+      # experimental (metanorma/ci#608), and an experimental leg runs
+      # `continue-on-error`, so a 4.1 failure would never fail this matrix.
+      # The suite is green on 4.1.0.
+      required-rubies: '["4.1"]'
