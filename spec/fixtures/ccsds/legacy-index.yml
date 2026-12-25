@@ -22,6 +22,14 @@
     :number: '100'
     :book_color: G
     :part: 0
+    :retired: true
+    :edition: '1'
+  :file: data/ccsds-100-0-g-1-s.yaml
+- :id:
+    :publisher: CCSDS
+    :number: '100'
+    :book_color: G
+    :part: 0
     :retired: false
     :edition: '1'
   :file: data/ccsds-100-0-g-1.yaml

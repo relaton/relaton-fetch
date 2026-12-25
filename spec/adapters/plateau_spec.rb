@@ -128,6 +128,18 @@ RSpec.describe Relaton::Fetch::Adapters::Plateau do
       expect(File.exist?(File.join(output_root, "data", "plateau-handbook-99-90.yaml")))
         .to be(true)
     end
+
+    it "prunes nothing at all under --no-prune, whose promise is \"never deletes\"" do
+      adapter_class.new.run(build_context(adapter_class.new))
+      seed("plateau-handbook-99-90")
+
+      ctx = build_context(adapter_class.new, prune: false)
+      adapter_class.new.run(ctx)
+
+      expect(File.exist?(File.join(output_root, "data", "plateau-handbook-99-90.yaml")))
+        .to be(true)
+      expect(ctx.telemetry.count(:records_pruned)).to eq(0)
+    end
   end
 
   describe "#derive_v1_rows" do
@@ -194,6 +206,31 @@ RSpec.describe Relaton::Fetch::Adapters::Plateau do
       expect(volumes["data/plateau-handbook-00-50-main.yaml"]).to eq("本編")
       expect(volumes["data/plateau-handbook-00-60-with-appendix.yaml"]).to eq("本編＋付録")
       expect(volumes["data/plateau-handbook-01-10.yaml"]).to be_nil
+    end
+  end
+
+  describe "the index row order" do
+    # relaton-data-plateau publishes a handbook's editions NEWEST FIRST — the
+    # order MLIT lists them in, and the order the fetcher writes `index-v2` in.
+    # Every edition of `#00` shares one pubid root number, so a rebuild that
+    # sorted by pubid alone put edition 1.0 where the repository has always
+    # answered 6.0: a first-match consumer of `#00` changed edition.
+    let(:fetched_index) { File.join(fixture_dir, "fetched-index.yml") }
+    let(:published_order) do
+      YAML.safe_load_file(fetched_index, permitted_classes: [Date, Symbol]).map { |row| row[:file] }
+    end
+
+    it "keeps the order the fetcher wrote: the newest edition of a handbook first" do
+      FileUtils.cp(fetched_index, File.join(output_root, "index-v2.yaml"))
+
+      adapter_class.new.run(build_context(adapter_class.new))
+
+      files = YAML.safe_load_file(File.join(output_root, "index-v2.yaml"),
+                                  permitted_classes: [Date, Symbol]).map { |row| row[:file] }
+      expect(files.select { |file| file.include?("plateau-handbook-00") }).to eq(
+        %w[data/plateau-handbook-00-60-with-appendix.yaml data/plateau-handbook-00-50-main.yaml]
+      )
+      expect(files).to eq(published_order)
     end
   end
 end

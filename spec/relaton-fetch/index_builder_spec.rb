@@ -75,6 +75,86 @@ RSpec.describe Relaton::Fetch::IndexBuilder do
     end
   end
 
+  describe "the row order" do
+    # Two editions of one document share the narrowing key a consumer
+    # binary-searches on — the base document's number — so which of them a
+    # first-match consumer reads is decided by the order the file carries. That
+    # order is the producer's: what the index on disk already says, and the
+    # declared order for a row the index did not carry. Sorting by pubid alone
+    # is not an answer (relaton-data-plateau answers edition 6.0 of handbook #00,
+    # relaton-data-ccsds a document before its supplement), and Ruby's `sort_by`
+    # is not stable, so the tie cannot be left to it.
+    def files
+      YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol]).map { |row| row[:file] }
+    end
+
+    def rewrite_index!(rows)
+      File.write(ctx.index_path, rows.to_yaml)
+    end
+
+    it "is the narrowing key, a first build deciding the ties in declared order" do
+      write_record("ISO 9001:2015")
+      write_record("ISO 9001:2019")
+      write_record("ISO 14001:2015")
+
+      build
+
+      expect(files).to eq(%w[data/iso-14001-2015.yaml data/iso-9001-2015.yaml data/iso-9001-2019.yaml])
+    end
+
+    it "keeps the order the index already carries, whatever the file walk says" do
+      write_record("ISO 9001:2015")
+      write_record("ISO 9001:2019")
+      build
+      # The producer's order: the newer edition first, as the published plateau
+      # and ccsds indexes carry their own documents.
+      rewrite_index!(YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol]).reverse)
+
+      build
+
+      expect(files).to eq(%w[data/iso-9001-2019.yaml data/iso-9001-2015.yaml])
+    end
+
+    it "reads that order from rows whose paths are absolute, as a flavor fetcher writes them" do
+      write_record("ISO 9001:2015")
+      write_record("ISO 9001:2019")
+      build
+      rows = YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol]).reverse
+      rewrite_index!(rows.map { |row| row.merge(file: File.join(ctx.output_dir, row[:file])) })
+
+      build
+
+      expect(files).to eq(%w[data/iso-9001-2019.yaml data/iso-9001-2015.yaml])
+    end
+
+    it "files a row the index did not carry after the published ones, in declared order" do
+      write_record("ISO 9001:2015")
+      write_record("ISO 9001:2019")
+      build
+      rows = YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol])
+      rewrite_index!([rows.last, rows.first])
+      write_record("ISO 9001:2022")
+
+      build
+
+      expect(files).to eq(%w[data/iso-9001-2019.yaml data/iso-9001-2015.yaml data/iso-9001-2022.yaml])
+    end
+
+    it "takes no order from a row whose path escapes the repository" do
+      write_record("ISO 9001:2015")
+      write_record("ISO 9001:2019")
+      build
+      rows = YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol])
+      stray = rows.find { |row| row[:file].end_with?("2019.yaml") }
+      stray[:file] = "../elsewhere/data/iso-9001-2019.yaml"
+      rewrite_index!([stray, rows.first])
+
+      build
+
+      expect(files).to eq(%w[data/iso-9001-2015.yaml data/iso-9001-2019.yaml])
+    end
+  end
+
   describe "an id the pubid class cannot parse" do
     before do
       write_record("ISO 9001:2015")

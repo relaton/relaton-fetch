@@ -26,6 +26,7 @@ artifacts around the fetch.
 | `derives_v1` | `true` | see below |
 | `prune` | `:none` | see below |
 | `commit_paths` | `"current.yaml"` | see below |
+| `positional` | `"force"`, `flag: :force` | the repository's `args: force` is the uniform `--force` under its legacy name; see below |
 
 ## The crawl it wraps
 
@@ -42,15 +43,52 @@ unchanged row skips the parse and the write behind the digest ledger.
 
 ## `--force` is the repository's own `force` input
 
-The repository's workflow takes a boolean `force` input and passes it as the
-argument `force`, which `crawler.rb` turns into the source suffix `-force`. That
-is the **renewal**: the fetcher wipes `data/` and the index and rebuilds every
-document from the CSV instead of skipping what it already has.
+The repository takes a boolean `force` input and passes it as the **argument**
+`force`, which `crawler.rb` turned into the source suffix `-force`. That is the
+**renewal**: the fetcher wipes `data/` and the index and rebuilds every document
+from the CSV instead of skipping what it already has.
 
-The uniform `--force` flag is the same operator intent (calconnect's `--force` is
-its own wipe), so the adapter reads `ctx.options.force` and no dataset-specific
-flag is declared. A `--force` crawl is *not* a partial one, so it changes nothing
-about `complete?` — this dataset has no option that narrows the catalogue.
+The word still works, and it is now declared rather than accidental:
+
+```ruby
+positional "force", desc: "the renewal: the legacy name of --force",
+           match: /\Aforce\z/, flag: :force
+```
+
+`flag:` is the contract's way of saying "this word is one of the uniform flags
+under its legacy name": the CLI maps it onto `ctx.options.force`, so the
+pipeline, the report and `#source_for` all read the flag and nothing has to know
+the word. `bundle exec relaton-fetch 3gpp force` and `… 3gpp --force` are the
+same crawl, and `crawl-report.json` records `force: true` for either.
+
+| command line | what runs |
+|---|---|
+| `relaton-fetch 3gpp` | the catalogue, `status-smg-3GPP` |
+| `relaton-fetch 3gpp force` | the renewal, `status-smg-3GPP-force` |
+| `relaton-fetch 3gpp --force` | the renewal |
+| `relaton-fetch 3gpp force-everything` | the catalogue — `match:` declares the word's shape, so nothing that only looks like the argument can trigger a renewal that wipes the tree |
+
+Before the cutover the word was **nobody's**: the adapter declared no positional,
+`ARGV` was no longer read, and the word was dropped on the floor — the renewal
+the repository's `force` input asks for was unreachable, and every dispatch ran
+the plain catalogue.
+
+A `--force` crawl is *not* a partial one, so it changes nothing about
+`complete?` — this dataset has no option that narrows the catalogue.
+
+### What the caller cannot dispatch
+
+`relaton-data-3gpp`'s workflow is **hand-owned**, not the shared crawler, and it
+interpolates its inputs into the fetch command's *arguments*
+(`"${cmd[@]}" ${{ inputs.args }}`). Two consequences:
+
+* only a **bare word** can reach the command line — `force` does; any flag the
+  shared crawler would pass (`--dry-run`, `--limit`, `--since`) has to be
+  written into the workflow's own command line by hand;
+* `--dry-run` is therefore **not dispatchable** from the repository's inputs. A
+  dry run has to be run by hand (`bundle exec relaton-fetch 3gpp --dry-run
+  --output …`), which is the only way to see the source, the prune state and the
+  output directory without downloading a 20 MB CSV.
 
 ## The legacy index
 
@@ -93,6 +131,7 @@ diffs against the published file instead of reshuffling it.
 ```sh
 bundle exec relaton-fetch 3gpp --output /tmp/relaton-data-3gpp --dry-run
 bundle exec relaton-fetch 3gpp --output /tmp/relaton-data-3gpp --force
+bundle exec relaton-fetch 3gpp --output /tmp/relaton-data-3gpp force   # the same renewal
 ```
 
 `--dry-run` runs no source and writes nothing — it prints the source, the prune

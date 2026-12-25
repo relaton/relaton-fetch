@@ -74,6 +74,17 @@ snapshots the index the fetcher wrote, and `Adapter#index_aliases` files those i
 for the record that owns the file — the same hook `wmo` uses for a report that answers
 to two series spellings.
 
+**The rows' paths are made relative before they are used.** The fetcher is handed an
+**absolute** `output:` (`Context#fetch_opts` names `<root>/data`) and files it into every
+row verbatim, so the index it writes on a real crawl reads
+`:file: /home/runner/work/relaton-data-iana/relaton-data-iana/data/rpki-signed-objects.yaml`.
+Joining that to the output root again doubled the path and failed the crawl with
+`Errno::ENOENT` (run 51791141060) — so `#fetched_rows` strips the root from every row
+exactly as `#data_rows` does with the paths it walks, and the cross-check compares
+repository-relative paths on both sides. The published index is relative either way: the
+pipeline rebuilds `index-v2` from `data/`, and `IndexBuilder` writes `file` relative to
+the repository root.
+
 ## Quirks
 
 * **`prune :none`.** `crawler.rb` calls `fetch` with no `prune:` and empties `data/`

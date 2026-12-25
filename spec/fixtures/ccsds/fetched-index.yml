@@ -1,0 +1,44 @@
+---
+- :id:
+    _type: pubid:ccsds:base
+    number: '100'
+    part: '0'
+    edition: '1'
+    type: G
+  :file: data/ccsds-100-0-g-1.yaml
+- :id:
+    _type: pubid:ccsds:base
+    number: '100'
+    part: '0'
+    edition: '1'
+    type: G
+    suffix: S
+  :file: data/ccsds-100-0-g-1-s.yaml
+- :id:
+    _type: pubid:ccsds:base
+    number: '101'
+    part: '0'
+    edition: '1'
+    type: B
+  :file: data/ccsds-101-0-b-1.yaml
+- :id:
+    _type: pubid:ccsds:base
+    number: '520'
+    part: '0'
+    edition: '2'
+    type: G
+  :file: data/ccsds-520-0-g-2.yaml
+- :id:
+    _type: pubid:ccsds:base
+    number: A00
+    part: '0'
+    edition: '9'
+    type: "Y"
+  :file: data/ccsds-a00-0-y-9.yaml
+- :id:
+    _type: pubid:ccsds:base
+    number: A02
+    part: '1'
+    edition: '2'
+    type: "Y"
+  :file: data/ccsds-a02-1-y-2.yaml

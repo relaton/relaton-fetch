@@ -44,7 +44,7 @@ directory unless `--output` says otherwise).
 | `--resume` | off | skip records already fetched today (restart an interrupted crawl) |
 | `--skip-existing` | off | skip any record whose data file exists |
 | `--force` | off | rewrite records already on disk, and let the prune guard delete |
-| `--[no-]prune` | on (the adapter's policy) | delete records a complete crawl did not see; `--no-prune` never deletes. In `:passthrough` mode this reaches the flavor's fetcher, which owns the deletion |
+| `--[no-]prune` | the adapter's `prune` policy | delete records a complete crawl did not see. `--no-prune` never deletes — neither the records the crawl saw nor the ones it did not (`prune_unwritten`). Unset, the flag *is* the adapter's declaration (`prune :none` deletes nothing), which is what its repository's own crawler did. In `:passthrough` mode this reaches the flavor's fetcher, which owns the deletion |
 | `--workers N` | 4 | concurrent fetch workers |
 | `--delay SECONDS` | 0.5 | minimum seconds between request *starts*, shared by every worker |
 | `--rows-file PATH` | — | cache the enumerated rows at PATH, or read them back |

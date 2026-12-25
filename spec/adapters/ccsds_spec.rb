@@ -9,9 +9,9 @@ RSpec.describe Relaton::Fetch::Adapters::Ccsds do
 
   # The fixture corpus is the published corpus's own serialization, copied from
   # relaton-data-ccsds: a Green Book, a Blue Book, two Yellow Books (one of them
-  # a part) and a Green Book in its second edition — the shapes the publication
-  # list carries. Every published designation parses, so the corpus holds no
-  # "reported, never dropped" case.
+  # a part), a Green Book in its second edition and a Green Book beside its
+  # supplement — the shapes the publication list carries. Every published
+  # designation parses, so the corpus holds no "reported, never dropped" case.
   let(:adapter_class) { described_class }
   let(:flavor_fetcher) { Relaton::Ccsds::DataFetcher }
 
@@ -20,6 +20,7 @@ RSpec.describe Relaton::Fetch::Adapters::Ccsds do
       "CCSDS A00.0-Y-9",
       "CCSDS A02.1-Y-2",
       "CCSDS 100.0-G-1",
+      "CCSDS 100.0-G-1-S",
       "CCSDS 101.0-B-1",
       "CCSDS 520.0-G-2",
     ]
@@ -145,6 +146,33 @@ RSpec.describe Relaton::Fetch::Adapters::Ccsds do
       ctx = build_context(adapter)
 
       expect { adapter.derive_v1_rows(ctx) }.to raise_error(Relaton::Fetch::Errors::Error)
+    end
+  end
+
+  describe "the index row order" do
+    # relaton-data-ccsds publishes a document ahead of its supplement:
+    # `CCSDS 100.0-G-1`, then `CCSDS 100.0-G-1-S`. That is the order the
+    # publications list carries and the order the fetcher writes `index-v2` in.
+    # The two share one pubid root number, and a `data/` walk answers `-s`
+    # first (`-` sorts before `.`), so a rebuild that sorted by pubid alone
+    # handed a first-match consumer the supplement where the repository has
+    # always answered the document.
+    let(:fetched_index) { File.join(fixture_dir, "fetched-index.yml") }
+    let(:published_order) do
+      YAML.safe_load_file(fetched_index, permitted_classes: [Date, Symbol]).map { |row| row[:file] }
+    end
+
+    it "keeps the document ahead of the supplement that shares its number" do
+      legacy_script
+      FileUtils.cp(fetched_index, File.join(output_root, "index-v2.yaml"))
+
+      adapter_class.new.run(build_context(adapter_class.new))
+
+      files = YAML.safe_load_file(File.join(output_root, "index-v2.yaml"),
+                                  permitted_classes: [Date, Symbol]).map { |row| row[:file] }
+      expect(files.index("data/ccsds-100-0-g-1.yaml"))
+        .to be < files.index("data/ccsds-100-0-g-1-s.yaml")
+      expect(files).to eq(published_order)
     end
   end
 end

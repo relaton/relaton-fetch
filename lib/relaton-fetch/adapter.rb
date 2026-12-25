@@ -363,17 +363,29 @@ module Relaton
         #   missing and the crawl refuses to start — ieee's PAT check
         #   (`abort unless token.match?(TOKEN)`), as a declaration.
         #
+        # `flag:` declares that the word is a dataset's **legacy spelling of one
+        # of the uniform flags**: its hand-owned workflow passes the word as an
+        # argument (`args: force`), the word is what its `crawler.rb` read off
+        # `ARGV`, and the flag is what it always meant. The CLI maps it, so
+        # `ctx.options.force` is set and nothing downstream — the pipeline, the
+        # report, the adapter — has to know the word.
+        #
+        #   positional "force", desc: "the legacy name of --force", flag: :force
+        #
         # @param name [String] the argument's name, as `ctx.positional` takes it
         # @param desc [String, nil] what it is, for `--help`
         # @param secret [Boolean] masked in every log line and report
         # @param required [Boolean] the crawl refuses to start without it
         # @param match [Regexp, String, nil] the shape of the value
+        # @param flag [Symbol, nil] the uniform flag the word stands for
         # @return [Array<Hash>] the declared positionals, frozen
         #
-        def positional(name, desc: nil, secret: false, required: false, match: nil)
+        def positional(name, desc: nil, secret: false, required: false, match: nil,
+                       flag: nil)
           pattern = match && (match.is_a?(Regexp) ? match : Regexp.new(match.to_s))
           entry = { name: name.to_s.freeze, desc: desc.to_s.freeze,
-                    secret: !!secret, required: !!required, match: pattern }.freeze
+                    secret: !!secret, required: !!required, match: pattern,
+                    flag: flag&.to_sym }.freeze
           declare(:positionals, entry) do |value|
             (settings[:positionals] + [value]).freeze
           end
@@ -1036,6 +1048,11 @@ module Relaton
       # sources prune individually; this catches what they left behind).
       def prune_unwritten(ctx)
         return unless self.class.settings[:prune_unwritten]
+        # `--no-prune` is the operator's word, over the declaration: the flag
+        # promises "never deletes", and a pipeline that pruned the unwritten
+        # files anyway would break that promise on the one dataset that prunes
+        # this way (plateau).
+        return unless ctx.options.prune
         return unless complete?(ctx) && !ctx.options.dry_run
 
         stale = stale_paths(ctx)

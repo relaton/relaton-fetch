@@ -132,6 +132,65 @@ RSpec.describe Relaton::Fetch::Adapters::ThreeGpp do
     end
   end
 
+  describe "the command line the repository's caller dispatches" do
+    # `relaton-data-3gpp`'s workflow is hand-owned, not the shared crawler: it
+    # passes its boolean `force` input as `args: force`, so the word arrives
+    # bare — `bundle exec relaton-fetch 3gpp force` — exactly where `crawler.rb`
+    # read it. After the cutover the word was nobody's: the adapter declared no
+    # positional, and the renewal it names was unreachable.
+    def crawl(*argv)
+      Relaton::Fetch::CLI.start(["3gpp", "--output", output_root, "--delay", "0", *argv])
+    end
+
+    it "hands the fetcher no prune, whatever the CLI's --prune default was" do
+      # `prune :none` is the adapter's declaration and its repository's own
+      # behaviour: a fetcher asked to prune would delete a corpus that a no-op
+      # crawl (an unchanged CSV) did not rewrite.
+      crawl
+
+      expect(source_calls.first.opts).to include(prune: false)
+    end
+
+    it "hands it prune: true when the operator passes --prune" do
+      crawl("--prune")
+
+      expect(source_calls.first.opts).to include(prune: true)
+    end
+
+    it "takes the bare `force` word as --force, and hands over the renewal" do
+      crawl("force")
+
+      expect(source_calls.first.source).to eq("status-smg-3GPP-force")
+      report = JSON.parse(File.read(File.join(output_root, "crawl-report.json")))
+      expect(report["options"]).to include("force" => true, "prune" => false)
+      expect(report["options"]["positionals"]).to eq(["force"])
+    end
+
+    it "reads the same renewal off the uniform flag" do
+      crawl("--force")
+
+      expect(source_calls.first.source).to eq("status-smg-3GPP-force")
+    end
+
+    it "crawls the plain catalogue when the caller's input is empty" do
+      # The workflow's `force` input is a boolean: on a scheduled run `args` is
+      # empty, and no word reaches the command line at all.
+      crawl
+
+      expect(source_calls.first.source).to eq("status-smg-3GPP")
+      expect(JSON.parse(File.read(File.join(output_root, "crawl-report.json")))["options"])
+        .to include("force" => false, "positionals" => [])
+    end
+
+    it "is not fooled by a word that only looks like the argument" do
+      # `match:` declares the shape: anything else is not the flag, so a stray
+      # argument cannot trigger a renewal that wipes the tree.
+      crawl("force-everything")
+
+      expect(source_calls.first.source).to eq("status-smg-3GPP")
+    end
+  end
+
   describe "the cursor file" do
     it "is listed in the stage file when the fetch wrote it" do
       File.write(File.join(output_root, "current.yaml"), "---\ndate: 2026-12-20T00:00:00+00:00\n")

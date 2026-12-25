@@ -107,7 +107,7 @@ module Relaton
           resume: !!hash[:resume],
           skip_existing: !!hash[:skip_existing],
           force: !!hash[:force],
-          prune: hash.fetch(:prune, adapter.class.prune?),
+          prune: prune_policy(adapter, hash[:prune]),
           workers: hash.fetch(:workers, DEFAULT_WORKERS),
           delay: hash.fetch(:delay, DEFAULT_DELAY),
           rows_file: hash[:rows_file],
@@ -436,6 +436,23 @@ module Relaton
 
       class << self
         private
+
+        # Whether this run may prune: what the operator passed — `--prune`,
+        # `--no-prune` — and, when neither was passed (`nil`, which is what the
+        # CLI's flag answers), the adapter's own declared policy. `fetch` is not
+        # used for that on purpose: the unset flag arrives as a **present nil**,
+        # and `nil` is not a decision — reading it as `false` would turn every
+        # `prune :guard` dataset into one that never prunes, and reading the
+        # flag's old `true` default as one overrode every `prune :none` dataset
+        # (3gpp, iana, ietf, ids were handed `prune: true`, and the fetcher ran
+        # its own prune behind the pipeline's back).
+        #
+        # @param adapter [Adapter]
+        # @param value [Boolean, nil] the flag's value
+        # @return [Boolean]
+        def prune_policy(adapter, value)
+          value.nil? ? adapter.class.prune? : value
+        end
 
         def default_logger
           ::Logger.new($stderr).tap do |logger|

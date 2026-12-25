@@ -37,6 +37,24 @@ RSpec.describe Relaton::Fetch::Adapters::Iana do
   end
   let(:fetched_index) { File.join(fixture_dir, "fetched-index.yml") }
 
+  # The fixture corpus as the crawl left it: one record per file under data/.
+  def seed_records(ctx, paths = source_records)
+    FileUtils.mkdir_p(ctx.store.dir)
+    paths.each do |path|
+      File.write(File.join(ctx.store.dir, File.basename(path)),
+                 File.read(path, encoding: "UTF-8"), encoding: "UTF-8")
+    end
+  end
+
+  # The index the fetcher wrote at `ctx.index_path`. `absolute:` files the
+  # output root into every row, which is what the fetcher is handed
+  # (`Context#fetch_opts` names `<root>/data`) and what it writes down.
+  def write_fetched_index(ctx, absolute: false)
+    rows = YAML.safe_load_file(fetched_index, permitted_classes: [Symbol, Date, Time])
+    rows.each { |row| row[:file] = File.join(ctx.output_dir, row[:file]) } if absolute
+    File.write(ctx.index_path, rows.to_yaml)
+  end
+
   it_behaves_like "a relaton-fetch adapter"
   it_behaves_like "a relaton-fetch crawl pipeline" do
     # The registry mirror is already checked out, as a local rerun has it: the
@@ -125,14 +143,6 @@ RSpec.describe Relaton::Fetch::Adapters::Iana do
   describe "#derive_v1_rows" do
     let(:adapter) { adapter_class.new }
 
-    def seed_records(ctx, paths = source_records)
-      FileUtils.mkdir_p(ctx.store.dir)
-      paths.each do |path|
-        File.write(File.join(ctx.store.dir, File.basename(path)),
-                   File.read(path, encoding: "UTF-8"), encoding: "UTF-8")
-      end
-    end
-
     it "keys each row on the record's own docnumber, the registry slug" do
       ctx = build_context(adapter)
       seed_records(ctx)
@@ -161,6 +171,23 @@ RSpec.describe Relaton::Fetch::Adapters::Iana do
 
       expect(rows.last).to eq(["rpki-signed-objects", "data/rpki-signed-objects.yaml"])
       expect(rows).to eq(published_legacy_rows.map { |row| [row[:id], row[:file]] })
+    end
+
+    it "reads an index whose file paths are ABSOLUTE, as the fetcher writes them" do
+      # `Context#fetch_opts` hands the fetcher an absolute `output:`, and the
+      # fetcher files it into every row verbatim: on a real crawl the index it
+      # writes names `…/data/x.yaml` from the root down
+      # (`…/relaton-data-iana/home/runner/…/data/rpki-signed-objects.yaml`).
+      # Joining that to the output root again doubled it and failed the crawl
+      # (run 51791141060). The rows are made relative, as `data_rows` does.
+      ctx = build_context(adapter)
+      seed_records(ctx)
+      write_fetched_index(ctx, absolute: true)
+
+      rows = adapter.derive_v1_rows(ctx)
+
+      expect(rows).to eq(published_legacy_rows.map { |row| [row[:id], row[:file]] })
+      expect(rows.map(&:last)).to all(start_with("data/"))
     end
 
     it "declines when data/ holds no record" do
@@ -194,6 +221,22 @@ RSpec.describe Relaton::Fetch::Adapters::Iana do
         .to contain_exactly(["rpki", "signed-objects"], ["rpki-signed-objects", nil])
       expect(JSON.parse(File.read(File.join(output_root, "index-v2.release.json")))["count"])
         .to eq(6)
+    end
+
+    it "reads an alias off an index whose file paths are ABSOLUTE" do
+      # The snapshot `after_crawl` takes, from the index as the fetcher wrote
+      # it: absolute paths. Looking the record up by joining the output root to
+      # one raised ENOENT and failed the crawl before any index was built.
+      ctx = build_context(adapter)
+      seed_records(ctx)
+      write_fetched_index(ctx, absolute: true)
+
+      adapter.after_crawl(ctx)
+
+      item = Relaton::Iana::Item.from_yaml(
+        File.read(File.join(ctx.store.dir, "rpki-signed-objects.yaml"), encoding: "UTF-8")
+      )
+      expect(adapter.index_aliases(item).map(&:to_s)).to eq(["IANA rpki-signed-objects"])
     end
 
     it "answers nothing when the fetcher wrote no index" do

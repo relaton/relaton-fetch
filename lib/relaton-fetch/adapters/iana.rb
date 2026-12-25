@@ -201,9 +201,10 @@ module Relaton
           end
         end
 
-        # The rows of the index the fetch just wrote, as `[slug, file]`.
+        # The rows of the index the fetch just wrote, as `[slug, file]`, with
+        # `file` back inside the repository.
         def reference_rows(ctx)
-          structured_index_rows(ctx).map { |row| [legacy_id(row[:id]), row[:file]] }
+          fetched_rows(ctx).map { |id, file| [legacy_id(id), file] }
         end
 
         # Reference ids the data tree carries only through another document's file.
@@ -234,13 +235,35 @@ module Relaton
         # the slugs aliased onto it.
         def fetched_aliases(ctx)
           by_file = Hash.new { |hash, key| hash[key] = [] }
-          structured_index_rows(ctx).each { |row| by_file[row[:file]] << row[:id] }
+          fetched_rows(ctx).each { |id, file| by_file[file] << id }
           by_file.each_with_object({}) do |(file, ids), out|
             next unless ids.size > 1
 
             numbers = ids.map { |id| legacy_id(id) }
             own = record_docnumber(File.join(ctx.output_dir, file))
             out[own] = ids.zip(numbers).reject { |_id, slug| slug == own }.map(&:first)
+          end
+        end
+
+        #
+        # The rows of the index the fetch just wrote, as `[pubid, file]` pairs
+        # with `file` relative to the output root.
+        #
+        # The fetcher files the `output:` directory it was handed into each row
+        # verbatim, and that directory is **absolute** — `Context#fetch_opts`
+        # names `<root>/data`, which is where the records go. So a row's path has
+        # to be made relative again before it is joined to the output root: the
+        # join doubles it
+        # (`…/relaton-data-iana/home/runner/…/data/rpki-signed-objects.yaml`,
+        # the ENOENT that failed run 51791141060), exactly as {#data_rows} does
+        # with the paths it walks.
+        #
+        # @param ctx [Context]
+        # @return [Array<Array(Object, String)>]
+        #
+        def fetched_rows(ctx)
+          structured_index_rows(ctx).map do |row|
+            [row[:id], row[:file].to_s.delete_prefix("#{ctx.output_dir}/")]
           end
         end
 
