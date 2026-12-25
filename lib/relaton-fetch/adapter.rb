@@ -628,6 +628,59 @@ module Relaton
         end
       end
 
+      #
+      # The same walk as {#derive_v1_rows}, refusing a record whose primary
+      # docidentifier cannot be read instead of leaving it out of the legacy
+      # index. A dataset that rebuilds `index-v1` from `data/` and publishes it
+      # to released consumers (ogc, etsi) wants the refusal: an index quietly
+      # one record short is the divergence behind metanorma/metanorma-pdfa#95,
+      # where a row named a data file the crawl had deleted and every lookup
+      # answered "not found". A red crawl is cheaper to notice than that.
+      #
+      # @param ctx [Context]
+      # @return [Array<Array(String, String)>] `[printed id, file]`, in file order
+      # @raise [Errors::IndexBuildError] a record under `data/` yields no id
+      #
+      def complete_v1_rows(ctx)
+        found = ctx.store.paths.to_h do |path|
+          [path, begin
+            record_docid(path)
+          rescue StandardError => e
+            ctx.logger.warn("index-v1: cannot read the docidentifier of #{path}: " \
+                            "#{e.class}: #{e.message}")
+            nil
+          end]
+        end
+
+        lost = found.select { |_path, id| id.to_s.empty? }.keys
+        if lost.any?
+          raise Errors::IndexBuildError,
+                "index-v1: #{lost.size} record(s) under data/ yielded no primary " \
+                "docidentifier, so the index would publish short of the corpus:\n" \
+                "#{lost.first(20).map { |p| "  #{p.delete_prefix("#{ctx.output_dir}/")}" }.join("\n")}"
+        end
+
+        found.map { |path, id| [id, path.delete_prefix("#{ctx.output_dir}/")] }
+      end
+
+      #
+      # The rows of the structured index this run just wrote, read back the way
+      # the index itself reads them — for a legacy index **derived** from it
+      # (ecma) or cross-checked against it (oasis). The pool entry is closed
+      # again, so a later build of the same dataset starts from the file rather
+      # than from an object this read filled.
+      #
+      # @param ctx [Context]
+      # @return [Array<Hash>] rows of `{ id: <Pubid identifier>, file: String }`
+      #
+      def structured_index_rows(ctx)
+        index = Relaton::Index.find_or_create(dataset, file: ctx.index_path,
+                                                       pubid_class: self.class.pubid_class)
+        rows = index.index
+        Relaton::Index.close(dataset)
+        rows
+      end
+
       # ---- helpers an adapter may use ------------------------------------
 
       # @return [String] the dataset slug

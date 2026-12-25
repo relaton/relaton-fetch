@@ -24,6 +24,14 @@ module Relaton
       # derived legacy index.
       autoload :Cie, "relaton-fetch/adapters/cie"
       autoload :Ogc, "relaton-fetch/adapters/ogc"
+
+      # W1, batch 1: pure wraps with no argv and no secrets — and the three
+      # ways a dataset publishes its legacy index (from data/, from the v2 the
+      # run just wrote, and none at all).
+      autoload :Oasis, "relaton-fetch/adapters/oasis"
+      autoload :Etsi, "relaton-fetch/adapters/etsi"
+      autoload :Ecma, "relaton-fetch/adapters/ecma"
+      autoload :Jis, "relaton-fetch/adapters/jis"
     end
   end
 end

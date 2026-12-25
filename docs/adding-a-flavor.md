@@ -137,6 +137,46 @@ end
 * **`:index_only`** — no crawl: the run is the index build over `data/`
   (IHO, EASC, GOST, IALA, OIML, Adobe — the crawl is a separate tool).
 
+### Deriving the legacy index
+
+`derives_v1 true` makes the run publish `index-v1.yaml` beside the structured
+index, from the rows {Adapter#derive_v1_rows} answers. Three shapes cover the
+fleet, and the base class carries the shared halves:
+
+```ruby
+# 1. rebuilt from data/ — one row per record's own printed designation
+def derive_v1_rows(ctx)
+  complete_v1_rows(ctx)      # refuses a record whose id cannot be read
+end
+
+# 2. cross-checked against the index the run just wrote (oasis: two designations
+#    can collide on one file name, and the data/ walk cannot see the loss)
+def derive_v1_rows(ctx)
+  rows = super
+  shadowed = structured_index_rows(ctx).map { |row| row[:id].to_s } - rows.map(&:first)
+  raise Errors::IndexBuildError, "…" unless shadowed.empty?
+  rows
+end
+
+# 3. derived from the structured index itself (ecma), declining when there is none
+def derive_v1_rows(ctx)
+  rows = structured_index_rows(ctx)
+  return nil if rows.empty?
+
+  rows.map { |row| [legacy_row_id(row[:id]), row[:file]] }
+end
+```
+
+* `complete_v1_rows(ctx)` is the `data/` walk with the completeness guard: a
+  record whose primary docidentifier cannot be read raises instead of dropping
+  out of the index, because a legacy index quietly one record short is the
+  divergence behind metanorma/metanorma-pdfa#95.
+* `structured_index_rows(ctx)` reads back the `index-v2` the run just wrote,
+  through `Relaton::Index`, and closes the pool entry again.
+* Answering `nil` **declines**: nothing is written and a committed `index-v1.yaml`
+  is left untouched. A dataset that must fail instead refuses the corpus in
+  `validate_corpus` (jis) or raises here (ogc, etsi).
+
 ### Secrets and positionals
 
 Four datasets read positional argv (ieee and bipm take a PAT, iso a source

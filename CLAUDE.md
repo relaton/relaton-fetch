@@ -11,9 +11,9 @@ and the CLI that populate the `relaton-data-*` repositories. It depends on
 `relaton-fetch`** — that direction is a design invariant, not a preference.
 
 This gem is unreleased: `VERSION = "0.0.0"`. The porting wave is under way — the
-spec-only `Adapters::Reference` plus the W0 pilots `Adapters::Cie` and
-`Adapters::Ogc` (the first real datasets, both `:passthrough` wraps). The rest
-of the fleet follows in the inventory's wave order.
+spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`) and the W1 pure
+wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, …), all `:passthrough`. The rest of the
+fleet follows in the inventory's wave order.
 
 ## Commands
 
