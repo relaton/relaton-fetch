@@ -78,6 +78,7 @@ end
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, `ctx.stage "last_modified.txt"` |
+| `legacy_row_id_for(printed)` | the printed designation itself — the `index-v1` row id a record derives to. Override it where the dataset's legacy rows **decompose** the reference (w3c), so a spec reads the published file back through the adapter instead of re-deriving its shape |
 | `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
 
 ### The three modes

@@ -1,0 +1,47 @@
+---
+id: SAEAIR1044
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: Interior Contours, Main Deck Cargo Compartments, Jet Powered Cargo Airplanes
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.4271/air1044
+- type: src
+  content: https://saemobilus.sae.org/standards/air1044-interior-contours-main-deck-cargo-compartments-jet-powered-cargo-airplanes
+docidentifier:
+- content: SAE AIR1044
+  type: SAE
+  primary: true
+- content: 10.4271/air1044
+  type: DOI
+date:
+- type: approved
+  at: '2002-12-16'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: AGE-2 Air Cargo
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: SAE International
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: SAE International
+    abbreviation:
+      content: SAE
+place:
+- city: 400 Commonwealth Drive
+- city: Warrendale
+ext:
+  doctype:
+    content: standard
+  flavor: sae

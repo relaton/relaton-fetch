@@ -1,0 +1,60 @@
+---
+id: CC180112018
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  content: Date and time — Explicit representation
+  type: main
+docidentifier:
+- content: CC 18011:2018
+  type: CalConnect
+  primary: true
+docnumber: '18011'
+date:
+- type: published
+  at: '2018-09-18'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: CalConnect
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: CalConnect
+    subdivision:
+    - name:
+      - content: DATETIME
+      type: technical-committee
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: CalConnect
+edition:
+  content: '1'
+version:
+- content: '2018-09-18'
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: published
+copyright:
+- from: '2018'
+  owner:
+  - organization:
+      name:
+      - content: CalConnect
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: standard
+  flavor: cc

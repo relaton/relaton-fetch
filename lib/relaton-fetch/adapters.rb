@@ -40,6 +40,14 @@ module Relaton
       autoload :ItuR, "relaton-fetch/adapters/itu_r"
       autoload :Nema, "relaton-fetch/adapters/nema"
       autoload :Niso, "relaton-fetch/adapters/niso"
+
+      # W2, the wraps that need one thing more than a call: calconnect's
+      # `--force` wipe and empty-corpus abort, w3c's crawl-policy environment
+      # and its derived legacy index, and sae — the fleet's only data
+      # repository on a released relaton.
+      autoload :Calconnect, "relaton-fetch/adapters/calconnect"
+      autoload :W3c, "relaton-fetch/adapters/w3c"
+      autoload :Sae, "relaton-fetch/adapters/sae"
     end
   end
 end

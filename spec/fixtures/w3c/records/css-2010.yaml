@@ -1,0 +1,68 @@
+---
+id: W3Ccss2010
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Cascading Style Sheets (CSS) Snapshot 2010
+source:
+- type: src
+  content: https://www.w3.org/TR/css-2010/
+docidentifier:
+- content: W3C css-2010
+  type: W3C
+  primary: true
+docnumber: css-2010
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: https://www.w3.org
+    name:
+    - content: World Wide Web Consortium
+    abbreviation:
+      content: W3C
+language:
+- en
+script:
+- Latn
+relation:
+- type: hasEdition
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: Cascading Style Sheets (CSS) Snapshot 2010
+    source:
+    - type: src
+      content: https://www.w3.org/TR/2011/NOTE-css-2010-20110512/
+    docidentifier:
+    - content: W3C NOTE-css-2010-20110512
+      type: W3C
+      primary: true
+- type: hasEdition
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: Cascading Style Sheets (CSS) Snapshot 2010
+    source:
+    - type: src
+      content: https://www.w3.org/TR/2010/WD-css-2010-20101202/
+    docidentifier:
+    - content: W3C WD-css-2010-20101202
+      type: W3C
+      primary: true
+series:
+- title:
+  - language: en
+    script: Latn
+    content: W3C technicalReport
+  number: css-2010
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: technicalReport
+  flavor: w3c

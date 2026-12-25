@@ -1,0 +1,166 @@
+---
+id: W3CREC2dcontext20151119
+schema_version: v1.5.6
+type: standard
+formattedref:
+  content: W3C REC-2dcontext-20151119
+title:
+- language: en
+  script: Latn
+  content: HTML Canvas 2D Context
+source:
+- type: src
+  content: https://www.w3.org/TR/2015/REC-2dcontext-20151119/
+docidentifier:
+- content: W3C REC-2dcontext-20151119
+  type: W3C
+  primary: true
+docnumber: REC-2dcontext-20151119
+date:
+- type: published
+  at: '2015-11-19'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: https://www.w3.org
+    name:
+    - content: World Wide Web Consortium
+    abbreviation:
+      content: W3C
+- role:
+  - type: editor
+  person:
+    name:
+      forename:
+      - language: en
+        script: Latn
+        content: Rik
+      surname:
+        language: en
+        script: Latn
+        content: Cabanier
+- role:
+  - type: editor
+  person:
+    name:
+      forename:
+      - language: en
+        script: Latn
+        content: Jatinder
+      surname:
+        language: en
+        script: Latn
+        content: Mann
+- role:
+  - type: editor
+  person:
+    name:
+      forename:
+      - language: en
+        script: Latn
+        content: Jay
+      surname:
+        language: en
+        script: Latn
+        content: Munro
+- role:
+  - type: editor
+  person:
+    name:
+      forename:
+      - language: en
+        script: Latn
+        content: Tom
+      surname:
+        language: en
+        script: Latn
+        content: Wiltzius
+- role:
+  - type: editor
+  person:
+    name:
+      forename:
+      - language: en
+        script: Latn
+        content: Ian
+      surname:
+        language: en
+        script: Latn
+        content: Hickson
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    uri:
+    - content: https://www.w3.org
+    name:
+    - content: World Wide Web Consortium
+    subdivision:
+    - name:
+      - content: HTML Media Extensions Working Group
+      type: technical-committee
+    abbreviation:
+      content: W3C
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: Recommendation
+relation:
+- type: editionOf
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: HTML Canvas 2D Context
+    source:
+    - type: src
+      content: https://www.w3.org/TR/2dcontext/
+    docidentifier:
+    - content: W3C 2dcontext
+      type: W3C
+      primary: true
+- type: obsoletes
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: HTML Canvas 2D Context
+    source:
+    - type: src
+      content: https://www.w3.org/TR/2015/PR-2dcontext-20150924/
+    docidentifier:
+    - content: W3C PR-2dcontext-20150924
+      type: W3C
+      primary: true
+- type: updatedBy
+  description:
+    content: errata
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: HTML Canvas 2D Context
+    source:
+    - type: src
+      content: https://www.w3.org/TR/2021/SPSD-2dcontext-20210128/
+    docidentifier:
+    - content: W3C SPSD-2dcontext-20210128
+      type: W3C
+      primary: true
+series:
+- title:
+  - language: en
+    script: Latn
+    content: W3C Recommendation
+  number: REC-2dcontext-20151119
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: technicalReport
+  flavor: w3c

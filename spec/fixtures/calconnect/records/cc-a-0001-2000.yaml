@@ -1,0 +1,61 @@
+---
+id: CCA00012000
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  content: CalConnect I — April, 2000
+  type: main
+docidentifier:
+- content: CC/A 0001:2000
+  type: CalConnect
+  primary: true
+docnumber: '0001'
+date:
+- type: published
+  at: '2000-04-12'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: CalConnect
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: CalConnect
+    subdivision:
+    - name:
+      - content: IOPTEST
+      type: technical-committee
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: CalConnect
+edition:
+  content: '1'
+version:
+- content: '2000-04-12'
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: published
+copyright:
+- from: '2000'
+  owner:
+  - organization:
+      name:
+      - content: CalConnect
+ext:
+  schema_version: v1.1.2
+  doctype:
+    abbreviation: A
+    content: administrative
+  flavor: cc

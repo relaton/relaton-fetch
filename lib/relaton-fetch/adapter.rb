@@ -646,6 +646,23 @@ module Relaton
       end
 
       #
+      # The `index-v1` row id a record's printed designation derives to.
+      #
+      # The designation itself for every dataset whose legacy rows key on the
+      # printed form. A dataset whose v1 rows **decompose** the reference
+      # overrides it — w3c's `index-v1` carries `{code:, stage:, date:, suff:}`
+      # rather than a string, because `Relaton::W3c::PubId` and pubid split a
+      # reference differently — and the shared examples read the published file
+      # back through this, so a spec never re-derives a dataset's legacy shape.
+      #
+      # @param printed [String] a record's primary docidentifier
+      # @return [Object] the `index-v1` row id
+      #
+      def legacy_row_id_for(printed)
+        printed
+      end
+
+      #
       # The same walk as {#derive_v1_rows}, refusing a record whose primary
       # docidentifier cannot be read instead of leaving it out of the legacy
       # index. A dataset that rebuilds `index-v1` from `data/` and publishes it

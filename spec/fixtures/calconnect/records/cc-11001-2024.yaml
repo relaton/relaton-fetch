@@ -1,0 +1,111 @@
+---
+id: CC110012024
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  content: Calendaring — Task Extensions to iCalendar
+  type: main
+docidentifier:
+- content: CC 11001:2024
+  type: CalConnect
+  primary: true
+docnumber: '11001'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: CalConnect
+- role:
+  - type: author
+  person:
+    email:
+    - adrian.apthorp@dhl.com
+    name:
+      completename:
+        content: Adrian Apthorp
+    affiliation:
+    - organization:
+        address:
+        - street:
+          - Fritz-Erler-Str. 5
+          city: Bonn
+          country: Germany
+        name:
+        - content: DHL Express
+- role:
+  - type: author
+  person:
+    email:
+    - mdouglass@bedework.com
+    name:
+      completename:
+        content: Michael Douglass
+    affiliation:
+    - organization:
+        address:
+        - street:
+          - 226 3rd Street
+          city: Troy
+          state: NY
+          country: United States of America
+        name:
+        - content: Bedework Commercial Services
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: CalConnect
+    subdivision:
+    - name:
+      - content: CALENDAR
+      type: technical-committee
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: CalConnect
+version:
+- content: '2024-02-15'
+language:
+- en
+script:
+- Latn
+abstract:
+- content: |
+    <p>The Internet Calendaring and Scheduling Core Object Specification (iCalendar) (RFC5545) VTODO calendar component has seen limited adoption and use, mainly for personal reminders and to-do lists.</p>
+
+    <p>This document updates and defines extensions to VTODO to provide improved status tracking, scheduling and specification of tasks to allow its use in other contexts, such as process control and project management.</p>
+
+    <p>It also defines how Calendaring Extensions to WebDAV (CalDAV) (RFC 4791) servers can be extended to support certain automated task management behaviours.</p>
+
+    <p>The Calendaring and Scheduling Consortium ("<tt>CalConnect</tt>") is a global non-profit organization with the aim to facilitate interoperability of collaborative technologies and tools through open standards.</p>
+
+    <p>CalConnect works closely with international and regional partners, of which the full list is available on our website (<link target="https://www.calconnect.org/about/liaisons-and-relationships"/>).</p>
+
+    <p>The procedures used to develop this document and those intended for its further maintenance are described in the CalConnect Directives.</p>
+
+    <p>In particular the different approval criteria needed for the different types of CalConnect documents should be noted. This document was drafted in accordance with the editorial rules of the CalConnect Directives.</p>
+
+    <p>Attention is drawn to the possibility that some of the elements of this document may be the subject of patent rights. CalConnect shall not be held responsible for identifying any or all such patent rights. Details of any patent rights identified during the development of the document will be provided in the Introduction.</p>
+
+    <p>Any trade name used in this document is information given for the convenience of users and does not constitute an endorsement.</p>
+
+    <p>This document was prepared by Technical Committee <em>CALENDAR</em>.</p>
+status:
+  stage:
+    content: standard
+copyright:
+- from: '2024'
+  owner:
+  - organization:
+      name:
+      - content: CalConnect
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: standard
+  flavor: cc
