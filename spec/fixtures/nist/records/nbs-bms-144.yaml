@@ -1,0 +1,52 @@
+---
+id: NBSBMS144
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Sound insulation of wall and floor constructions
+  type: main
+source:
+- type: doi
+  content: https://doi.org/10.6028/NBS.BMS.144
+docidentifier:
+- content: NBS BMS 144
+  type: NIST
+  primary: true
+- content: NBS.BMS.144
+  type: DOI
+date:
+- type: issued
+  at: '1955'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Sound Section.
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: National Institute of Standards and Technology (U.S.)
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: United States.
+    - content: National Bureau of Standards.
+    - content: The Sound Section.
+series:
+- title:
+  - content: NBS building materials and structures report; NBS BMS
+  number: '144'
+place:
+- city: Gaithersburg
+  region:
+  - iso: MD
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: standard
+  flavor: nist

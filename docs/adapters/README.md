@@ -45,19 +45,22 @@ An adapter page records:
 | `Adapters::Jcgm` | `jcgm` | `:passthrough` | [jcgm.md](jcgm.md) |
 | `Adapters::Iana` | `iana` | `:passthrough` | [iana.md](iana.md) |
 | `Adapters::Plateau` | `plateau` | `:passthrough` | [plateau.md](plateau.md) |
+| `Adapters::Nist` | `nist` | `:passthrough` | [nist.md](nist.md) |
+| `Adapters::Ietf` | `ietf` | `:passthrough` | [ietf.md](ietf.md) |
+| `Adapters::Ids` | `ids` | `:passthrough` | [ids.md](ids.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The thirty real adapters so far cover the three ways a dataset publishes its
+The thirty-three real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
-calconnect, adobe, omg, evs, 3gpp, iana — with the cross-checks their own crawlers apply), **derived from the
+calconnect, adobe, omg, evs, 3gpp, iana, ietf — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c, plateau), **built by a pubid-v1 child process**
 (ccsds — its legacy rows are pubid-v1 hashes, which cannot be derived beside the v2
 this gem runs on), and **not published at all**, either
-because the committed file is frozen (cie, itu-r) or because the repository
+because the committed file is frozen (cie, itu-r, nist, ids) or because the repository
 postdates the pubid migration and no released consumer reads one (nema, niso,
 sae, cen) or because it keeps co-published rows that only the string index can carry
 (bsi).
@@ -116,6 +119,18 @@ API that release has), `3gpp` (the fleet's largest dataset, whose cursor file
 declaration) and `ccsds` (the dataset whose legacy index is a pubid-v1 **child
 process**, the repository's own `build_index_v1.rb`, spawned through
 `Context#run_subprocess`).
+
+`nist`, `ietf` and `jcgm` are the three with a **curated static tree** — records the
+repository commits by hand beside the crawled ones, named by `Adapter#index_paths`
+because the index is rebuilt from scratch after `after_crawl`. `nist` and `ids` are the
+two whose committed `index-v1` is **frozen** (19,515 and 171,632 rows against corpora of
+20,325 and 174,260), so `derives_v1` stays false and the pipeline never rewrites it.
+`ietf` is the dataset with the fleet's strictest retention guards: it empties `data/`
+before it crawls, so `validate_corpus` refuses a corpus below 99% of the committed count
+(or empty, whatever the baseline) and `validate_index` refuses an index that does not
+cover the corpus — the 2026-09-27 failure, an empty `index-v2` committed beside a full
+one. `ids` is the same drafts crawl split out of `ietf`, with one source and the frozen
+legacy index.
 
 `iana` and `plateau` are the two whose record sets need a rule the pipeline did not
 have. `iana` is the dataset whose fetcher **aliases** a record-less registry onto another
