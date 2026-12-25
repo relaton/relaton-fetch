@@ -81,13 +81,23 @@ module Relaton
             seen[slug] = klass
             # pubid_flavor and index_name are OPTIONAL — a raw-data extractor has
             # no identifiers to parse and publishes no `Relaton::Index` index —
-            # but a declared one has to resolve.
+            # but a declared one has to name a Pubid flavor that exists.
             if klass.settings[:pubid_flavor]
+              flavor = klass.settings[:pubid_flavor]
+              # const_defined? rather than rescuing a NameError: pubid registers
+              # its flavors as autoloads, so a declared-but-unloaded flavor is
+              # "defined", and whether const_get raises for a missing one is not
+              # something to depend on across pubid versions.
+              unless ::Pubid.const_defined?(flavor, false)
+                raise Errors::Error, "#{klass} declares pubid_flavor #{flavor.inspect}, " \
+                                     "which is not a Pubid flavor"
+              end
+
               begin
                 klass.pubid_class
               rescue StandardError => e
                 raise Errors::Error, "#{klass} declares pubid_flavor " \
-                                     "#{klass.settings[:pubid_flavor].inspect}, which does " \
+                                     "#{flavor.inspect}, which does " \
                                      "not resolve: #{e.message}"
               end
             end
