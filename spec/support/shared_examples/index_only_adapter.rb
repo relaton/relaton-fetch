@@ -63,9 +63,11 @@ RSpec.shared_examples "a relaton-fetch index-only crawl pipeline" do
     id[:id] || id["id"] || id
   end
 
-  def expected_legacy_row_ids
-    written_ids.map { |printed| adapter.legacy_row_id_for(printed) }
-  end
+  # `expected_legacy_row_ids` is the pipeline group's (written_ids mapped
+  # through `Adapter#legacy_row_id_for`), not redefined here: an index-only
+  # adapter whose legacy rows are a child process's (iho) overrides it in its
+  # own `it_behaves_like "a relaton-fetch crawl pipeline"` block, and a
+  # redefinition in this group would shadow that override.
 
   before do
     FileUtils.mkdir_p(File.join(output_root, "data"))

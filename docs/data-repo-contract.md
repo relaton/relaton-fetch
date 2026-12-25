@@ -179,6 +179,15 @@ repository keeps (`exe/easc-fetch`, `exe/gost-fetch`, `exe/iala-fetch`,
 | `Adapters::Iala` | `exe/iala-fetch` (product pages, the Technical Documents Catalogue, `--pdfs`), `backfill/*` |
 | `Adapters::Oiml` | `exe/oiml-fetch`, `exe/spider_caco3_full`, `exe/patch_from_caco3`, `bin/*`, `backfill/*` |
 
+Two index-only repositories have **no crawl at all** — `crawl false`, so
+neither `prepare`, `enumerate` nor `after_crawl` runs and the run is only the
+index build:
+
+| adapter | what the run owns |
+|---|---|
+| `Adapters::Iho` | the tri-index: pubid v2 `index-v3` built in-process (the record's edition on its component's edition slot), and the legacy string `index-v1` plus pubid-v1-hash `index-v2` written by the repository's `crawler_legacy.rb` child under `Gemfile.legacy` (the pipeline rewrites `index-v1` from its rows and publishes `index-v2`'s zip and manifest with `IndexBuilder#publish`) |
+| `Adapters::Bsh` | one `index-v2` over ten hand-curated records; `data/series.yaml` is an identifier-scheme inventory, not a record, and `index_paths` keeps it out of the index |
+
 What the run owns, and what it promises:
 
 * `enumerate` yields nothing **by design** and `fetch` is never called; the run
@@ -206,17 +215,34 @@ Folding the crawl tools into their adapters (so one command does both, and the
  sources, PDF cache and cover-page OCR) and ports the way `adobe`, `cen` and
  `bsi` did.
 
+## Raw-data sources
+
+One source is **not a Relaton dataset**: `relaton/rawdata-bipm-metrologia`
+(private) publishes raw JATS XML, not records — no pubid flavor, no flavor
+model, no index. Its adapter, `Adapters::BipmMetrologia` (dataset
+`bipm-metrologia`), is `:passthrough` with no `sources` (one bulk unit: the
+download, the MD5 check, the wipe of `data/` and the nested-zip extraction) and
+declares `prune :none`; the run still writes provenance, the report and the
+stage file, and counts the extracted files as `files_written`.
+
+The repository does **not** follow the `relaton-data-<slug>` pattern the shared
+crawler workflow derives its dataset from (`${GITHUB_REPOSITORY#*/relaton-data-}`
+yields the whole name unchanged), so the workflow must be given the explicit
+`dataset` input (`bipm-metrologia`; relaton/support#128). `NIST-Tech-Pubs` is
+the other oddly named repo — and it is not hosted here at all (below).
+
 ## Not hosted here
 
-* **`rfcs` and `rfcsubseries` are FROZEN.** Their `Relaton::Ietf::DataFetcher`
+* **`rfcs` and `rfcsubseries` are FROZEN — no adapter, and no
+  `relaton-fetch` line in their Gemfiles.** Their `Relaton::Ietf::DataFetcher`
   is the legacy split gem's (branch `lutaml-integration`), which writes
   `index-v1`; the monorepo constant of the same name writes `index-v2`. One
   gem cannot carry both, and both repos are already `ingest: false`
   (superseded by `relaton-data-ietf`) while every released relaton still reads
-  their `index-v1`. Freeze — no adapter — and retire per the note in
-  relaton/support's `configs.yml`.
-* **`NIST-Tech-Pubs` is not on the shared pipeline.** It uploads an artifact to
-  `nist-pages` from its own workflow rather than committing; it is not hosted
-  by `relaton-fetch`.
+  their `index-v1` — so migrating them is a behaviour change, not a port.
+  Freeze and retire per the note in relaton/support's `configs.yml`.
+* **`NIST-Tech-Pubs` is not hosted here.** It uploads an artifact to
+  `nist-pages` from its own workflow rather than committing; it is not on the
+  shared pipeline and has no adapter.
 * **`relaton-data-sdo`** is an organizations/logo manifest, not a document
   index; no adapter.

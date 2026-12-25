@@ -1,0 +1,36 @@
+# Funkdienst für die Klein- und Sportschifffahrt (BSH-Nr. 2155), 13. Auflage 2024
+#
+# schema: relaton record (bsh extension: bsh_nr series number)
+# source: bsh.de per-book catalogue page (public), fetched 2026-12-16
+id: BSH 2155
+bsh_nr: "2155"
+title:
+  - language: de
+    content: "Funkdienst für die Klein- und Sportschifffahrt"
+edition: "13"
+docidentifier:
+  - content: "BSH 2155"
+    type: BSH
+    primary: true
+  - content: "978-3-96490-351-8"
+    type: ISBN
+  - content: "2195-1632"
+    type: ISSN
+date:
+  - type: published
+    at: "2025-01-16"   # catalogue issue date of the current listing entry
+    note: "13. Auflage, Erscheinungsjahr 2024"
+ext:
+  format: "Gebundene Ausgabe - 115 Seiten - DIN A4"
+  price: "34,00 EUR"
+provenance:
+  source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Sonstige-nautische-Publikationen/2155-Funkdienst-Klein-Sportschifffahrt.html"
+  fetched: "2026-12-16"
+  fields_from_page_meta:
+    - "Auflage: 13. Auflage"
+    - "Erscheinungsjahr: 2024"
+    - "ISBN: 978-3-96490-351-8"
+    - "ISSN: 2195-1632"
+    - "Format: Gebundene Ausgabe - 115 Seiten - DIN A4"
+    - "BSH-Nr.: 2155"
+    - "Preis: 34,00 €"

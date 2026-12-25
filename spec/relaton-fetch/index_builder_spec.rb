@@ -217,4 +217,24 @@ RSpec.describe Relaton::Fetch::IndexBuilder do
         .to raise_error(Relaton::Fetch::Errors::IndexBuildError, /no index_name/)
     end
   end
+
+  describe "#publish — an index file the run produced some other way" do
+    it "writes the zip and the release manifest in the shape #build writes, named after the file" do
+      File.write(File.join(output_root, "index-v2.yaml"),
+                 "---\n- :id:\n    :number: 1\n  :file: data/x.yaml\n")
+
+      paths = described_class.new(adapter, ctx).publish(File.join(output_root, "index-v2.yaml"), count: 1)
+
+      expect(paths).to eq([File.join(output_root, "index-v2.yaml"), File.join(output_root, "index-v2.zip"),
+                           File.join(output_root, "index-v2.release.json")])
+      names = Zip::File.open(File.join(output_root, "index-v2.zip")) { |archive| archive.entries.map(&:name) }
+      expect(names).to eq(["index-v2.yaml"])
+      manifest = JSON.parse(File.read(File.join(output_root, "index-v2.release.json")))
+      expect(manifest).to include("version" => 1, "index" => "index-v2", "count" => 1,
+                                  "repository" => "relaton/relaton-data-reference",
+                                  "run_id" => "424242", "source_revision" => "cafebabe")
+      expect(manifest["sha256"]).to eq(Digest::SHA256.file(File.join(output_root, "index-v2.zip")).hexdigest)
+      expect(manifest["bytes"]).to eq(File.size(File.join(output_root, "index-v2.zip")))
+    end
+  end
 end

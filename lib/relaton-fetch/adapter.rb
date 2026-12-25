@@ -441,6 +441,10 @@ module Relaton
 
             relaton = ::Relaton.const_get(camelize(slug))
             relaton.const_defined?(:Item, false) ? relaton::Item : nil
+          rescue NameError
+            # A dataset with no flavor model of its own — a raw-data extractor
+            # (bipm-metrologia): there is no `Relaton::<Flavor>` to ask.
+            nil
           end
         end
 

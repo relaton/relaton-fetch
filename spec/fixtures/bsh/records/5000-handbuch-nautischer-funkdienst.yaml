@@ -1,0 +1,36 @@
+# Handbuch Nautischer Funkdienst (BSH-Nr. 5000), 18. Auflage 2025
+#
+# schema: relaton record (bsh extension: bsh_nr series number)
+# source: bsh.de per-book catalogue page (public), fetched 2026-12-16
+id: BSH 5000
+bsh_nr: "5000"
+title:
+  - language: de
+    content: "Handbuch Nautischer Funkdienst"
+edition: "18"
+docidentifier:
+  - content: "BSH 5000"
+    type: BSH
+    primary: true
+  - content: "978-3-96490-355-6"
+    type: ISBN
+  - content: "1869-9928"
+    type: ISSN
+date:
+  - type: published
+    at: "2025-03-07"   # catalogue issue date of the current listing entry
+    note: "18. Auflage, Erscheinungsjahr 2025"
+ext:
+  format: "Ringbuchordner – 133 Seiten – DIN A4"
+  price: "50,00 EUR"
+provenance:
+  source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Sonstige_mitzufuehrende_Publikationen/5000-Handbuch-Nautischer-Funkdienst.html"
+  fetched: "2026-12-16"
+  fields_from_page_meta:
+    - "Auflage: 18. Auflage"
+    - "Erscheinungsjahr: 2025"
+    - "ISBN: 978-3-96490-355-6"
+    - "ISSN: 1869-9928"
+    - "Format: Ringbuchordner – 133 Seiten – DIN A4"
+    - "BSH-Nr.: 5000"
+    - "Preis: 50,00 €"

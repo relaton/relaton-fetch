@@ -15,7 +15,7 @@ spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`), the W1 pure
 wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`), the W2
 wraps (`Calconnect`, `W3c`, `Sae`), the W2 ports (`Adobe`, `Omg`, `Wmo`,
 `Evs`, `Gb`) and the W3 ports (`Cen`, `Bsi`) and index-only adapters (`Easc`, `Gost`, `Iala`,
-`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`, `Nist`, `Ietf`, `Ids`), and the W5 datasets that read positional argv and secrets (`Iso`, `Iec`, `Eu`, `Ieee`, `Itu`), and the W6 dataset whose one fetcher instance reads three checkouts — one private, one built by its own metanorma site — into one nested tree pruned from the fetcher's ledger (`Bipm`). The wraps are `:passthrough`; a port is
+`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`, `Nist`, `Ietf`, `Ids`), and the W5 datasets that read positional argv and secrets (`Iso`, `Iec`, `Eu`, `Ieee`, `Itu`), the W6 dataset whose one fetcher instance reads three checkouts — one private, one built by its own metanorma site — into one nested tree pruned from the fetcher's ledger (`Bipm`), and the W6/W7 close-out (`Iho`'s `crawl false` tri-index with a pubid-v1 child and a second Gemfile, `Bsh`'s no-crawl `index-v2`, and the raw-data extractor `BipmMetrologia` — no pubid, no model, no index). The wraps are `:passthrough`; a port is
 `:enumerable` and carries its repository's own fetcher under the adapter's namespace. The
 rest of the fleet follows in the inventory's wave order.
 
@@ -45,7 +45,7 @@ lib/relaton-fetch/
   adapters/<flavor>.rb          a dataset
   adapters/<flavor>/*.rb        a PORTED dataset's own modules, autoloaded from its adapter file
   cli.rb                        Thor commands; bin/relaton-fetch
-spec/support/shared_examples/   adapter_contract.rb, crawl_pipeline.rb, passthrough_source.rb, instance_api_*.rb
+spec/support/shared_examples/   adapter_contract.rb, crawl_pipeline.rb, passthrough_source.rb, instance_api_*.rb, raw_data_adapter.rb
 spec/support/spec_adapters.rb   adapters the specs declare for themselves
 spec/fixtures/<flavor>/         the fixture corpus
 docs/                           architecture, adding-a-flavor, cli, data-repo-contract, adapters/

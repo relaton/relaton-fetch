@@ -1,0 +1,52 @@
+# BSH-Nr. series inventory — the nautical publications of the BSH.
+# Harvested from the bsh.de publication search, taxonomy
+# nautik_und_schifffahrt (listing URL in each entry's source field).
+# fetched: 2026-12-13; verified 2026-12-16 against the bsh.de catalogue
+# pages (each entry carries its source_url); the 2010 entry is verified
+# against the BSH Winterbetonnung PDF on linchart60.bsh.de (no catalogue
+# HTML page found).
+series:
+  - bsh_nr: 20061
+    title: "Nordsee-Handbuch, südöstlicher Teil"
+    scope: "Lister Tief bis Ems"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Seehandbuecher_regional/20061-Nordsee-Handbuch.html"
+    verified: true
+  - bsh_nr: 20031
+    title: "Ostsee-Handbuch, südwestlicher Teil"
+    scope: "Flensburg bis S-Schweden und Szczecin"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Seehandbuecher_regional/20031-Ostsee-Handbuch.html"
+    verified: true
+  - bsh_nr: 20001
+    title: "Handbuch für Brücke und Kartenhaus"
+    taxonomy: "nautik_und_schifffahrt/Seehandbuecher_ueberregional"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Seehandbuecher_ueberregional/20001-Handbuch-Bruecke-Kartenhaus.html"
+    verified: true
+  - bsh_nr: 20005
+    title: "Seeschifffahrtsstraßen-Ordnung (SeeSchStrO)"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Seehandbuecher_ueberregional/20005-SeeSchStrO.html"
+    verified: true
+  - bsh_nr: 5000
+    title: "Handbuch Nautischer Funkdienst"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Sonstige_mitzufuehrende_Publikationen/5000-Handbuch-Nautischer-Funkdienst.html"
+    verified: true
+  - bsh_nr: 4001
+    title: "Leuchtfeuerverzeichnis Südwestliche Ostsee"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Leuchtfeuerverzeichnisse/4001-Leuchtfeuerverzeichnis-SW-Ostsee.html"
+    verified: true
+  - bsh_nr: 4003
+    title: "Leuchtfeuerverzeichnis Südöstliche Nordsee"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Leuchtfeuerverzeichnisse/4003-Leuchtfeuerverzeichnis-SOE-Nordsee.html"
+    verified: true
+  - bsh_nr: 2155
+    title: "Funkdienst für die Klein- und Sportschifffahrt"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Sonstige-nautische-Publikationen/2155-Funkdienst-Klein-Sportschifffahrt.html"
+    verified: true
+  - bsh_nr: 2011
+    title: "VTS Guide Germany"
+    source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Sonstige_mitzufuehrende_Publikationen/2011-VTS-Guide-Germany.html"
+    verified: true
+  - bsh_nr: 2010
+    title: "Winterbetonnung der deutschen Küstengewässer"
+    source_url: "https://linchart60.bsh.de/chartserver/pdf_version/2010.pdf"
+    note: "PDF edition 2026/2027 on the BSH chart server; no bsh.de catalogue HTML page located"
+    verified: true

@@ -188,7 +188,23 @@ end
   `fetch` is a declaration that forgot them.
 
 * **`:index_only`** — no crawl: the run is the index build over `data/`
-  (IHO, EASC, GOST, IALA, OIML — the crawl is a separate tool).
+  (EASC, GOST, IALA, OIML — the crawl is a separate tool). `crawl false` goes
+  one step further: neither `prepare`, `enumerate` nor `after_crawl` runs at
+  all (IHO's tri-index, BSH's ten hand-curated records).
+
+  A **raw-data** source is not a Relaton dataset at all — no `pubid_flavor`,
+  no `item_class` (there is no `Relaton::<Flavor>` to ask), no `index_name`:
+  `mode :passthrough` with **no sources**, one bulk unit in `fetch`
+  (`bipm-metrologia`). Its shared groups are chosen by those declarations —
+  `it_behaves_like "a relaton-fetch adapter"` and `"a relaton-fetch crawl
+  pipeline"` dispatch to the raw-data contract, which asserts the three
+  declarations are absent and that the run writes the extracted files under
+  `data/` and no index artifact.
+
+  A legacy index a **child process** writes in a shape this process cannot
+  deserialize (iho's pubid-v1 `index-v2`) is published with
+  `IndexBuilder#publish(yaml_path, count:)`, which writes its zip and release
+  manifest in the same shape as the adapter's own index.
 
 ### Porting a repository's own fetcher
 
@@ -431,6 +447,12 @@ Nothing of this gem's is doubled; the adapter, the context, the store and the
 index builder all run for real. A flavor's crawl itself is not reachable from a
 spec (CIE drives a browser at a Cloudflare-fronted host), and the call is what a
 wrapped adapter *is*.
+
+A raw-data adapter declares no identifiers, model or index, and the same two
+`it_behaves_like` lines dispatch to the raw-data contract instead (it asserts
+the absence of `pubid_flavor`, `item_class` and `index_name`, one synthetic
+record for the bulk unit, the extracted files under `data/`, and no index
+artifact). Its spec declares `let(:written_files)` and `let(:written_count)`.
 
 The shared examples are the contract; in both modes they assert the
 declarations and, for the pipeline, every output file — the records, the index
