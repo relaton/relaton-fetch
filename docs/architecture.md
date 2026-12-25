@@ -187,6 +187,11 @@ Every error is a `Relaton::Fetch::Errors::Error`.
 error in the pipeline itself (an `IndexBuildError`, a broken enumeration, a
 governor give-up) is not swallowed.
 
+**A skipped record is not a failure.** `fetch` may answer `nil` for a catalogue
+entry that is not a document at all (evs's non-publication pages): the pipeline
+counts it as `records_skipped`, writes nothing, and still counts it as seen so
+an existing record is not pruned away for not having been fetched.
+
 ## Politeness
 
 * `Pacing::Pacer` — the whole pool starts at most one request per `--delay`

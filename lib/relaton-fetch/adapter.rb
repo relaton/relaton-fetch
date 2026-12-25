@@ -95,6 +95,13 @@ module Relaton
     #   writes ({Context#mask}).
     #
     class Adapter
+      # A record the adapter chose not to store: the catalogue listed it, and
+      # `fetch` answered `nil` because it is not a document (evs: a newsletter
+      # issue or a committee registration that the shop lists beside its
+      # publications). Counted as skipped — never as a failure, because nothing
+      # went wrong — and never written.
+      Skipped = Struct.new(:record, keyword_init: true)
+
       # A record the pipeline could not turn into a stored document: which
       # record, what raised, and during which step. Counted and listed, never
       # raised.
@@ -510,9 +517,15 @@ module Relaton
       #     Relaton::Cie::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
       #   end
       #
+      # Answering **`nil`** skips the record: it is counted as skipped, not
+      # failed, and nothing is written. That is how a dataset drops a catalogue
+      # entry that is not a document at all (evs's non-publication pages)
+      # without reporting it as an error.
+      #
       # @param record [Record]
       # @param ctx [Context]
-      # @return [Document] in :enumerable mode; anything in :passthrough
+      # @return [Document, nil] in :enumerable mode, nil to skip; anything in
+      #   :passthrough
       #
       def fetch(record, ctx)
         item = record.raw.is_a?(Hash) ? record.raw[:item] : nil
@@ -878,6 +891,10 @@ module Relaton
           ctx.telemetry.increment(:records_seen)
           begin
             doc = adapter.fetch(record, ctx)
+            unless doc
+              ctx.telemetry.increment(:records_skipped)
+              next Skipped.new(record: record)
+            end
             doc.file_name ||= adapter.file_name_for(doc)
             doc.fetched_at ||= Date.today
             doc.source_url ||= record.url
@@ -905,6 +922,13 @@ module Relaton
         claimed = {}
         seen = []
         results.each do |result|
+          if result.is_a?(Skipped)
+            # A skipped record still counts as seen: its stored record, when it
+            # has one, must not be pruned away for not being fetched.
+            seen << self.class.slug_for(result.record.printed_id.to_s)
+            next
+          end
+
           if result.is_a?(Failure)
             failed(result, ctx)
             # A record that failed to fetch still counts as seen: a transient

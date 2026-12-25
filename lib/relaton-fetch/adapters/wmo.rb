@@ -2,6 +2,9 @@
 
 require "date"
 
+# HttpPage: the flavor scrapers parse an already-fetched page through it.
+require "relaton/core/http_agent"
+
 module Relaton
   module Fetch
     module Adapters

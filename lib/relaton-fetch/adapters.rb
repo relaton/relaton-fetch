@@ -55,6 +55,11 @@ module Relaton
       autoload :Adobe, "relaton-fetch/adapters/adobe"
       autoload :Omg, "relaton-fetch/adapters/omg"
       autoload :Wmo, "relaton-fetch/adapters/wmo"
+
+      # W2, batch 3 — the two catalogue walks a port moves under the shared
+      # pacing: a sitemap-driven shop and a paged national portal.
+      autoload :Evs, "relaton-fetch/adapters/evs"
+      autoload :Gb, "relaton-fetch/adapters/gb"
     end
   end
 end
