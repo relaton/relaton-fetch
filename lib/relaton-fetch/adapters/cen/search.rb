@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
-require "cgi"
+# The portal HTML is decoded with the relaton gem's own decoder: CGI keeps
+# class variables and a non-shareable escape table, which raise
+# Ractor::IsolationError in a non-main Ractor (relaton#902, relaton#904).
+require "relaton/core/escape"
 require "uri"
 
 module Relaton
@@ -181,7 +184,7 @@ module Relaton
                 raise Errors::UpstreamChanged, "no wwvFlowForm on #{response.url}"
               end
 
-              URI.join(response.url.to_s, CGI.unescapeHTML(action)).to_s
+              URI.join(response.url.to_s, Relaton::Core::Escape.unescape_html(action)).to_s
             end
 
             def form_html(response)
@@ -287,7 +290,7 @@ module Relaton
                 value = html_attr(Regexp.last_match[0], "value") || text.strip
                 next if value.empty?
 
-                opts << [value, CGI.unescapeHTML(text).strip]
+                opts << [value, Relaton::Core::Escape.unescape_html(text).strip]
               end
               opts
             end
@@ -316,7 +319,7 @@ module Relaton
                   cells = tr.scan(%r{<td\b[^>]*>(.*?)</td>}mi).map(&:first)
                   rows << Row.new(
                     code: clean_html(link[2]),
-                    url: URI.join(response.url.to_s, CGI.unescapeHTML(link[1])).to_s,
+                    url: URI.join(response.url.to_s, Relaton::Core::Escape.unescape_html(link[1])).to_s,
                     committee: clean_html(cells[0]),
                     status: clean_html(cells[2]),
                   )
@@ -331,13 +334,13 @@ module Relaton
             end
 
             def clean_html(html)
-              CGI.unescapeHTML(html.to_s.gsub(/<[^>]+>/, " ")).gsub(/\s+/, " ").strip
+              Relaton::Core::Escape.unescape_html(html.to_s.gsub(/<[^>]+>/, " ")).gsub(/\s+/, " ").strip
             end
 
             def html_attr(token, name)
               match = token.match(/\b#{Regexp.escape(name)}\s*=\s*"([^"]*)"/i) ||
                       token.match(/\b#{Regexp.escape(name)}\s*=\s*'([^']*)'/i)
-              match && CGI.unescapeHTML(match[1])
+              match && Relaton::Core::Escape.unescape_html(match[1])
             end
           end
         end
