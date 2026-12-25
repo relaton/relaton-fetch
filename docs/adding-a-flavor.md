@@ -76,7 +76,7 @@ end
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, `ctx.stage "last_modified.txt"` |
-| `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency) |
+| `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
 
 ### The three modes
 
@@ -92,21 +92,46 @@ end
     mode :passthrough
     sources "cie"
     pubid_flavor :Cie
+    item_class Relaton::Cie::Item
     index_name "index-v2"
 
     def fetch(record, ctx)
+      # relaton lazy-loads a flavor's fetcher: its processor requires the file
+      # inside `fetch_data`. Requiring it here keeps `relaton-fetch list` from
+      # loading ten crawlers to read ten declarations.
+      require "relaton/cie/data_fetcher"
+
       Relaton::Cie::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
     end
 
     def validate_corpus(ctx)
-      raise Errors::ValidationError.new("empty corpus", field: :corpus) if ctx.store.count.zero?
+      raise Errors::ValidationError.new("empty corpus", field: :corpus) if ctx.store.paths.empty?
     end
   end
   ```
   The fetcher writes `data/` itself; the pipeline counts what landed from the
-  filesystem (before/after snapshot per source), so one source may write
-  thousands of files or one. `ctx.fetch_opts` is
-  `{ prune:, force:, limit:, output: }` plus the adapter's `extra_options`.
+  filesystem (a `data/` snapshot before and after each source), so one source
+  may write thousands of files or one.
+
+  `ctx.fetch_opts` is what `Relaton::Core::DataFetcher.fetch` actually takes —
+  `{ prune:, output:, format: "yaml" }`, with `output:` the **`data/`
+  directory** (the fetcher writes `<output>/<file>.yaml`) — plus the adapter's
+  `extra_options` for a flavor fetcher that takes more of its own. A source that
+  declares its own subdirectory passes it: `ctx.fetch_opts(record.raw["output_subdir"])`.
+  `--force` and `--limit` are deliberately not in there: no flavor fetcher takes
+  either (an unknown keyword raises), and `--limit` bounds the *sources* in this
+  mode — a bounded crawl must never be faked by truncating `data/`.
+
+  Two consequences worth knowing before you wrap a flavor:
+
+  * **`--dry-run` runs no source.** A passthrough source writes its whole tree
+    itself and no flavor fetcher has a dry-run of its own, so the pipeline logs
+    the source, the prune state and the output directory and stops. That log
+    line is the pre-flight a data repository's workflow verification reads.
+  * **Pruning belongs to whoever deletes.** `prune: true` makes the flavor's
+    fetcher delete what the run did not write (behind its own ratio guard).
+    Leave `prune_unwritten` off unless the fetcher does *not* prune, or the same
+    file is deleted twice.
   A path a source writes that the shared workflow must stage beyond `data/`
   goes in `commit_paths`, or `ctx.stage(path)` in `after_crawl`.
 * **`:index_only`** — no crawl: the run is the index build over `data/`
@@ -162,10 +187,14 @@ is here. `spec/relaton-fetch/registry_spec.rb` fails if a file under
 
 ## 3. A spec with the shared examples
 
-`spec/adapters/<flavor>_spec.rb`:
+`spec/adapters/<flavor>_spec.rb`. Both groups decide their own contents from the
+adapter's mode, so an `:enumerable` adapter and a `:passthrough` one include the
+same two lines and get the contract that applies to each.
+
+An `:enumerable` adapter:
 
 ```ruby
-RSpec.describe Relaton::Fetch::Adapters::Cie do
+RSpec.describe Relaton::Fetch::Adapters::Cen do
   it_behaves_like "a relaton-fetch adapter" do
     let(:adapter_class) { described_class }
     let(:ctx) { build_context(adapter, extra: { fixture: fixture_path }) }
@@ -183,14 +212,46 @@ RSpec.describe Relaton::Fetch::Adapters::Cie do
 end
 ```
 
-The shared examples are the contract; they assert the declarations, that
-`enumerate` yields records with a printed id, that `fetch` round-trips, that
-`file_name_for` is deterministic and unique, that `validate` rejects a
-mismatched record — and, for the pipeline, every output file, `--limit`,
-`--resume`, `--skip-existing`, `--force`, `--dry-run`, `--no-index`, `--since`,
-the prune guard, tombstones, and that nothing is written outside the output
-directory. Put the corpus (rows + record fixtures) under `spec/fixtures/<flavor>/`
-and run `bundle exec rspec` with `LANG=C.UTF-8`.
+A `:passthrough` adapter has no per-record `fetch` to round-trip and no file
+name of its own, so its half of the contract is the call it makes and what lands
+in the repository. It names the flavor fetcher it wraps, and the corpus is the
+published corpus's own records under `spec/fixtures/<dataset>/records/`:
+
+```ruby
+require "relaton/cie/data_fetcher"        # the fetcher, loaded the way #fetch loads it
+
+RSpec.describe Relaton::Fetch::Adapters::Cie do
+  include_context "a passthrough source"  # for the spec's own examples
+
+  let(:adapter_class) { described_class }
+  let(:flavor_fetcher) { Relaton::Cie::DataFetcher }
+  let(:written_ids) { %w[CIE 210:2014 ...] }   # every fixture record's printed id
+  let(:unparseable_id) { "CIE PO05 Pages 224-229" }  # or nil, when the corpus has none
+  let(:refuses_empty_corpus) { false }     # true when validate_corpus aborts
+  let(:crawl_options) { {} }
+
+  it_behaves_like "a relaton-fetch adapter"
+  it_behaves_like "a relaton-fetch crawl pipeline"
+end
+```
+
+The `a passthrough source` context stands in for the upstream **at the flavor
+fetcher's boundary**: it answers `Relaton::<Flavor>::DataFetcher.fetch` from the
+fixture corpus and writes real records into the directory the call names, and it
+records the calls — which source string reached the fetcher, with which options.
+Nothing of this gem's is doubled; the adapter, the context, the store and the
+index builder all run for real. A flavor's crawl itself is not reachable from a
+spec (CIE drives a browser at a Cloudflare-fronted host), and the call is what a
+wrapped adapter *is*.
+
+The shared examples are the contract; in both modes they assert the
+declarations and, for the pipeline, every output file — the records, the index
+with its zip and manifest, provenance, the report, the stage list — `--dry-run`,
+`--no-index`, the frozen-or-derived `index-v1`, and that nothing is written
+outside the output directory. The `:enumerable` half adds `--limit`, `--resume`,
+`--skip-existing`, `--force`, `--since`, the prune guard and tombstones; the
+`:passthrough` half adds what reaches the fetcher (`--no-prune`) and the
+empty-corpus refusal. Run `bundle exec rspec` with `LANG=C.UTF-8`.
 
 ## 4. `docs/adapters/<flavor>.md`
 

@@ -1,0 +1,42 @@
+---
+id: CIE2102014
+schema_version: v1.5.6
+type: standard
+source:
+- type: src
+  content: https://store.accuristech.com/standards/cie-210-2014?product_id=1877569
+docidentifier:
+- content: CIE 210:2014
+  type: CIE
+  primary: true
+- content: '9783902842503'
+  type: ISBN
+docnumber: 210:2014
+date:
+- type: published
+  at: '2014-05-01'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: cie.co.at
+    name:
+    - content: Commission Internationale de L'Eclairage
+    abbreviation:
+      content: CIE
+language:
+- en
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+  content: |-
+    This publication provides recommendations of the CIE concerning the use of V(λ)-corrected detectors as reference and transfer standards for photometric units.  Specifically it includes the construction, characterization and directions for use of standard photometers for such purposes.
+    The publication is written in English, with a short summary in French and German.  It consists of 34 pages with 11 figures.
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: document
+  flavor: cie

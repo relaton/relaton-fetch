@@ -67,9 +67,11 @@ def spec_logger
   @spec_logger ||= Logger.new(log_io).tap { |l| l.level = Logger::DEBUG }
 end
 
-# A context for the reference adapter, writing into the per-example output
-# root with no pacing (a spec must not sleep) and no annotations unless a spec
-# asks for them.
+# A context for an adapter, writing into the per-example output root with no
+# pacing (a spec must not sleep) and no annotations unless a spec asks for
+# them. The run's identity is the fixture's own, except the repository and the
+# command, which are the dataset's: `relaton/relaton-data-<dataset>` and the
+# `relaton-fetch <dataset>` a data repository's workflow runs.
 #
 # @param adapter [Relaton::Fetch::Adapter] the adapter that will run
 # @param options [Hash] crawl options
@@ -90,10 +92,10 @@ def build_context(adapter, options = {})
     logger: spec_logger,
     run_id: "424242",
     run_attempt: "1",
-    repository: "relaton/relaton-data-reference",
+    repository: "relaton/relaton-data-#{adapter.dataset}",
     source_revision: "cafebabe",
     workflow: "Crawl",
-    command: "bundle exec relaton-fetch reference --fixture rows.yml",
+    command: "bundle exec relaton-fetch #{adapter.dataset}",
   )
 end
 

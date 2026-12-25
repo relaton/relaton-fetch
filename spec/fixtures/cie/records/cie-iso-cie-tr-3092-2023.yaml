@@ -1,0 +1,39 @@
+---
+id: CIEISOCIETR30922023
+schema_version: v1.5.6
+type: standard
+title:
+- content: CIE ISO/CIE TR 3092:2023(E)
+  type: title-main
+- content: CIE ISO/CIE TR 3092:2023(E)
+  type: main
+source:
+- type: src
+  content: https://store.accuristech.com/standards/cie-iso-cie-tr-3092-2023-e?product_id=2580801
+docidentifier:
+- content: CIE ISO/CIE TR 3092:2023
+  type: CIE
+  primary: true
+docnumber: ISO/CIE TR 3092:2023
+date:
+- type: published
+  at: '2023-01-01'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: cie.co.at
+    name:
+    - content: Commission Internationale de L'Eclairage
+    abbreviation:
+      content: CIE
+language:
+- en
+script:
+- Latn
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: document
+  flavor: cie

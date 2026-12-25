@@ -1,0 +1,62 @@
+---
+id: '08069r2'
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Web Coverage Processing Service (WCPS) Abstract Test Suite
+  type: title-main
+- language: en
+  script: Latn
+  content: Web Coverage Processing Service (WCPS) Abstract Test Suite
+  type: main
+source:
+- type: html
+  content: https://docs.ogc.org/ts/08-069r2/08-069r2.html
+docidentifier:
+- content: '08-069r2'
+  type: OGC
+  primary: true
+date:
+- type: published
+  at: '2009-03-25'
+contributor:
+- role:
+  - type: author
+  person:
+    name:
+      completename:
+        content: Peter Baumann
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+    subdivision:
+    - name:
+      - content: technical
+      type: technical-committee
+    abbreviation:
+      content: OGC
+edition:
+  content: '2'
+language:
+- en
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: other
+  flavor: ogc

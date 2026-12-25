@@ -130,6 +130,28 @@ RSpec.describe Relaton::Fetch::Adapter do
       expect { SpecAdapters::EmptyBulk.new.run(empty) }
         .to raise_error(Relaton::Fetch::Errors::ValidationError, /nothing was written/)
     end
+
+    it "runs no source under --dry-run, and writes nothing at all" do
+      # A passthrough source writes its whole tree itself — the flavor's fetcher
+      # has no dry-run of its own — so not running it is the only way the run
+      # can keep the "dry-run writes nothing" promise. It is also the pre-flight
+      # a data repository's workflow is verified with, so it has to hold, and
+      # `validate_corpus` has no corpus of this run's to look at.
+      ctx = build_context(SpecAdapters::EmptyBulk.new, dry_run: true)
+
+      expect { SpecAdapters::EmptyBulk.new.run(ctx) }.not_to raise_error
+      expect(ctx.telemetry.count(:records_seen)).to eq(1)
+      expect(ctx.telemetry.count(:sources_fetched)).to eq(0)
+      expect(output_files).to be_empty
+      expect(log_io.string).to include("source nothing: fetching in bulk")
+    end
+
+    it "names each source, its prune state and the directory it writes into" do
+      SpecAdapters::Bulk.new.run(ctx)
+
+      expect(log_io.string).to include("source alpha: fetching in bulk (prune: true, " \
+                                       "output: #{File.join(output_root, 'data')})")
+    end
   end
 
   describe "mode :index_only" do

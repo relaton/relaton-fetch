@@ -17,6 +17,13 @@ require "zip"
 # The assertions are deliberately about *files*: what a data repository ends up
 # holding, and — just as important — that nothing appears anywhere else.
 #
+# Which half of the contract applies depends on the adapter's mode, so it is
+# decided once here, from the class under spec: an adapter spec includes exactly
+# this one group. Both halves assert the same output repository — the records,
+# the index with its zip and manifest, provenance, the report, and that nothing
+# is written outside the output directory — and differ only in what a crawl of
+# that mode can be asked to do.
+#
 RSpec.shared_examples "a relaton-fetch crawl pipeline" do
   let(:adapter) { adapter_class.new }
 
@@ -44,6 +51,21 @@ RSpec.shared_examples "a relaton-fetch crawl pipeline" do
     read_json(File.join(output_root, "crawl-report.json"))
   end
 
+  passthrough = described_class.is_a?(Class) &&
+                described_class < Relaton::Fetch::Adapter &&
+                described_class.passthrough?
+  if passthrough
+    it_behaves_like "a relaton-fetch passthrough crawl pipeline"
+  else
+    it_behaves_like "a relaton-fetch enumerable crawl pipeline"
+  end
+end
+
+#
+# The output contract of an `:enumerable` crawl: the pipeline stores, names,
+# validates and prunes each record itself.
+#
+RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
   describe "the output repository" do
     it "writes one record per document under data/" do
       crawl
@@ -295,6 +317,223 @@ RSpec.shared_examples "a relaton-fetch crawl pipeline" do
       crawl(limit: 3)
 
       expect(File.exist?(File.join(output_root, "data", "vanished-standard.yaml"))).to be(true)
+    end
+  end
+end
+
+#
+# The output contract of a `:passthrough` crawl: the flavor's fetcher writes
+# `data/` itself, and the run counts what landed from the filesystem. So the
+# flags that mean something here are the ones that reach the fetcher (`prune`)
+# and the ones that stop the run before it writes anything (`--dry-run`,
+# `--no-index`); `--resume`, `--skip-existing` and `--force` are store decisions
+# this mode never makes, and `--since` has no row date to filter on.
+#
+RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
+  include_context "a passthrough source"
+
+  # The corpus and the flags, which the adapter spec declares:
+  #
+  #   let(:written_ids)          { %w[CIE 210:2014 …] }   every record's printed id
+  #   let(:unparseable_id)       { "CIE PO05 Pages 224-229" } or nil
+  #   let(:refuses_empty_corpus) { false }                 whether it aborts on none
+  #   let(:crawl_options)        { {} }
+  #
+  let(:ctx) { build_context(adapter, crawl_options) }
+  let(:sources) { adapter_class.settings[:sources].map(&:to_s) }
+  let(:indexed_ids) { written_ids - [unparseable_id].compact }
+
+  describe "the output repository" do
+    it "writes the records the source produced under data/" do
+      crawl
+
+      expect(data_files.size).to eq(written_ids.size)
+      written_ids.each do |printed|
+        expect(data_files.any? { |p| File.read(p).include?(printed) })
+          .to be(true), "no record under data/ carries #{printed}"
+      end
+    end
+
+    it "keeps the repository root to the index and the run's own artifacts" do
+      crawl
+
+      root_yamls = Dir.children(output_root).grep(/\.yaml\z/).sort
+      expected = Array(adapter.index_name).map { |name| "#{name}.yaml" }
+      expected << "index-v1.yaml" if adapter_class.settings[:derives_v1]
+      expect(root_yamls).to eq(expected.sort)
+      expect(File.exist?(File.join(output_root, "provenance.json"))).to be(true)
+    end
+
+    it "writes the index yaml, its zip and the release manifest" do
+      crawl
+
+      index = File.join(output_root, "#{adapter.index_name}.yaml")
+      expect(File.exist?(index)).to be(true)
+      expect(File.exist?(index.sub(/\.yaml\z/, ".zip"))).to be(true)
+      manifest = read_json(index.sub(/\.yaml\z/, ".release.json"))
+      expect(manifest).to include(
+        "version", "index", "sha256", "bytes", "count", "generated",
+        "source_revision", "run_id", "repository",
+      )
+      expect(manifest["count"]).to eq(indexed_ids.size)
+      expect(manifest["repository"]).to eq("relaton/relaton-data-#{adapter.dataset}")
+    end
+
+    it "writes provenance.json with the crawl's identity" do
+      crawl
+
+      provenance = read_json(File.join(output_root, "provenance.json"))
+      expect(provenance).to include(
+        "repository" => "relaton/relaton-data-#{adapter.dataset}",
+        "workflow" => "Crawl",
+        "run_id" => "424242",
+        "run_attempt" => "1",
+        "source_revision" => "cafebabe",
+      )
+      expect(provenance["crawled_at"]).to match(/\A\d{4}-\d{2}-\d{2}T/)
+      expect(provenance["crawler"]).to include("relaton-fetch #{adapter.dataset}")
+    end
+
+    it "writes crawl-report.json with the run's counts" do
+      crawl
+
+      expect(report["counts"]).to include(
+        "records_seen" => sources.size,
+        "sources_fetched" => sources.size,
+        "files_written" => written_ids.size,
+        "records_failed" => 0,
+        "records_unindexed" => unparseable_id ? 1 : 0,
+      )
+      expect(report["upstream_errors"]).to be_empty
+    end
+
+    it "lists every path it produced in the stage file" do
+      crawl
+
+      staged = File.readlines(File.join(output_root, ".relaton-fetch-stage.txt"))
+                   .map(&:strip)
+      expect(staged).to include("index-v2.yaml", "index-v2.zip", "provenance.json",
+                                "crawl-report.json")
+      expect(staged).to include(*data_files.map { |p| p.delete_prefix("#{output_root}/") })
+    end
+
+    it "writes nothing outside the output directory" do
+      Dir.mktmpdir do |cwd|
+        before = Dir.children(cwd)
+        Dir.chdir(cwd) { crawl }
+        expect(Dir.children(cwd) - before).to be_empty
+      end
+      expect(output_files).not_to be_empty
+    end
+
+    it "leaves no temporary file behind" do
+      crawl
+
+      expect(output_files.grep(/\.tmp\z/)).to be_empty
+    end
+  end
+
+  describe "the index" do
+    it "holds one row per indexed document, keyed by the structured id" do
+      crawl
+
+      rows = YAML.safe_load_file(File.join(output_root, "#{adapter.index_name}.yaml"),
+                                 permitted_classes: [Date, Symbol])
+      expect(rows).to be_a(Array)
+      expect(rows.size).to eq(indexed_ids.size)
+      rows.each do |row|
+        expect(row.keys.sort).to eq(%i[file id])
+        expect(row[:id]).to be_a(Hash)
+        expect(row[:id]["_type"].to_s).to start_with("pubid:")
+        expect(row[:file]).to start_with("data/")
+      end
+    end
+
+    it "zips the yaml under its own base name" do
+      crawl
+
+      zip_path = File.join(output_root, "#{adapter.index_name}.zip")
+      names = Zip::File.open(zip_path) { |archive| archive.entries.map(&:name) }
+      expect(names).to eq(["#{adapter.index_name}.yaml"])
+    end
+
+    it "lists a document whose id the pubid class cannot parse, and keeps it" do
+      skip "the fixture corpus has no unparseable id" unless unparseable_id
+
+      crawl
+
+      slug = Relaton::Fetch::Adapter.slug_for(unparseable_id)
+      expect(report["lists"]["unindexed"].first).to include(
+        "id" => unparseable_id,
+        "file" => "data/#{slug}.yaml",
+      )
+      expect(File.exist?(File.join(output_root, "data", "#{slug}.yaml"))).to be(true)
+    end
+
+    it "derives the legacy string-id index when the adapter declares it" do
+      crawl
+
+      unless adapter_class.settings[:derives_v1]
+        skip "#{adapter_class} declares derives_v1 false"
+      end
+      rows = YAML.safe_load_file(File.join(output_root, "index-v1.yaml"),
+                                 permitted_classes: [Date, Symbol])
+      expect(rows.map { |row| row[:id] }).to contain_exactly(*written_ids)
+      expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(true)
+    end
+
+    it "leaves a committed index-v1 untouched when the adapter derives none" do
+      if adapter_class.settings[:derives_v1]
+        skip "#{adapter_class} derives index-v1, so it rewrites it"
+      end
+
+      committed = File.join(output_root, "index-v1.yaml")
+      File.write(committed, "---\n- :id: FROZEN ROW\n  :file: data/frozen.yaml\n")
+
+      crawl
+
+      expect(File.read(committed)).to eq("---\n- :id: FROZEN ROW\n  :file: data/frozen.yaml\n")
+      expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(false)
+    end
+  end
+
+  describe "--dry-run" do
+    it "writes nothing at all, and runs no source" do
+      ctx = crawl(dry_run: true)
+
+      expect(output_files).to be_empty
+      expect(source_calls).to be_empty
+      expect(ctx.telemetry.count(:records_seen)).to eq(sources.size)
+      expect(log_io.string).to include("fetching in bulk")
+    end
+  end
+
+  describe "--no-index" do
+    it "writes the records and no index" do
+      crawl(no_index: true)
+
+      expect(data_files.size).to eq(written_ids.size)
+      expect(Dir[File.join(output_root, "index-v*")]).to be_empty
+    end
+  end
+
+  describe "--no-prune" do
+    it "reaches the flavor's fetcher, which owns the pruning in this mode" do
+      crawl(prune: false)
+
+      expect(source_calls.first.opts).to include(prune: false)
+      expect(report["counts"]["records_pruned"]).to eq(0)
+    end
+  end
+
+  describe "an empty corpus" do
+    it "is refused before anything is published" do
+      skip "#{adapter_class} does not refuse an empty corpus" unless refuses_empty_corpus
+
+      stand_in_for(flavor_fetcher, [])
+
+      expect { crawl }.to raise_error(Relaton::Fetch::Errors::ValidationError)
+      expect(Dir[File.join(output_root, "index-v*")]).to be_empty
     end
   end
 end

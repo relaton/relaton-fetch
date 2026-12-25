@@ -1,0 +1,60 @@
+---
+id: '08127'
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: GML 3.2 implementation of XML schemas in 07-000
+  type: title-main
+- language: en
+  script: Latn
+  content: GML 3.2 implementation of XML schemas in 07-000
+  type: main
+source:
+- type: html
+  content: https://docs.ogc.org/dp/08-127/08-127/zip
+docidentifier:
+- content: '08-127'
+  type: OGC
+  primary: true
+date:
+- type: published
+  at: '2008-08-25'
+contributor:
+- role:
+  - type: author
+  person:
+    name:
+      completename:
+        content: Simon Cox
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+    subdivision:
+    - name:
+      - content: technical
+      type: technical-committee
+    abbreviation:
+      content: OGC
+language:
+- en
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: discussion-paper
+  flavor: ogc

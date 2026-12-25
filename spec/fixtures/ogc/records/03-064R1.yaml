@@ -1,0 +1,63 @@
+---
+id: 03064r1
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: GO-1 Application Objects Report
+  type: title-main
+- language: en
+  script: Latn
+  content: GO-1 Application Objects Report
+  type: main
+source:
+- type: html
+  content: https://docs.ogc.org/dp/03-064r1/03-064r1/pdf
+docidentifier:
+- content: 03-064r1
+  type: OGC
+  primary: true
+date:
+- type: published
+  at: '2003-06-12'
+contributor:
+- role:
+  - type: author
+  person:
+    name:
+      completename:
+        content: Phillip C. Dibner
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+    subdivision:
+    - name:
+      - content: technical
+      type: technical-committee
+    abbreviation:
+      content: OGC
+edition:
+  content: '1'
+language:
+- en
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+  content: This document is a draft of the OpenGIS
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: discussion-paper
+  flavor: ogc

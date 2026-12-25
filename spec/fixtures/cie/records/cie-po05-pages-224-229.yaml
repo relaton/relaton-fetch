@@ -1,0 +1,31 @@
+---
+id: CIEPO05Pages224229
+schema_version: v1.5.6
+type: standard
+source:
+- type: src
+  content: https://store.accuristech.com/standards/preferable-lighting-condition-to-improve-appearance-of-woman-s-facial-skin-with-cosmetic-foundation-po05-pages-224-229?product_id=1941836
+docidentifier:
+- content: CIE PO05 Pages 224-229
+  type: CIE
+  primary: true
+docnumber: PO05 Pages 224-229
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: cie.co.at
+    name:
+    - content: Commission Internationale de L'Eclairage
+    abbreviation:
+      content: CIE
+language:
+- en
+script:
+- Latn
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: document
+  flavor: cie

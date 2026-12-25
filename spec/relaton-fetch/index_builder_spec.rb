@@ -122,6 +122,41 @@ RSpec.describe Relaton::Fetch::IndexBuilder do
 
       expect(File.exist?(File.join(other.output_dir, "index-v1.yaml"))).to be(false)
     end
+
+    it "writes nothing, and leaves a committed copy untouched, when the adapter declines" do
+      # A derivation answers nil when what it derives from is missing (ecma
+      # derives v1 from the v2 the fetch just wrote): saving an empty index
+      # would replace a published index-v1.yaml with `--- []`.
+      klass = Class.new(adapter.class) do
+        def derive_v1_rows(_ctx)
+          nil
+        end
+      end
+      other = build_context(klass.new)
+      write_record("ISO 9001:2015")
+      committed = File.join(other.output_dir, "index-v1.yaml")
+      FileUtils.mkdir_p(other.output_dir)
+      File.write(committed, "---\n- :id: PUBLISHED ROW\n  :file: data/published.yaml\n")
+
+      described_class.new(klass.new, other).build
+
+      expect(File.read(committed)).to eq("---\n- :id: PUBLISHED ROW\n  :file: data/published.yaml\n")
+      expect(File.exist?(File.join(other.output_dir, "index-v1.zip"))).to be(false)
+      expect(log_io.string).to include("declined")
+    end
+
+    it "raises IndexBuildError when the derivation itself raises" do
+      klass = Class.new(adapter.class) do
+        def derive_v1_rows(_ctx)
+          raise "the pubid-v1 child process failed"
+        end
+      end
+      other = build_context(klass.new)
+      write_record("ISO 9001:2015")
+
+      expect { described_class.new(klass.new, other).build }
+        .to raise_error(Relaton::Fetch::Errors::IndexBuildError, /cannot build index-v1.*pubid-v1/m)
+    end
   end
 
   describe "a dataset with no index_name" do

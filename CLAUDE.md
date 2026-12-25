@@ -10,8 +10,10 @@ and the CLI that populate the `relaton-data-*` repositories. It depends on
 `relaton` (models, `Relaton::Index`) and `pubid`; **`relaton` never depends on
 `relaton-fetch`** — that direction is a design invariant, not a preference.
 
-This gem is a scaffold: `VERSION = "0.0.0"` (unreleased), the only adapter is
-the spec-only `Adapters::Reference`. The per-flavor porting wave follows.
+This gem is unreleased: `VERSION = "0.0.0"`. The porting wave is under way — the
+spec-only `Adapters::Reference` plus the W0 pilots `Adapters::Cie` and
+`Adapters::Ogc` (the first real datasets, both `:passthrough` wraps). The rest
+of the fleet follows in the inventory's wave order.
 
 ## Commands
 
@@ -38,7 +40,7 @@ lib/relaton-fetch/
   adapters.rb                   one autoload line per adapter
   adapters/<flavor>.rb          a dataset
   cli.rb                        Thor commands; bin/relaton-fetch
-spec/support/shared_examples/   adapter_contract.rb, crawl_pipeline.rb
+spec/support/shared_examples/   adapter_contract.rb, crawl_pipeline.rb, passthrough_source.rb
 spec/support/spec_adapters.rb   adapters the specs declare for themselves
 spec/fixtures/<flavor>/         the fixture corpus
 docs/                           architecture, adding-a-flavor, cli, data-repo-contract, adapters/
@@ -61,8 +63,13 @@ in `docs/adding-a-flavor.md`, and then declare it in the flavor's adapter.
 Every adapter has `spec/adapters/<flavor>_spec.rb` with both
 `it_behaves_like "a relaton-fetch adapter"` and
 `it_behaves_like "a relaton-fetch crawl pipeline"` over a real fixture corpus
-under `spec/fixtures/<flavor>/`. `Registry.validate!` is called by the registry
-spec, which also fails when a file under `adapters/` has no autoload line.
+under `spec/fixtures/<flavor>/`. Both groups pick the half of the contract that
+matches the adapter's **mode**, so a `:passthrough` adapter includes the same two
+lines as an `:enumerable` one; its fixture corpus is the published corpus's own
+records under `spec/fixtures/<dataset>/records/`, and the upstream is stood in
+for at the flavor fetcher's boundary (`include_context "a passthrough source"`).
+`Registry.validate!` is called by the registry spec, which also fails when a file
+under `adapters/` has no autoload line.
 
 ### No module-level state
 
@@ -112,6 +119,10 @@ by the gemspec's floor.
 * Real instances only. **No doubles** — no `double()`, no `allow(...).to
   receive` on the gem's own objects. Library gems use `Struct.new` for plain
   data in a spec; HTTP is exercised through WebMock over a real `HTTP` agent.
+  The one boundary a spec may answer for is a **flavor's** `DataFetcher.fetch`
+  (`include_context "a passthrough source"`): the class belongs to the `relaton`
+  gem, its crawl is not reachable from a spec, and handing it the source and
+  today's options is all a `:passthrough` adapter does.
 * The suite is hermetic (WebMock blocks the network; a localhost socket is
   allowed for the read-timeout spec).
 * Every example writes into its own tmp directory (`spec_helper`'s `around`

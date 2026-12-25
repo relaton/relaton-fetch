@@ -271,9 +271,17 @@ module Relaton
 
         def report_line(ctx, telemetry)
           counts = telemetry.snapshot.fetch("counts")
+          written =
+            if ctx.adapter.class.passthrough?
+              # A passthrough source writes its own tree, so what the run counts
+              # is the files that landed, not records the pipeline stored.
+              "#{counts['files_written']} files written by " \
+                "#{counts['sources_fetched']} of #{counts['records_seen']} source(s)"
+            else
+              "#{counts['records_written']} written, #{counts['records_skipped']} skipped"
+            end
           "crawled #{ctx.adapter.dataset}: " \
-            "#{counts['records_written']} written, #{counts['records_skipped']} skipped, " \
-            "#{counts['records_failed']} failed, #{counts['records_unindexed']} unindexed" \
+            "#{written}, #{counts['records_failed']} failed, #{counts['records_unindexed']} unindexed" \
             "#{counts['records_pruned'].positive? ? ", #{counts['records_pruned']} pruned" : ''}" \
             "#{ctx.options.dry_run ? ' (dry run)' : ''}"
         end

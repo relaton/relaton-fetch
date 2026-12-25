@@ -19,6 +19,11 @@ A parse/validation failure is a non-zero exit (so a crawl that cannot start
 never looks like a green workflow run). An unknown dataset exits 1 and prints
 the list of datasets that do exist.
 
+The closing line reports the units the mode counts: records written, skipped,
+failed and unindexed for an `:enumerable` dataset, and the files its sources
+wrote for a `:passthrough` one (`crawled ogc: 1295 files written by 1 of 1
+source(s), 0 failed, 0 unindexed`).
+
 ## `list`
 
 Prints the datasets this gem can populate — dataset slug, display name, source,
@@ -35,18 +40,18 @@ directory unless `--output` says otherwise).
 | flag | default | what it does |
 |---|---|---|
 | `--output DIR` | `.` | the output repository root; records go to `DIR/data`, the index to `DIR/` |
-| `--limit N` | — | crawl at most N records. A partial crawl prunes nothing |
+| `--limit N` | — | crawl at most N records. A partial crawl prunes nothing. In `:passthrough` mode N bounds the *sources*, and no flavor fetcher has a limit of its own |
 | `--resume` | off | skip records already fetched today (restart an interrupted crawl) |
 | `--skip-existing` | off | skip any record whose data file exists |
 | `--force` | off | rewrite records already on disk, and let the prune guard delete |
-| `--[no-]prune` | on (the adapter's policy) | delete records a complete crawl did not see; `--no-prune` never deletes |
+| `--[no-]prune` | on (the adapter's policy) | delete records a complete crawl did not see; `--no-prune` never deletes. In `:passthrough` mode this reaches the flavor's fetcher, which owns the deletion |
 | `--workers N` | 4 | concurrent fetch workers |
 | `--delay SECONDS` | 0.5 | minimum seconds between request *starts*, shared by every worker |
 | `--rows-file PATH` | — | cache the enumerated rows at PATH, or read them back |
 | `--since DATE` | — | crawl only records updated on or after DATE (`YYYY-MM-DD`) |
 | `--index-name NAME` | the adapter's | publish the index under this base name |
 | `--[no-]index` | on | build the index after the crawl; `--no-index` writes records only |
-| `--dry-run` | off | write nothing at all; report what the crawl would do |
+| `--dry-run` | off | write nothing at all; report what the crawl would do. In `:passthrough` mode no source runs, and each one is logged with its prune state and output directory |
 
 ### Adapter flags
 
