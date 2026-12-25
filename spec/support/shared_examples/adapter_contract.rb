@@ -224,11 +224,17 @@ RSpec.shared_examples "a relaton-fetch passthrough adapter" do
   # have not written yet (plateau's two sources share one tree).
   let(:source_prune) { adapter_class.prune? && !adapter_class.settings[:prune_unwritten] }
 
+  # The declared sources by name: a Hash entry names its own output subdirectory
+  # (`{ "projects" => "data/projects" }`), and the record carries the name.
+  let(:source_names) do
+    adapter_class.settings[:sources].map { |source| source.is_a?(Hash) ? source.first.first.to_s : source.to_s }
+  end
+
   describe "#enumerate" do
     it "yields one synthetic record per declared source, carrying its name" do
       records = adapter.enumerate(ctx)
 
-      expect(records.map(&:printed_id)).to eq(adapter_class.settings[:sources].map(&:to_s))
+      expect(records.map(&:printed_id)).to eq(source_names)
       records.each do |record|
         expect(record).to be_a(Relaton::Fetch::Record)
         expect(record.raw).to include("source" => record.printed_id)

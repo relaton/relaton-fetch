@@ -56,6 +56,12 @@ module Relaton
     #                          and never assumes a per-record write. ~20 flavors
     #                          expose nothing finer than `fetch(source)`, so
     #                          this is the mode that makes WRAP possible.
+    #                          A dataset whose flavor fetcher is driven through
+    #                          its **instance API** instead (itu: one fetcher
+    #                          instance, several harvest methods, then
+    #                          `index.save`) declares **no** sources: the run is
+    #                          then one bulk unit, and `fetch` runs the whole
+    #                          sequence.
     #   :index_only            no crawl at all: `enumerate` yields nothing by
     #                          design and the run is an index build (IHO, EASC,
     #                          GOST, IALA, OIML, Adobe — the crawl is a separate
@@ -313,6 +319,14 @@ module Relaton
         #
         #   sources "publications", { "projects" => "data/projects" }
         #
+        # **No sources at all** is the instance-API shape: the flavor fetcher is
+        # driven through several methods on one instance rather than one
+        # `fetch(source)` (itu's `index_files`, `fetch_publications` and
+        # `fetch_recommendations`, then `index.save`), so `enumerate` yields ONE
+        # synthetic record — named after the dataset — and `fetch` runs the whole
+        # sequence for it. What the sequence wrote is counted the same way, from
+        # the `data/` snapshot around it.
+        #
         # @return [Array<String, Hash>] frozen
         #
         def sources(*list)
@@ -335,15 +349,29 @@ module Relaton
         #   positional "PROJECTS_KEY", secret: true
         #   positional "PROJECTS_SECRET", secret: true
         #
+        # `match:` declares the **shape** of the value, and does two jobs the
+        # data repositories' crawlers did by hand:
+        #
+        # * an **optional** positional is passed over by a word that does not
+        #   match it, and the word goes to the next declared argument instead —
+        #   iso's scheduled run passes the token alone, which must not be read
+        #   as its optional source name (`ARGV.find { iso-open-data* }`);
+        # * a word that claims to be a shaped argument and does not match is
+        #   **not** one: it is never mapped, so a `required:` argument stays
+        #   missing and the crawl refuses to start — ieee's PAT check
+        #   (`abort unless token.match?(TOKEN)`), as a declaration.
+        #
         # @param name [String] the argument's name, as `ctx.positional` takes it
         # @param desc [String, nil] what it is, for `--help`
         # @param secret [Boolean] masked in every log line and report
         # @param required [Boolean] the crawl refuses to start without it
+        # @param match [Regexp, String, nil] the shape of the value
         # @return [Array<Hash>] the declared positionals, frozen
         #
-        def positional(name, desc: nil, secret: false, required: false)
+        def positional(name, desc: nil, secret: false, required: false, match: nil)
+          pattern = match && (match.is_a?(Regexp) ? match : Regexp.new(match.to_s))
           entry = { name: name.to_s.freeze, desc: desc.to_s.freeze,
-                    secret: !!secret, required: !!required }.freeze
+                    secret: !!secret, required: !!required, match: pattern }.freeze
           declare(:positionals, entry) do |value|
             (settings[:positionals] + [value]).freeze
           end
@@ -510,7 +538,9 @@ module Relaton
       # * :enumerable — the one step an adapter must implement: the rows.
       # * :passthrough — one synthetic {Record} per declared source (the
       #   default below is that, so a passthrough adapter implements only
-      #   `fetch`).
+      #   `fetch`); a dataset that declares **no** sources gets ONE record for
+      #   the whole bulk crawl, because its flavor fetcher is driven through its
+      #   instance API rather than `fetch(source)` ({Adapter.sources}).
       # * :index_only — nothing, by design.
       #
       # @param ctx [Context]
@@ -518,7 +548,7 @@ module Relaton
       #
       def enumerate(ctx)
         return [] if self.class.mode == :index_only
-        return self.class.settings[:sources].map { |source| source_record(source) } if self.class.passthrough?
+        return bulk_records if self.class.passthrough?
 
         raise NotImplementedError, "#{self.class.name} implements no enumerate(ctx)"
       end
@@ -913,6 +943,15 @@ module Relaton
         records = records.select { |r| r.updated_since?(ctx.options.since_date) } if ctx.options.since
         records = records.first(ctx.options.limit) if ctx.options.limit
         records
+      end
+
+      # The bulk units of a passthrough run. A dataset that declares no sources
+      # gets one record for the whole bulk crawl, named after the dataset: its
+      # flavor fetcher is driven through its instance API by `fetch`, which is
+      # one unit of work the pipeline counts around.
+      def bulk_records
+        sources = self.class.settings[:sources]
+        sources.empty? ? [source_record(dataset)] : sources.map { |source| source_record(source) }
       end
 
       # One synthetic record per declared source, for the passthrough mode. A

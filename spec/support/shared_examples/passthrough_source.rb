@@ -67,9 +67,13 @@ RSpec.shared_context "a passthrough source" do
   # @param flavor_fetcher [Class] the flavor's DataFetcher class
   # @param records [Array<String>] the record files the source serves; an empty
   #   list is a source that answered nothing (the empty-corpus case)
+  # @param answers [Object, nil] what the stood-in `fetch` returns — the
+  #   flavor fetcher's own answer, which a wrapped adapter may act on (iso's
+  #   `fetch` answers whether it rebuilt). Nil: the number of records written,
+  #   which is truthy and is what every adapter that ignores the answer sees.
   # @return [Array<PassthroughSource::Call>] every call, in order
   #
-  def stand_in_for(flavor_fetcher, records)
+  def stand_in_for(flavor_fetcher, records, answers: nil)
     calls = []
     allow(flavor_fetcher).to receive(:fetch) do |source = nil, **opts|
       calls << PassthroughSource::Call.new(source: source, opts: opts)
@@ -80,6 +84,7 @@ RSpec.shared_context "a passthrough source" do
                    File.read(path, encoding: "UTF-8"), encoding: "UTF-8")
       end
       calls.last.records_written = records.size
+      answers.nil? ? records.size : answers
     end
     calls
   end

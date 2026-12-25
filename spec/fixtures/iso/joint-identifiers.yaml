@@ -1,0 +1,11 @@
+# Joint ISO/CIE designations the ISO Open Data feed does not carry.
+# Applied to data records after every crawl; the CIE identifier is appended
+# as a primary designation so both SDO identifiers render in their order.
+data/iso-10526-2007.yaml:
+- content: CIE S 014-2/E:2006
+  type: CIE
+  primary: true
+data/iso-11664-1-2007.yaml:
+- content: CIE S 014-1/E:2006
+  type: CIE
+  primary: true

@@ -101,6 +101,14 @@ module Relaton
       autoload :Nist, "relaton-fetch/adapters/nist"
       autoload :Ietf, "relaton-fetch/adapters/ietf"
       autoload :Ids, "relaton-fetch/adapters/ids"
+
+      # W5 — the special datasets that read positional argv and secrets, and
+      # keep a cursor the shared workflow has to stage. Batch 1: the two whose
+      # legacy index is a pubid-v1 child process over a curated static tree —
+      # one with a post-fetch designation overlay and a pubid smoke test before
+      # any wipe, the other with two fetchers, two secrets and two cursors.
+      autoload :Iso, "relaton-fetch/adapters/iso"
+      autoload :Iec, "relaton-fetch/adapters/iec"
     end
   end
 end

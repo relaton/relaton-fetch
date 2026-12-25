@@ -80,9 +80,10 @@ def build_context(adapter, options = {})
   root = File.expand_path(options[:output] || output_root)
   telemetry = Relaton::Fetch::Telemetry.new(logger: spec_logger, io: @annotations,
                                             annotations: annotations)
+  opts = Relaton::Fetch::Context.normalize_options(adapter, options)
   Relaton::Fetch::Context.new(
     adapter: adapter,
-    options: Relaton::Fetch::Context.normalize_options(adapter, options),
+    options: opts,
     output_dir: root,
     store: Relaton::Fetch::Store.new(root),
     telemetry: telemetry,
@@ -96,6 +97,10 @@ def build_context(adapter, options = {})
     source_revision: "cafebabe",
     workflow: "Crawl",
     command: "bundle exec relaton-fetch #{adapter.dataset}",
+    # The declared positional arguments a spec hands a crawl (`positionals:`,
+    # by the names the adapter declared), reached by the adapter through
+    # `ctx.positional` exactly as `Context.build` hands them over.
+    positionals: opts.positionals,
   )
 end
 

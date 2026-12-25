@@ -1,0 +1,56 @@
+---
+- :id:
+    :publisher: ISO
+    :number: '1'
+    :year: 2002
+  :file: data/iso-1-2002.yaml
+- :id:
+    :publisher: ISO
+    :number: '1'
+    :copublisher:
+    - IEC
+    :joint_document:
+      :publisher: ''
+      :number:
+      :year: 2016
+      :base:
+        :publisher: IEC
+        :number:
+        :type: DIR
+      :month: '05'
+      :type: SUP
+    :type: DIR
+  :file: static/iso-iec-dir-1-+-iec-sup-2016-05.yaml
+- :id:
+    :publisher: ISO
+    :number: '10526'
+    :year: 2007
+  :file: data/iso-10526-2007.yaml
+- :id:
+    :publisher: ISO
+    :number: '11664'
+    :year: 2007
+    :part: '1'
+  :file: data/iso-11664-1-2007.yaml
+- :id:
+    :publisher: ISO
+    :number: '27001'
+    :copublisher:
+    - IEC
+    :year: 2022
+  :file: data/iso-iec-27001-2022.yaml
+- :id:
+    :publisher: ''
+    :number: '1'
+    :year: 2024
+    :base:
+      :publisher: ISO
+      :number: '9001'
+      :year: 2015
+    :type: AMD
+  :file: data/iso-9001-2015-amd-1-2024.yaml
+- :id:
+    :publisher: ISO
+    :number: '9001'
+    :year: 2015
+  :file: data/iso-9001-2015.yaml

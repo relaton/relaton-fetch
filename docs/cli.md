@@ -74,11 +74,27 @@ Positional arguments (in this order):
 They come after the dataset and before the flags, and are reached through
 `ctx.positional("TOKEN")`. `secrets.args` arrives from the shared workflow as
 one space-separated string, so each trailing word is split on whitespace before
-it is mapped to the next declared positional. A `secret` value is masked
+it is dealt to the declared positionals in order. A `secret` value is masked
 (`***`) in every log line, annotation and report; it never appears in
 `crawl-report.json` (only its argument's name does).
 
 A missing `required` positional fails the command before anything runs.
+
+A positional may declare the **shape** of its value (`match:`, printed in the
+help as `matching …`), and a word that does not match it is passed over to the
+next declared argument:
+
+```
+Positional arguments (in this order):
+  SOURCE (matching ^iso-open-data(-all)?$)  iso-open-data (skip when the feed is unchanged) or iso-open-data-all (rebuild from scratch)
+  GITHUB_TOKEN [secret]  the token unparseable ids are reported to GitHub with
+```
+
+Two jobs that does: **iso**'s scheduled run passes the token alone (its `args`
+is empty), which must not be read as its optional source name; and a word that
+claims to be **ieee**'s PAT and is not one is nobody's — the argument stays
+missing and a `required` one fails the command, which is the repository's own
+`abort unless token.match?(TOKEN)` as a declaration.
 
 ## `index <DATASET>`
 
