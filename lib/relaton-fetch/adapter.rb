@@ -77,6 +77,8 @@ module Relaton
     #                          its primary docidentifier parses
     #   validate_corpus(ctx)   passthrough's whole-corpus check (abort on an
     #                          empty or shrunken corpus)
+    #   complete?(ctx)        whether the enumeration saw the whole catalogue —
+    #                          the precondition for pruning
     #   file_name_for(doc)     default: a stable slug of the printed id
     #   before_write(doc,ctx)  last look at a document before it is stored
     #   after_crawl(ctx)       close sessions, merge a static tree, stage a file
@@ -589,6 +591,25 @@ module Relaton
       def validate_corpus(ctx); end
 
       #
+      # Whether this run's enumeration saw the whole catalogue — the
+      # precondition for pruning and for `prune_unwritten`.
+      #
+      # The default is the pipeline's own answer: a `--limit` or `--since`
+      # crawl is partial. An adapter whose **own** option bounds the crawl
+      # overrides it (cen's `--committee` restricts the walk to one committee,
+      # gb's `--types` to some types), so such a run never reaches the prune
+      # step at all — rather than being stopped there by the guard, with a
+      # message that invites `--force`, which for a restricted crawl would
+      # delete most of the corpus.
+      #
+      # @param ctx [Context]
+      # @return [Boolean]
+      #
+      def complete?(ctx)
+        ctx.complete?
+      end
+
+      #
       # The record's base file name, without extension: stable (the same
       # designation always maps to the same name), deterministic, and unique
       # across the corpus. The default slugs the printed id the way the CEN
@@ -886,7 +907,7 @@ module Relaton
       # sources prune individually; this catches what they left behind).
       def prune_unwritten(ctx)
         return unless self.class.settings[:prune_unwritten]
-        return unless ctx.complete? && !ctx.options.dry_run
+        return unless complete?(ctx) && !ctx.options.dry_run
 
         stale = ctx.store.paths.select { |path| File.mtime(path) < ctx.started_at }
         return if stale.empty?
@@ -1038,7 +1059,7 @@ module Relaton
       def prune_documents(ctx, seen)
         policy = self.class.settings[:prune]
         return unless ctx.options.prune && policy != :none
-        return unless ctx.complete?
+        return unless complete?(ctx)
         return if ctx.options.dry_run
 
         existing = ctx.store.names

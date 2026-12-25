@@ -109,7 +109,9 @@ fetch(record, ctx)               -> Document      (Workers::Pool, --workers; :en
   ↓  before_write(doc, ctx)      last look at a document
 store                            atomic write under data/ (resume / skip-existing / force)
   ↓
-prune                            guard policy, tombstones (complete crawls only)
+prune                            guard policy, tombstones (complete crawls only:
+                                 Adapter#complete?, which an adapter whose own
+                                 option bounds the crawl overrides)
   ↓
 after_crawl(ctx)                 close sessions, merge a static tree, stage a cursor file
   ↓
@@ -154,7 +156,11 @@ with its prune state and output directory, counts it, and stops.
 
 `prune :guard` (the default) deletes the records a *complete* crawl did not
 see, but refuses to delete more than 10% of the existing corpus without
-`--force`. A crawl with `--limit` or `--since` is partial and prunes nothing.
+`--force`. A crawl with `--limit` or `--since` is partial and prunes nothing,
+and so is one whose enumeration an adapter's **own** option bounded (`cen`'s
+`--committee`): `Adapter#complete?` is the hook, and a partial run never
+reaches the prune step rather than being refused there with advice — `--force` —
+that would delete most of the corpus.
 Every deletion writes a `tombstones.yaml` entry (unless `tombstones false`).
 `prune :none` deletes nothing whatever the crawl saw — a dataset whose own
 producer never deletes (adobe, omg, wmo) declares it, because a source that went
