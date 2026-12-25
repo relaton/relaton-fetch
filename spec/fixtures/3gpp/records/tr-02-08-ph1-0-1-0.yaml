@@ -1,0 +1,68 @@
+---
+id: TR0208Ph1010
+schema_version: v1.5.6
+type: standard
+title:
+- content: Quality of Service (QoS) / GSM system performance
+  type: main
+docidentifier:
+- content: 3GPP TR 02.08:Ph1/0.1.0
+  type: 3GPP
+  primary: true
+docnumber: TR 02.08:Ph1/0.1.0
+date:
+- type: project-start
+  at: '1982-12-07'
+contributor:
+- role:
+  - type: author
+  - type: publisher
+  organization:
+    address:
+    - street:
+      - c/o ETSI 650, route des Lucioles
+      - 3GPP Mobile Competence Centre
+      city: Sophia Antipolis Cedex
+      country: France
+      postcode: '06921'
+    name:
+    - content: 3rd Generation Partnership Project
+    abbreviation:
+      content: 3GPP
+- role:
+  - type: author
+  person:
+    name:
+      forename:
+      - language: en
+        script: Latn
+        content: Jonas
+      surname:
+        language: en
+        script: Latn
+        content: Twingler
+    affiliation:
+    - organization:
+        name:
+        - content: inCode
+version:
+- content: 0.1.0
+language:
+- en
+script:
+- Latn
+place:
+- city: Sophia Antipolis Cedex
+  country:
+  - iso: FR
+    content: France
+ext:
+  schema_version: v1.0.4
+  doctype:
+    content: TR
+  flavor: 3gpp
+  radiotechnology: 2G
+  release:
+    wpm_code_2g: GSM_PH1
+    close_meeting: SA#25
+    project_start: '1982-12-07'

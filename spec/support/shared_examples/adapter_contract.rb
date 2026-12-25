@@ -212,6 +212,14 @@ RSpec.shared_examples "a relaton-fetch passthrough adapter" do
 
   let(:ctx) { build_context(adapter) }
 
+  # What one source's fetcher is told about pruning: the adapter's own declared
+  # policy, which is also where the context's `--prune` default comes from. A
+  # dataset whose producer never deletes (3gpp: `crawler.rb` calls
+  # `fetch(source)` with no `prune:`, and only a `--force` renewal wipes the
+  # tree) declares `prune :none` and its fetcher is handed `prune: false` —
+  # asking it to prune would delete the corpus on a no-op crawl.
+  let(:source_prune) { adapter_class.prune? }
+
   describe "#enumerate" do
     it "yields one synthetic record per declared source, carrying its name" do
       records = adapter.enumerate(ctx)
@@ -238,7 +246,7 @@ RSpec.shared_examples "a relaton-fetch passthrough adapter" do
     it "hands it today's options: prune, the record format, and data/ as the output" do
       adapter.fetch(record, ctx)
 
-      expect(source_calls.first.opts).to include(prune: true, format: "yaml")
+      expect(source_calls.first.opts).to include(prune: source_prune, format: "yaml")
       expect(source_calls.first.output).to eq(File.join(output_root, "data"))
     end
 

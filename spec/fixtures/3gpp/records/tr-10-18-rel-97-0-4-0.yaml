@@ -1,0 +1,52 @@
+---
+id: TR1018REL97040
+schema_version: v1.5.6
+type: standard
+title:
+- content: General Packet Radio Service (GPRS); O&M in GPRS
+  type: main
+docidentifier:
+- content: 3GPP TR 10.18:REL-97/0.4.0
+  type: 3GPP
+  primary: true
+docnumber: TR 10.18:REL-97/0.4.0
+date:
+- type: project-start
+  at: '1996-04-15'
+contributor:
+- role:
+  - type: author
+  - type: publisher
+  organization:
+    address:
+    - street:
+      - c/o ETSI 650, route des Lucioles
+      - 3GPP Mobile Competence Centre
+      city: Sophia Antipolis Cedex
+      country: France
+      postcode: '06921'
+    name:
+    - content: 3rd Generation Partnership Project
+    abbreviation:
+      content: 3GPP
+version:
+- content: 0.4.0
+language:
+- en
+script:
+- Latn
+place:
+- city: Sophia Antipolis Cedex
+  country:
+  - iso: FR
+    content: France
+ext:
+  schema_version: v1.0.4
+  doctype:
+    content: TR
+  flavor: 3gpp
+  radiotechnology: 2G
+  release:
+    wpm_code_2g: GSM_Release_97
+    close_meeting: SA#28
+    project_start: '1996-04-15'
