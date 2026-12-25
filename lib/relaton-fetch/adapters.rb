@@ -64,6 +64,11 @@ module Relaton
       # W3, batch 1 — the Oracle APEX portal walk: a search that truncates at
       # 1000 rows, partitioned on the search form's own facets.
       autoload :Cen, "relaton-fetch/adapters/cen"
+
+      # W3, batch 2 — the Algolia index walked by id-range partitioning: the
+      # search-only key paginates one page per query, and answers in its own
+      # ranking order, so the catalogue is split on the numeric product id.
+      autoload :Bsi, "relaton-fetch/adapters/bsi"
     end
   end
 end

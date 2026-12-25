@@ -35,26 +35,28 @@ An adapter page records:
 | `Adapters::Evs` | `evs` | `:enumerable` | [evs.md](evs.md) |
 | `Adapters::Gb` | `gb` | `:enumerable` | [gb.md](gb.md) |
 | `Adapters::Cen` | `cen` | `:enumerable` | [cen.md](cen.md) |
+| `Adapters::Bsi` | `bsi` | `:enumerable` | [bsi.md](bsi.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The twenty real adapters so far cover the three ways a dataset publishes its
+The twenty-one real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c), and **not published at all**, either
 because the committed file is frozen (cie, itu-r) or because the repository
 postdates the pubid migration and no released consumer reads one (nema, niso,
-sae, cen).
+sae, cen) or because it keeps co-published rows that only the string index can carry
+(bsi).
 
-The six **ports** are `adobe`, `omg`, `wmo`, `evs`, `gb` and `cen`: a repository's own
+The seven **ports** are `adobe`, `omg`, `wmo`, `evs`, `gb`, `cen` and `bsi`: a repository's own
 self-contained fetcher becomes the adapter, so the crawl runs under the shared
 pipeline (its pacing, its store, its index) instead of a private one. A ported
 dataset keeps its fetcher's modules in a directory beside its adapter file
 (`adapters/adobe/`), loaded from the adapter's own `autoload` lines; only the
-adapter files get a line in `adapters.rb`. Four of them declare `prune :none`,
+adapter files get a line in `adapters.rb`. Five of them declare `prune :none`,
 because their repositories' crawlers write and re-index and never delete (`gb`
 and `cen` keep their own 90% ratio guard, which is the pipeline's `:guard`
 policy), `wmo` is
@@ -76,7 +78,12 @@ search form whose result truncates at 1000 rows, so its enumeration partitions
 the catalogue on the form's own facets (committee, deliverable type, then the
 reference prefix), and it is the dataset whose own option makes a crawl
 partial — `--committee` — so it overrides `Adapter#complete?` and such a run
-never reaches the prune step.
+never reaches the prune step. `bsi` walks an Algolia index the search-only
+key paginates one page at a time, so its enumeration splits the catalogue on
+the numeric product id (at the median of each full page), and it is the dataset
+whose index key is **refused** when a printed designator parses into another
+flavor's identifier — the co-published ISO/IEC/CEN rows stay in `index-v1` and
+leave `index-v2`, exactly as the repository's indexer did (`Adapter#parse_pubid`).
 
 The wraps that need one thing more than a call: `calconnect` (a `--force` wipe in
 `prepare`, an empty-corpus refusal), `w3c` (the crawl-policy environment its

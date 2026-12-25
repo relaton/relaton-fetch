@@ -75,7 +75,7 @@ end
 | `validate(doc, ctx)` | round-trip through `item_class`, check the row's designation is among the docidentifiers, parse the primary docidentifier with `pubid_flavor` (a parse miss is warned, not rejected) |
 | `validate_corpus(ctx)` | nothing — passthrough's whole-corpus check (abort on an empty/shrunken corpus; jis and xsf refuse to publish an empty one) |
 | `complete?(ctx)` | `ctx.complete?` — false under `--limit`/`--since`. Whether the run's enumeration saw the whole catalogue: the precondition for pruning and for `prune_unwritten`. Override it where the adapter's **own** option bounds the crawl (cen's `--committee`, gb's `--types`), so a restricted run never reaches the prune step — the guard would otherwise refuse it with a message that invites `--force`, which for a restricted crawl deletes most of the corpus |
-| `parse_pubid(printed)` | the declared pubid class's own `parse` — override it where a dataset's designations span grammars (niso) |
+| `parse_pubid(printed)` | the declared pubid class's own `parse` — override it where a dataset's designations span grammars (niso), or where a parse into **another** flavor's identifier must be refused for the structured index (bsi's co-published ISO/IEC/CEN rows: raise, and the callers report it — the record stays, `index-v1` keeps it) |
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, stage a cursor file |
@@ -146,7 +146,7 @@ end
 ### Porting a repository's own fetcher
 
 A dataset whose repository carries a self-contained fetcher (`adobe`, `omg`,
-`wmo`, `evs`, `gb`) becomes an `:enumerable` adapter: the fetcher's modules move
+`wmo`, `evs`, `gb`, `cen`, `bsi`) becomes an `:enumerable` adapter: the fetcher's modules move
 under `Relaton::Fetch::Adapters::<Name>`, its catalogue walk becomes `enumerate`,
 its per-document build becomes `fetch`, and the store, the pacing, the pruning
 and both indexes become the pipeline's. Two rules keep a port a port:
