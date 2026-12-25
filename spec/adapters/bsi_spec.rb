@@ -40,24 +40,20 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     [
       "BS EN 50054:1999", "PAS 24:2016", "BS EN ISO 9001:2015", "BS 5250:2016", "DD 8458-1:2020",
       "BS EN 60598-2-20:2015+A11:2018", "BS ISO 9001:2015", "BS 7671:2018+A1:2020", "BS 5839-6:2019",
-      "BS EN 61000-3-2:2014", "BS 381C SET:1996 (R2002)", "BS EN 13670:2009", "BSI Flex 8670:2019",
+      "BS EN 61000-3-2:2014", "SAE AS 5652A:2025", "BS EN 13670:2009", "BSI Flex 8670:2019",
     ]
   end
   # A row whose published date the catalogue spells wrongly: the mapping
   # cannot read it.
   let(:failing_id) { "BS EN 1993-1-1:2022" }
-  # A standard row whose designator the grammar cannot read: kept, reported.
-  # **The corpus holds none today** — `BS 381C SET:1996 (R2002)` was that row
-  # until pubid 2.0.97 (2026-12-25) learned to read it, so every designator the
-  # fixture catalogue carries now reaches `index-v2`. The path itself (kept,
-  # reported, never dropped) is still covered by the adapters whose corpora do
-  # hold one, and by `#fetch`'s own report below.
-  let(:unparseable_id) { nil }
+  # A standard row whose designator the grammar cannot read: a foreign
+  # designation BSI resells, so the BSI grammar never accepts it. Kept, reported.
+  let(:unparseable_id) { "SAE AS 5652A:2025" }
   # The catalogue's updated_at is the record's date, so `--since` is real.
   let(:since_date) { Date.new(2026, 1, 1) }
   let(:ids_since) do
     ["BS EN 50054:1999", "PAS 24:2016", "BS EN ISO 9001:2015", "BS EN 60598-2-20:2015+A11:2018",
-     "BS 7671:2018+A1:2020", "BS EN 61000-3-2:2014", "BS 381C SET:1996 (R2002)"]
+     "BS 7671:2018+A1:2020", "BS EN 61000-3-2:2014", "SAE AS 5652A:2025"]
   end
   let(:crawl_options) { {} }
 
@@ -270,14 +266,11 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       expect(crawled.source.first.content).to eq(published.source.first.content)
     end
 
-    it "keeps a standard row whole, and indexes it now that the grammar reads it" do
-      # `BS 381C SET:1996 (R2002)` was the corpus's kept-but-unindexed row until
-      # pubid 2.0.97 read it. The row is kept either way; what changed is only
-      # whether it reaches `index-v2`.
-      odd = records.find { |r| r.printed_id == "BS 381C SET:1996 (R2002)" }
+    it "keeps a standard row whose designator the grammar cannot read" do
+      odd = records.find { |r| r.printed_id == unparseable_id }
 
-      expect(adapter.fetch(odd, ctx).item.docidentifier.first.content).to eq("BS 381C SET:1996 (R2002)")
-      expect(adapter.parse_pubid("BS 381C SET:1996 (R2002)")).to be_a(::Pubid::Bsi::Identifier)
+      expect(adapter.fetch(odd, ctx).item.docidentifier.first.content).to eq("SAE AS 5652A:2025")
+      expect(log_io.string).to include("keeping sae-as-5652a-2025: unparseable designator")
     end
 
     it "skips a non-standard row whose designator the grammar cannot read, and a row with none" do
@@ -352,10 +345,10 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       run_crawl
 
       expect(index_rows.map { |row| row[:id].to_s }).not_to include("ISO 13823:2008")
-      expect(index_rows("index-v1").map { |row| row[:id] }).to include("ISO 13823:2008")
+      expect(index_rows("index-v1").map { |row| row[:id] }).to include("ISO 13823:2008", unparseable_id)
       expect(data_files.size).to eq(written_ids.size + 1)
       expect(report["lists"]["unindexed"].map { |row| row["id"] })
-        .to contain_exactly("ISO 13823:2008")
+        .to contain_exactly(unparseable_id, "ISO 13823:2008")
       expect(log_io.string).to include("parses as a Pubid::Iso")
     end
   end
