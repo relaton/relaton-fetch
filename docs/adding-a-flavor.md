@@ -60,7 +60,7 @@ end
 | `prune_unwritten false` | `false` | passthrough's prune: delete `data/` files this run did not write |
 | `tombstones true` | `true` | write a `tombstones.yaml` entry for a pruned document |
 | `sources "a", "b"` | `[]` | a passthrough dataset's sources; a Hash entry gives one its own output subdirectory. **No sources** is the instance-API shape: the flavor fetcher is driven through several methods on one instance (itu), `enumerate` yields one synthetic record for the whole crawl, and the adapter implements `fetch` itself |
-| `positional "TOKEN", secret: true` | — | a positional argv argument, in order; `secret: true` masks it everywhere; `required: true` refuses to start without it; `match:` declares the value's shape — a word that does not match is passed over to the next declared argument (an optional one the workflow may omit), and is never mapped (a `required` one then stays missing) |
+| `positional "TOKEN", secret: true` | — | a positional argv argument, in order; `secret: true` masks it everywhere; `required: true` refuses to start without it; `match:` declares the value's shape — a word that does not match is passed over to the next declared argument (an optional one the workflow may omit), and is never mapped (a `required` one then stays missing); `flag: :force` declares the word a repository's legacy name for a uniform flag (see below) |
 | `commit_paths "last_modified.txt"` | `[]` | extra files to list in `.relaton-fetch-stage.txt` |
 | `extra_options({ "committee" => "…" })` | `{}` | the adapter's own CLI flags (a description, or `{ type:, desc:, default: }`) |
 | `spec_only true` | `false` | hidden from `relaton-fetch list` unless `--all` |
@@ -325,6 +325,22 @@ shape — a typo must be refused by name, not silently dropped into a default.
 Where the flavor's fetcher reads a secret from the environment (iec's OAuth
 credential, iso's error-reporting token), the adapter applies it in `prepare`
 and puts the previous value back in `after_crawl`.
+
+#### A legacy word for a uniform flag: `flag:`
+
+A repository whose workflow passes its own word as an **argument** (`args: force`,
+which its `crawler.rb` read off `ARGV`) has that flag under its old spelling.
+Declare the word *and* the flag it stands for:
+
+```ruby
+positional "force", desc: "the renewal: the legacy name of --force",
+           match: /\Aforce\z/, flag: :force
+```
+
+The CLI maps it onto the uniform flag — `ctx.options.force` is true, the report
+records the flag, and nothing downstream has to know the word. Give it a
+`match:` too: a word that merely looks like the argument must never trigger what
+the flag does (3gpp's `--force` wipes the tree and rebuilds it).
 
 ### A pubid-v1 derivation
 

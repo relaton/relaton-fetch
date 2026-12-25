@@ -68,6 +68,47 @@ declaration; `--index-name` overrides it for one run. Rules:
   is committed and frozen** (cie, itu-r, nist, ids): the IndexBuilder never
   deletes or rewrites a committed `index-v1` it was not asked to derive.
 
+## Index row order
+
+A row's **set** is the corpus; a row's **order** is the producer's, and a
+rebuild must not reshuffle it. Consumers read it: a lookup can answer several
+rows of one document (every edition of PLATEAU handbook `#00` shares the number
+`0`, `CCSDS 100.0-G-1` shares `100` with its `-S` supplement), and a consumer
+that takes the first match reads whichever the file lists first.
+
+The contract, in one line each:
+
+* **Rows are ordered by the narrowing key** — the base document's number, the
+  expression `Relaton::Index` sorts and binary-searches on. The file stays in
+  that order, so a consumer's search narrows instead of scanning.
+* **Rows that share a key keep the order the index already carries.** That order
+  is the producer's: the rows a flavor fetcher wrote itself (3gpp, ccsds,
+  plateau, iana, ecma, w3c write `index-v2` before the pipeline rebuilds it),
+  or — for a dataset whose index this builder alone writes — the last build's,
+  which came from the same place. `relaton-data-plateau` therefore keeps a
+  handbook's editions **newest first** (6.0 ahead of 1.0) and
+  `relaton-data-ccsds` keeps a document **ahead of its supplement**, exactly as
+  both repositories published them before the cutover.
+* **A row the index did not carry keeps the order the adapter declared**
+  (`index_paths`: `data/`, plus a curated static tree), and lands after the
+  published rows of its own key. A first build over an empty repository is all
+  declared order.
+* **Order is not a publication decision.** The pipeline never drops or adds a
+  row for the sake of order, and `add_or_update` still replaces the row of an
+  equal key — the record that must win is the one the adapter indexes last.
+
+Sorting by pubid alone cannot keep this: Ruby's `sort_by` is not stable, so rows
+of one number come out in whatever order the sort leaves, and the `data/` walk
+that feeds it is alphabetical — `plateau-handbook-00-10.yaml` sorts ahead of
+`plateau-handbook-00-60-with-appendix.yaml`, and `ccsds-100-0-g-1-s.yaml` ahead
+of `ccsds-100-0-g-1.yaml`. That is the reshuffle the W4 cutover found (plateau
+`#00` answered 6.0, then 1.0), and why `IndexBuilder` writes the file itself
+instead of `Relaton::Index::Type#save`.
+
+`index-v1` is written in the order the adapter derives its rows, and a pubid-less
+save keeps it — which is what makes a derived `index-v1.yaml` byte-identical to
+the one the repository's own builder writes (ccsds pins that).
+
 ## `index-vN.release.json`
 
 Written beside the zip; mirrors the manifest step of relaton/support's shared

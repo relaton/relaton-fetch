@@ -27,6 +27,32 @@ RSpec.describe Relaton::Fetch::Context do
       expect(described_class.normalize_options(adapter, prune: false).prune).to be(false)
     end
 
+    it "answers the ADAPTER's policy when --prune was not passed, per policy" do
+      # The CLI's unset flag arrives as a present `nil`, which is not a decision.
+      # Reading the flag's old `true` default as one overrode every `prune :none`
+      # dataset: 3gpp, iana, ietf and ids were handed `prune: true`, and a
+      # fetcher that is documented to keep every file it ever wrote was asked to
+      # delete the corpus a no-op crawl did not rewrite.
+      {
+        Relaton::Fetch::Adapters::Reference => true,   # prune :guard
+        SpecAdapters::PruneAlways => true,             # prune :always
+        Relaton::Fetch::Adapters::Iana => false,       # prune :none
+      }.each do |klass, expected|
+        instance = klass.new
+        expect(described_class.normalize_options(instance, {}).prune).to be(expected),
+               "#{klass} with no flag"
+        expect(described_class.normalize_options(instance, prune: nil).prune).to be(expected),
+               "#{klass} with the flag unset"
+      end
+    end
+
+    it "lets an explicit --prune or --no-prune win over the adapter's policy" do
+      iana = Relaton::Fetch::Adapters::Iana.new
+      expect(described_class.normalize_options(iana, prune: true).prune).to be(true)
+
+      expect(described_class.normalize_options(adapter, prune: false).prune).to be(false)
+    end
+
     it "clamps the worker count to at least one and the delay to at least zero" do
       options = described_class.normalize_options(adapter, workers: 0, delay: -1)
 
@@ -179,6 +205,29 @@ RSpec.describe Relaton::Fetch::Context do
       ctx = described_class.build(adapter, output: output_root, prune: false)
 
       expect(ctx.fetch_opts[:prune]).to be(false)
+    end
+
+    it "hands a flavor fetcher the ADAPTER's prune policy, per policy" do
+      # What the W4 cutover found: the flag's `true` default reached every
+      # `prune :none` dataset as `prune: true`, and the flavor fetcher pruned
+      # behind the pipeline's back, contrary to what the adapter declares and
+      # what its repository's own crawler did.
+      {
+        Relaton::Fetch::Adapters::Reference => true,   # prune :guard
+        SpecAdapters::PruneAlways => true,             # prune :always
+        Relaton::Fetch::Adapters::Iana => false,       # prune :none
+      }.each do |klass, expected|
+        ctx = described_class.build(klass.new, output: output_root)
+
+        expect(ctx.fetch_opts[:prune]).to be(expected), "#{klass} with no flag"
+      end
+    end
+
+    it "hands a flavor fetcher the prune the operator asked for, over the policy" do
+      ctx = described_class.build(Relaton::Fetch::Adapters::Iana.new,
+                                  output: output_root, prune: true)
+
+      expect(ctx.fetch_opts[:prune]).to be(true)
     end
   end
 

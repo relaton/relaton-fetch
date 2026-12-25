@@ -85,17 +85,20 @@ module Relaton
         index = Relaton::Index.find_or_create(
           adapter.dataset, file: ctx.index_path, pubid_class: adapter.class.pubid_class
         )
+        # Read before the build replaces the file: the order the index already
+        # carries is the tiebreak of {#write_rows}.
+        order = published_order(ctx)
         index.remove_all
         # The adapter names the records (data/, plus a curated static tree where
         # the dataset keeps one) and their order: a dataset whose static and
         # crawled records can name one document indexes the loser first, because
         # `add_or_update` replaces the row of an equal key.
         adapter.index_paths(ctx).each { |path| add_record(index, path) }
-        index.save
         # The rows the index actually holds: one per indexed record, plus the
         # alias rows a dataset publishes (wmo indexes a report under each of its
         # series spellings), which is the count the release manifest records.
         @count = index.index.size
+        write_rows(index, ctx.index_path, order)
         close(index)
         index
       rescue Errors::IndexBuildError
@@ -196,6 +199,98 @@ module Relaton
       end
 
       private
+
+      #
+      # Write the structured index, its rows in the order the corpus declares.
+      #
+      # The gem writes the file itself rather than through
+      # `Relaton::Index::Type#save`, because that save re-sorts the rows by pubid
+      # with no regard for the order they were added in — and Ruby's `sort_by` is
+      # not stable, so the order two rows of one document share is whatever the
+      # sort leaves. That order is the producer's and consumers read it: MLIT
+      # lists the newest edition of a PLATEAU handbook first, CCSDS lists a
+      # document before its supplement, and a consumer that takes the first
+      # match of a query gets a different edition when a rebuild reshuffles them
+      # (plateau #00 answered 6.0, then 1.0 after the cutover).
+      #
+      # What the file keeps is the one order the consumer needs for its binary
+      # search — the **narrowing key**, the base document's number, exactly the
+      # expression `Relaton::Index::FileIO` sorts and searches on — and, inside
+      # one key, the order the index already carried. A row the index did not
+      # carry keeps the order this build declared, after the published ones.
+      #
+      # @param index [Relaton::Index::Type] the built index
+      # @param path [String] the yaml path written
+      # @param order [Hash{String => Integer}] `{row file => position}`, from
+      #   {#published_order}
+      # @return [String] the path written
+      #
+      def write_rows(index, path, order)
+        klass = adapter.class.pubid_class
+        rows = index.index
+        if klass && rows.first&.dig(:id).is_a?(klass)
+          rows = stable_sort_by(rows) do |row|
+            [row[:id].root.number.to_s, order.fetch(row[:file], order.size)]
+          end
+        end
+        ctx.store.write_file(path, rows.map do |row|
+          { id: klass && row[:id].is_a?(klass) ? row[:id].to_hash : row[:id],
+            file: row[:file] }
+        end.to_yaml)
+      end
+
+      #
+      # The order the index on disk already carries, as `{row file => position}`
+      # — `{}` when there is none (a first run over an empty repository).
+      #
+      # That order is the producer's: the rows a flavor fetcher wrote itself
+      # (3gpp, ccsds, plateau, iana, ecma, w3c write `index-v2` before the
+      # pipeline rebuilds it), or, for a dataset whose index this builder alone
+      # writes, the last build's — which came from the same place. Reading it
+      # back is what makes a rebuild order-preserving: the `data/` walk is
+      # alphabetical and knows nothing about editions.
+      #
+      # A flavor fetcher files the **absolute** `output:` it was handed into its
+      # rows (`Context#fetch_opts`), so every path is made relative again here;
+      # one that still escapes the repository is not an order, it is a stray
+      # line, and is skipped.
+      #
+      # @param ctx [Context]
+      # @return [Hash{String => Integer}]
+      #
+      def published_order(ctx)
+        rows = index_rows_on_disk(ctx.index_path)
+        return {} unless rows
+
+        rows.each_with_object({}) do |row, order|
+          file = row.is_a?(Hash) ? row[:file] : nil
+          next unless file.is_a?(String) && !file.empty?
+          file = file.delete_prefix("#{ctx.output_dir}/")
+          next if file.start_with?("/") || file.split("/").include?("..")
+
+          order[file] = order.size unless order.key?(file)
+        end
+      end
+
+      # The rows of an index yaml as it lies on disk, in file order, or nil when
+      # there is nothing to read. Read raw — through `Relaton::Index` the rows
+      # would come back re-sorted, which is the order this class is keeping.
+      def index_rows_on_disk(path)
+        return unless path && File.file?(path)
+
+        rows = YAML.safe_load_file(path, permitted_classes: [Symbol, Date, Time])
+        rows.is_a?(Array) ? rows : nil
+      rescue Psych::SyntaxError
+        nil
+      end
+
+      # `Array#sort_by` is not stable, and both orders here are tie-heavy: every
+      # row of one pubid root number shares the first key, and every row the
+      # index did not carry shares the second. The position the row already had
+      # is the last tiebreak, so an equal key never reshuffles.
+      def stable_sort_by(rows)
+        rows.each_with_index.sort_by { |row, position| [yield(row), position] }.map(&:first)
+      end
 
       # @param index [String] the index's base name
       # @param zip_path [String] the artifact the manifest describes

@@ -90,6 +90,26 @@ module SpecAdapters
     end
   end
 
+  # The third prune policy, which no real dataset declares today: `--prune`'s
+  # resolution is spec'd per policy (spec/relaton-fetch/context_spec.rb), and
+  # `:always` — delete what the crawl did not see, no guard rail — is one of the
+  # three the contract names.
+  class PruneAlways < Relaton::Fetch::Adapter
+    dataset "prune-always-fixture"
+    mode :passthrough
+    sources "one"
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Prunes always"
+    prune :always
+
+    def fetch(record, ctx)
+      FileUtils.mkdir_p(ctx.store.dir)
+      File.write(File.join(ctx.store.dir, "one.yaml"), SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+    end
+  end
+
   # Index-only: enumerate yields nothing by design; the run is an index build.
   class IndexOnly < Relaton::Fetch::Adapter
     dataset "index-only-fixture"

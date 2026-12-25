@@ -39,7 +39,7 @@ module Relaton
         resume: { type: :boolean, desc: "skip records already fetched today (restart an interrupted crawl)" },
         skip_existing: { type: :boolean, desc: "skip any record whose data file exists" },
         force: { type: :boolean, desc: "rewrite records already on disk, and let the prune guard delete" },
-        prune: { type: :boolean, default: true, desc: "delete records a complete crawl did not see (the adapter's policy; --no-prune never deletes)" },
+        prune: { type: :boolean, desc: "delete records a complete crawl did not see (default: the adapter's own prune policy; --no-prune never deletes)" },
         workers: { type: :numeric, default: 4, desc: "concurrent fetch workers" },
         delay: { type: :numeric, default: 0.5, desc: "minimum seconds between request starts, shared by every worker" },
         rows_file: { type: :string, desc: "cache the enumerated rows at PATH, or read them back" },
@@ -223,12 +223,14 @@ module Relaton
         # What the pipeline runs with: Thor's uniform options plus the values
         # of the adapter's own flags.
         def context_options(klass, argv = [])
+          positionals = positionals_for(klass, argv)
+          flags = flags_from_positionals(klass, positionals)
           {
             output: options[:output],
             limit: options[:limit]&.to_i,
             resume: options[:resume],
             skip_existing: options[:skip_existing],
-            force: options[:force],
+            force: options[:force] || flags.fetch(:force, false),
             prune: options[:prune],
             workers: options[:workers]&.to_i,
             delay: options[:delay]&.to_f,
@@ -238,8 +240,20 @@ module Relaton
             no_index: options[:index] == false,
             dry_run: options[:dry_run],
             extra: extra_values(klass),
-            positionals: positionals_for(klass, argv),
+            positionals: positionals,
           }
+        end
+
+        # The uniform flags a dataset's declared words stand for
+        # (`positional "force", flag: :force`): the word is the flag, so one
+        # option reaches the pipeline and the report records the flag rather
+        # than a word only that dataset has ever used.
+        def flags_from_positionals(klass, positionals)
+          klass.settings[:positionals].each_with_object({}) do |entry, flags|
+            next unless entry[:flag] && positionals.key?(entry[:name])
+
+            flags[entry[:flag]] = true
+          end
         end
 
         #

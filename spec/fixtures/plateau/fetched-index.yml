@@ -1,0 +1,31 @@
+---
+- :id:
+    _type: pubid:plateau:handbook
+    number: 0
+    edition: '6.0'
+    volume: 本編＋付録
+  :file: data/plateau-handbook-00-60-with-appendix.yaml
+- :id:
+    _type: pubid:plateau:handbook
+    number: 0
+    edition: '5.0'
+    volume: 本編
+  :file: data/plateau-handbook-00-50-main.yaml
+- :id:
+    _type: pubid:plateau:handbook
+    number: 1
+    edition: '1.0'
+  :file: data/plateau-handbook-01-10.yaml
+- :id:
+    _type: pubid:plateau:technical-report
+    number: 1
+  :file: data/plateau-technical-report-01.yaml
+- :id:
+    _type: pubid:plateau:technical-report
+    number: 100
+  :file: data/plateau-technical-report-100.yaml
+- :id:
+    _type: pubid:plateau:handbook
+    number: 2
+    edition: '1.0'
+  :file: data/plateau-handbook-02-10.yaml

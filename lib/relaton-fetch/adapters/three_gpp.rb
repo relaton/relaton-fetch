@@ -60,6 +60,13 @@ module Relaton
         # those updates were silently dropped — the file is tracked and stale.
         # Declaring it puts it in `.relaton-fetch-stage.txt`.
         commit_paths "current.yaml"
+        # The repository's hand-owned caller dispatches `args: force` — the
+        # workflow's boolean input — so the word arrives bare on the command
+        # line, exactly as `crawler.rb` read it off `ARGV`. It is the uniform
+        # `--force` under its old name: `flag:` maps it, so the renewal is
+        # reachable from the caller that cannot pass a flag.
+        positional "force", desc: "the renewal: the legacy name of --force (the caller passes args: force)",
+                   match: /\Aforce\z/, flag: :force
 
         #
         # The catalogue, or the same catalogue in its renewal form.
