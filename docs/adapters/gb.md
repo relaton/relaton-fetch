@@ -80,6 +80,11 @@ mass deletion. A partial crawl (`--limit`, `--since`) prunes nothing.
 
 ## Running it
 
+A dry run writes nothing, but it still makes every request the crawl makes: an
+`:enumerable` adapter has no dry-run below `fetch`, unlike a passthrough dataset,
+whose `--dry-run` runs no source at all. Bound a pre-flight with `--limit` where
+the upstream is large.
+
 ```sh
 bundle exec relaton-fetch gb --output /tmp/relaton-data-gb --dry-run
 bundle exec relaton-fetch gb --output /tmp/relaton-data-gb --types 3 --limit 5

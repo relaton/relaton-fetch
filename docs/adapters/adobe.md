@@ -86,6 +86,11 @@ The identifier's short code plus its version — `atn5014`, `adobe-arabic-1`,
 
 ## Running it
 
+A dry run writes nothing, but it still makes every request the crawl makes: an
+`:enumerable` adapter has no dry-run below `fetch`, unlike a passthrough dataset,
+whose `--dry-run` runs no source at all. Bound a pre-flight with `--limit` where
+the upstream is large.
+
 ```sh
 bundle exec relaton-fetch adobe --output /tmp/relaton-data-adobe --dry-run
 bundle exec relaton-fetch adobe --output /tmp/relaton-data-adobe --source norm-refs
