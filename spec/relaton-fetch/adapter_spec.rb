@@ -6,6 +6,34 @@ RSpec.describe Relaton::Fetch::Adapter do
       expect(Relaton::Fetch::Adapters::Reference.settings).to be_frozen
     end
 
+    # A worker reads the memo a class instance variable holds, and Ruby lets it
+    # only when the value is shareable: a plain `freeze` leaves the String a
+    # `dataset "cen"` declaration puts in the hash mutable, and the first worker
+    # to ask an adapter what it declares raises Ractor::IsolationError.
+    if defined?(Ractor)
+      it "keeps every adapter's declarations shareable" do
+        unshareable = Relaton::Fetch::Adapters.constants.filter_map do |name|
+          adapter = Relaton::Fetch::Adapters.const_get(name)
+          next unless adapter.is_a?(Class) && adapter < Relaton::Fetch::Adapter
+
+          name unless Ractor.shareable?(adapter.settings)
+        end
+
+        expect(unshareable).to be_empty
+      end
+
+      it "answers its declarations from a non-main Ractor" do
+        ractor = Ractor.new(Relaton::Fetch::Adapters::Reference) do |adapter|
+          [adapter.settings[:dataset], adapter.settings[:mode]]
+        end
+
+        # Ractor#take is Ractor#value from Ruby 4.0 (the port refactor).
+        declared = Ractor.method_defined?(:value) ? ractor.value : ractor.take
+
+        expect(declared).to eq(["reference", :enumerable])
+      end
+    end
+
     it "replaces the settings hash rather than mutating it" do
       before = SpecAdapters::Bulk.settings
       expect(before[:tombstones]).to be(true)
