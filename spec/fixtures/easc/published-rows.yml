@@ -1,0 +1,43 @@
+---
+v1:
+- id: ПМГ 02-2008
+  file: data/pmg-02-2008.yaml
+- id: ПМГ 02-93
+  file: data/pmg-02-93.yaml
+- id: ПМГ 03-2011
+  file: data/pmg-03-2011.yaml
+- id: РМГ 10-94
+  file: data/rmg-10-94.yaml
+- id: РМГ 100-2010
+  file: data/rmg-100-2010.yaml
+v2:
+- id:
+    _type: pubid:easc:pmg
+    series: PMG
+    number: '02'
+    year: '2008'
+  file: data/pmg-02-2008.yaml
+- id:
+    _type: pubid:easc:pmg
+    series: PMG
+    number: '02'
+    year: '93'
+  file: data/pmg-02-93.yaml
+- id:
+    _type: pubid:easc:pmg
+    series: PMG
+    number: '03'
+    year: '2011'
+  file: data/pmg-03-2011.yaml
+- id:
+    _type: pubid:easc:rmg
+    series: RMG
+    number: '10'
+    year: '94'
+  file: data/rmg-10-94.yaml
+- id:
+    _type: pubid:easc:rmg
+    series: RMG
+    number: '100'
+    year: '2010'
+  file: data/rmg-100-2010.yaml

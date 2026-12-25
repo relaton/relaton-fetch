@@ -181,6 +181,25 @@ RSpec.describe Relaton::Fetch::Adapter do
       expect(File.exist?(File.join(output_root, "index-v2.yaml"))).to be(true)
       expect(File.read(File.join(output_root, "index-v2.yaml"))).to include("pubid:iso")
     end
+
+    it "never prunes, whatever the policy: it enumerated nothing by design" do
+      # Every record on disk would read as an orphan; with `prune :always` the
+      # run would delete the whole corpus.
+      klass = Class.new(SpecAdapters::IndexOnly) { prune :always }
+      adapter = klass.new
+      ctx = build_context(adapter)
+      FileUtils.mkdir_p(ctx.store.dir)
+      record = File.join(ctx.store.dir, "iso-9001-2015.yaml")
+      File.write(record, SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+
+      adapter.run(ctx)
+
+      expect(File.exist?(record)).to be(true)
+      expect(ctx.telemetry.count(:records_pruned)).to be_zero
+      expect(ctx.telemetry.count(:prune_refused)).to be_zero
+      expect(File.exist?(File.join(output_root, "tombstones.yaml"))).to be(false)
+      expect(File.read(File.join(output_root, "index-v2.yaml"))).to include("iso-9001-2015")
+    end
   end
 
   describe "crawl false" do

@@ -1,0 +1,77 @@
+---
+id: R100-1-2013
+schema_version: v1.5.6
+type: standard
+title:
+- language: eng
+  content: 'Part 1: Metrological and technical requirements'
+  type: main
+docidentifier:
+- content: OIML R 100-1:2013
+  type: OIML
+  primary: true
+- content: urn:oiml:pub:r:100-1:2013
+  type: urn
+docnumber: '100'
+date:
+- type: published
+  from: '2013-01-01'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: International Organization of Legal Metrology
+    abbreviation:
+      content: OIML
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: International Organization of Legal Metrology
+    subdivision:
+    - name:
+      - content: Technical Committee 16
+      identifier:
+      - content: TC16
+      type: technical-committee
+    - name:
+      - content: Subcommittee 2
+      identifier:
+      - content: SC2
+      type: subcommittee
+      unit_ref:
+        ref: https://relaton.org/units/oiml/tc16-sc2
+        scheme: oiml-tc-path
+        notation: TC16/SC2
+    abbreviation:
+      content: OIML
+language:
+- eng
+- fra
+script:
+- Latn
+status:
+  stage:
+    content: in-force
+relation:
+- type: partOf
+  bibitem:
+    docidentifier:
+    - content: OIML R 100:2013
+      type: OIML
+ext:
+  doctype:
+    content: recommendation
+  flavor: oiml
+  scope: This Recommendation provides requirements for defining, testing and verifying
+    the performance of atomic absorption spectrometer (AAS) systems when used for
+    measuring metal pollutants in water as mandated by national laws and regulations.
+    It does not intend to exclude any other equivalent means of measuring metal pollutants
+    in water.
+  measuring_instrument: Atomic absorption spectrometer
+  focus_area: '["Environment", "Health"]'
+  sustainability_framework: People, Planet
+  doi: 10.63493/r100.2013.en

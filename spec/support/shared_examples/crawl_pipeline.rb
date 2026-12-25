@@ -69,11 +69,14 @@ RSpec.shared_examples "a relaton-fetch crawl pipeline" do
     written_ids.map { |printed| adapter.legacy_row_id_for(printed) }
   end
 
-  passthrough = described_class.is_a?(Class) &&
-                described_class < Relaton::Fetch::Adapter &&
-                described_class.passthrough?
-  if passthrough
+  adapter_class = described_class.is_a?(Class) &&
+                  described_class < Relaton::Fetch::Adapter
+  # Which half of the contract applies is a property of the adapter's mode:
+  # an index-only run has no records of its own to store or prune.
+  if adapter_class && described_class.passthrough?
     it_behaves_like "a relaton-fetch passthrough crawl pipeline"
+  elsif adapter_class && described_class.mode == :index_only
+    it_behaves_like "a relaton-fetch index-only crawl pipeline"
   else
     it_behaves_like "a relaton-fetch enumerable crawl pipeline"
   end

@@ -1061,6 +1061,11 @@ module Relaton
       # @param seen [Array<String>] the base names this run saw
       #
       def prune_documents(ctx, seen)
+        # An index-only run enumerated nothing by design: every record on disk
+        # would read as an orphan. The index is what the run owns; `data/`
+        # is the separate crawl tool's.
+        return if self.class.mode == :index_only
+
         policy = self.class.settings[:prune]
         return unless ctx.options.prune && policy != :none
         return unless complete?(ctx)

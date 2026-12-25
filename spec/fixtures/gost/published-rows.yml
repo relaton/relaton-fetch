@@ -1,0 +1,26 @@
+---
+v1:
+- id: GOST 1.0-2015
+  file: data/gost-1.0-2015.yaml
+- id: GOST 1.0-92
+  file: data/gost-1.0-92.yaml
+- id: GOST 1.1-2002
+  file: data/gost-1.1-2002.yaml
+- id: GOST 10222-3-2009
+  file: data/gost-10222-3-2009.yaml
+v2:
+- id:
+    _type: pubid:gost:interstate-standard
+    number: '1.0'
+    year: '2015'
+  file: data/gost-1.0-2015.yaml
+- id:
+    _type: pubid:gost:interstate-standard
+    number: '1.0'
+    year: '92'
+  file: data/gost-1.0-92.yaml
+- id:
+    _type: pubid:gost:interstate-standard
+    number: '1.1'
+    year: '2002'
+  file: data/gost-1.1-2002.yaml
