@@ -210,6 +210,41 @@ RSpec.describe Relaton::Fetch::Adapter do
     end
   end
 
+  describe "#complete?" do
+    # An adapter whose own option bounds the crawl (cen's --committee) says so
+    # here, and the prune step never runs — rather than the guard refusing it
+    # with advice that would delete most of the corpus.
+    it "keeps every record when the adapter declares the enumeration partial" do
+      klass = Class.new(SpecAdapters::IndexOnly) do
+        prune :always
+
+        def complete?(ctx)
+          false
+        end
+      end
+      adapter = klass.new
+      ctx = build_context(adapter)
+      FileUtils.mkdir_p(ctx.store.dir)
+      orphan = File.join(ctx.store.dir, "orphan.yaml")
+      File.write(orphan, "id: orphan\n")
+
+      adapter.run(ctx)
+
+      expect(File.exist?(orphan)).to be(true)
+      expect(ctx.telemetry.count(:records_pruned)).to be_zero
+      expect(ctx.telemetry.count(:prune_refused)).to be_zero
+    end
+
+    it "is the pipeline's own answer by default: a bounded crawl is partial" do
+      adapter = SpecAdapters::IndexOnly.new
+      ctx = build_context(adapter, limit: 3)
+
+      expect(adapter.complete?(ctx)).to be(false)
+      ctx.options.limit = nil
+      expect(adapter.complete?(ctx)).to be(true)
+    end
+  end
+
   describe "a committed index-v1 is never touched" do
     it "leaves index-v1.yaml alone when derives_v1 is false" do
       adapter = SpecAdapters::IndexOnly.new

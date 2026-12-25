@@ -74,6 +74,7 @@ end
 | `fetch(record, ctx)` | `:enumerable`: wrap `record.raw[:item]`; `:passthrough`: you implement it (call the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`). Answering **`nil`** in `:enumerable` skips the record — counted as skipped, never as a failure, nothing written (evs's non-publication pages) |
 | `validate(doc, ctx)` | round-trip through `item_class`, check the row's designation is among the docidentifiers, parse the primary docidentifier with `pubid_flavor` (a parse miss is warned, not rejected) |
 | `validate_corpus(ctx)` | nothing — passthrough's whole-corpus check (abort on an empty/shrunken corpus; jis and xsf refuse to publish an empty one) |
+| `complete?(ctx)` | `ctx.complete?` — false under `--limit`/`--since`. Whether the run's enumeration saw the whole catalogue: the precondition for pruning and for `prune_unwritten`. Override it where the adapter's **own** option bounds the crawl (cen's `--committee`, gb's `--types`), so a restricted run never reaches the prune step — the guard would otherwise refuse it with a message that invites `--force`, which for a restricted crawl deletes most of the corpus |
 | `parse_pubid(printed)` | the declared pubid class's own `parse` — override it where a dataset's designations span grammars (niso) |
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
@@ -383,6 +384,9 @@ adapter:
   *gap between request starts*, shared by every worker.
 * **`--rows-file`.** Enumeration costs ~50 minutes; the enumerated rows are
   cached as JSON in `prepare`/`after_crawl` and read back on a restart.
+* **A partial crawl by the adapter's own flag.** `--committee` restricts the
+  walk to one committee, so `complete?(ctx)` answers false for it and the run
+  prunes nothing, whatever `--force` says about the guard.
 * **`extra_options`.** `--committee ID` (restrict to one `TC_CODE_LIST`
   value) besides the uniform flags; `--limit` and `--committee` make a crawl
   partial, and a partial crawl prunes nothing.
@@ -421,6 +425,10 @@ adapter:
 
     def after_crawl(ctx)
       save_rows(ctx.options.rows_file, @rows) if @rows && ctx.options.rows_file
+    end
+
+    def complete?(ctx)
+      super && committees(ctx).nil?
     end
   end
   ```

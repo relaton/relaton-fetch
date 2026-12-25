@@ -1,0 +1,125 @@
+<!--
+  A CEN/CENELEC project detail page (APEX application CEN, page 110), as
+  `Relaton::Cen::Scraper.parse_page` reads it: the committee heading the
+  contributor is built from, the Project dashboard (reference, title, work
+  item, abstract, status, date of Availability, ICS), the Implementation Dates
+  dashboard (DOR, DAV, DOA, DOP, DOW) and the Relations dashboard (Supersedes,
+  Superseded by, Normative reference, Bibliographic references, Sales Points).
+
+  Trimmed from a recorded page; the `{{PLACEHOLDERS}}` are the per-document
+  values the spec fills in.
+-->
+<html lang="en-US">
+<head><meta charset="UTF-8"><title>Project</title></head>
+<body>
+<div class="content-text content-apex">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="Dashboard">
+        <table border="0" cellspacing="0" cellpadding="0">
+          <tbody>
+            <tr>
+              <td><h1><!-- #BeginEditable "DASHBOARD_COM_ID" -->{{COMMITTEE_CODE}}<!-- #EndEditable --></h1></td>
+              <td><h1>&nbsp;-&nbsp;</h1></td>
+              <td><h1><!-- #BeginEditable "DASHBOARD_COM_TITLE" -->{{COMMITTEE_TITLE}}<!-- #EndEditable --></h1></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="Structure">
+          <div class="left-pane">
+            <div id="DASHBOARD_LISTPROJECT"><!-- #BeginEditable "DASHBOARD_CONTENT_PROJECT" --><?xml version="1.0" encoding="UTF-8"?>
+<table class="dashlist" width="100%" cellspacing="0" cellpadding="0" border="0">
+  <tr>
+    <th class="detail" width="35%">Reference</th>
+    <td>{{REFERENCE}}</td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">Title</th>
+    <td>{{TITLE}}</td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">Work Item Number</th>
+    <td>{{WORK_ITEM}}</td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">Abstract/Scope</th>
+    <td>{{ABSTRACT}}</td>
+  </tr>
+  <tr>
+    <th class="detail">Status</th>
+    <td>
+      <div class="no-overflow100">{{STATUS}}</div>
+    </td>
+  </tr>
+  <tr>
+    <th class="detail">Reference Document</th>
+    <td>
+      <div/>
+    </td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">date of Availability (DAV)</th>
+    <td>{{DAV}}</td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">ICS</th>
+    <td>{{ICS}}</td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">A-Deviation(s)</th>
+    <td> </td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">Special National Condition(s)</th>
+    <td> </td>
+  </tr>
+</table>
+<!-- #EndEditable --></div>
+  					<div id="DASHBOARD_LISTLEGAL"><!-- #BeginEditable "DASHBOARD_CONTENT_LEGAL" --><?xml version="1.0" encoding="UTF-8"?>
+<table class="dashlist" width="100%" cellspacing="0" cellpadding="0" border="0">
+  <tr>
+    <th class="detail" width="35%">Directive(s)</th>
+    <td> </td>
+  </tr>
+</table>
+<!-- #EndEditable --></div>
+          </div>
+          <div class="right-pane">
+            <div id="DASHBOARD_LISTIMPLEMENTATIONDATES"><!-- #BeginEditable "DASHBOARD_CONTENT_IMPLEMENTATIONDATES" --><?xml version="1.0" encoding="UTF-8"?>
+<table class="dashlist" width="100%" cellspacing="0" cellpadding="0" border="0">
+{{DATES}}
+</table>
+<!-- #EndEditable --></div>
+            <div id="DASHBOARD_LISTRELATIONS"><!-- #BeginEditable "DASHBOARD_CONTENT_RELATIONS" --><?xml version="1.0" encoding="UTF-8"?>
+<table class="dashlist" width="100%" cellspacing="0" cellpadding="0" border="0">
+{{RELATIONS}}
+  <tr>
+    <th class="detail" align="left" width="45%">Normative reference (6)</th>
+    <td> </td>
+  </tr>
+  <tr>
+    <th class="detail" width="35%">Bibliographic references (7)</th>
+    <td>
+      <a href="f?p=205:12:::::FSP_SURR_WI:{{WORK_ITEM}}&cs=1E9306CC1C15744F7CBD70836F7C24258" target="_blank">
+        <img src="/dist/images/book_magnifying_glass.png"/>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <th class="detail" align="left" width="45%">Sales Points</th>
+    <td>
+      <a href="f?p=205:35:::::FSP_SURR_WI:{{WORK_ITEM}}&cs=150B1F13779BA231116E831B0DE662B78">
+        <img src="/img/shopping-cart.png"/>
+      </a>
+    </td>
+  </tr>
+</table>
+<!-- #EndEditable --></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

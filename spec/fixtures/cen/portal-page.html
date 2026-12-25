@@ -1,0 +1,35 @@
+<!--
+  The portal's search page (standards.cencenelec.eu, APEX application 205 page
+  105) as the crawl reads it: a trimmed copy of the `wwvFlowForm` — the
+  per-session hidden fields, then each `f10` (field key) + `f11` (value)
+  control pair in document order — with the committee, deliverable-type and
+  status facets the enumeration partitions on.
+
+  `<!--RESULTS-->` is where a result page carries its result table; the search
+  page carries none. The committee select lists one committee twice, as the
+  portal does (same value, same label).
+-->
+<html lang="en-US">
+<head><meta charset="UTF-8"><title>Standards</title></head>
+<body>
+<form role="none" action="wwv_flow.accept?p_context=205:105:2703590886759" method="post" name="wwv_flow" id="wwvFlowForm" data-oj-binding-provider="none" novalidate >
+<input type="hidden" name="p_flow_id" value="205" id="pFlowId" /><input type="hidden" name="p_flow_step_id" value="105" id="pFlowStepId" /><input type="hidden" name="p_instance" value="2703590886759" id="pInstance" /><input type="hidden" name="p_page_submission_id" value="MTM5MTUxNDExODk3MTY1ODI1MDI4MDk2NDkyNjAzNzQ3MTg5NTE2&#x2F;yWchDC4YHwJ_gu2P-EVubrw4WiOADL8-8Yp6lbbR-2gmgLy6N543N7AkR2RvoNpfuSFmwZl8kjDCmyH6qTLyyQ" id="pPageSubmissionId" /><input type="hidden" name="p_request" value="" id="pRequest" /><input type="hidden" name="p_reload_on_submit" value="A" id="pReloadOnSubmit" /><input type="hidden" value="205&#x3A;105&#x3A;2703590886759" id="pContext" /><input type="hidden" value="139151411897165825028096492603747189516" id="pSalt" />
+<div class="t-Region">
+<!-- #BeginEditable "ADVSEARCH_CEN_CLC_CHOICE" --><input type="hidden" name="f20" value="CEN_CLC_CHOICE"  /><div><label><input type="checkbox" name="f21" value="CEN" onchange="doSubmit(CheckBoxSearch(document.wwv_flow.STATUS_CHOICE) + CheckBoxSearch(document.wwv_flow.CEN_CLC_CHOICE));" id="CEN_CLC_CHOICE" />CEN</label></div><div><label><input type="checkbox" name="f21" value="CLC" onchange="doSubmit(CheckBoxSearch(document.wwv_flow.STATUS_CHOICE) + CheckBoxSearch(document.wwv_flow.CEN_CLC_CHOICE));" id="CEN_CLC_CHOICE" />CENELEC</label></div><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_KEYWORDS1" --><input type="hidden" name="f10" value="KEYWORDS_AND"  /><input type="text" name="f11" size="60" maxlength="100" value="" onkeypress="keypressed(event)" id="KEYWORDS_AND" /><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_LANGUAGE_LIST" --><input type="hidden" name="f10" value="LANGUAGE_LIST"  /><select name="f11"  id="LANGUAGE_LIST" ><option value="0" selected >- select a language -</option><option value="25" >English</option><option value="34" >French</option><option value="22" >German</option></select><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_TC_CODE_LIST" --><input type="hidden" name="f10" value="TC_CODE_LIST"  /><select name="f11"  id="TC_CODE_LIST" name="ComNumber" id="ComNumber2" onchange="ChangeTheValue('TC_NAME_LIST', this[this.selectedIndex].value );"><option value=""  selected >- Committee -</option><option value="1257357" >CLC/BTTF 69-3</option><option value="3078518" >CLC/BTTF 170-1</option><option value="1257145" >CLC/TC 2</option><option value="1257145" >CLC/TC 2</option><option value="3654152" >CEN/TC 319</option></select><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_TC_NAME_LIST" --><input type="hidden" name="f10" value="TC_NAME_LIST"  /><select name="f11"  id="TC_NAME_LIST" name="ComTitle" id="ComTitle2" onchange="ChangeTheValue('TC_CODE_LIST', this[this.selectedIndex].value );"><option value=""  selected >- Committee title -</option><option value="3654152" >Maintenance</option></select><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_DELIVERABLE_TYPE" --><input type="hidden" name="f10" value="HEAD_LIST"  /><select name="f11"  id="HEAD_LIST" ><option value=""  selected >- Deliverables -</option><option value="CWA" >CWA</option><option value="EN" >EN</option><option value="HD" >HD</option><option value="TR" >TR</option><option value="TS" >TS</option></select><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_DELIVERABLE_STREF" --><input type="hidden" name="f10" value="STAND_REF"  /><input type="text" name="f11" size="25" maxlength="35" value="" onkeypress="keypressed(event)" id="STAND_REF" /><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_DIRECTIVES_LIST" --><input type="hidden" name="f10" value="DIRECTIVES_LIST"  /><select name="f11"  id="DIRECTIVES_LIST" ><option value=""  selected >- Directives -</option><option value="28527086" >10/2011</option></select><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_STATUS_CHOICE" --><input type="hidden" name="f20" value="STATUS_CHOICE"  /><div><label><input type="checkbox" name="f21" value="S1"  id="STATUS_CHOICE" />Preliminary Stage</label></div><div><label><input type="checkbox" name="f21" value="S2"  id="STATUS_CHOICE" />Under Draft</label></div><div><label><input type="checkbox" name="f21" value="S3"  id="STATUS_CHOICE" />Under Approval&nbsp;&nbsp;(<input type="checkbox" name="f21" value="S4"  id="STATUS_CHOICE" />Under Enquiry )</label></div><div><label><input type="checkbox" name="f21" value="S5"  id="STATUS_CHOICE" />Approved</label></div><div><label><input type="checkbox" name="f21" value="S6"  id="STATUS_CHOICE" />Published</label></div><div><label><input type="checkbox" name="f21" value="S7"  id="STATUS_CHOICE" />Withdrawn</label></div><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_ICS_LIST" --><input type="hidden" name="f10" value="ICS_LIST"  /><select name="f11"  id="ICS_LIST" ><option value=""  selected >- ICS -</option><option value="3" >01.040 - Vocabularies</option></select><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_SEC_LIST" --><input type="hidden" name="f10" value="SEC_LIST"  /><select name="f11"  id="SEC_LIST" ><option value=""  selected >- Activity Sectors -</option><option value="Agricultural machinery" >Agricultural Machinery</option></select><!-- #EndEditable -->
+<!-- #BeginEditable "ADVSEARCH_SDG_LIST" --><input type="hidden" name="f10" value="SDG_LIST"  /><select name="f11"  id="SDG_LIST" ><option value=""  selected >- SDG -</option><option value="0" >EU - Standards supporting Green &amp; Digital transition</option></select><!-- #EndEditable -->
+<input type="submit" name="PGO" value="Search" id="P_GO" />
+</div>
+</form>
+<!--RESULTS-->
+</body>
+</html>

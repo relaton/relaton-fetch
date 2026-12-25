@@ -34,28 +34,30 @@ An adapter page records:
 | `Adapters::Wmo` | `wmo` | `:enumerable` | [wmo.md](wmo.md) |
 | `Adapters::Evs` | `evs` | `:enumerable` | [evs.md](evs.md) |
 | `Adapters::Gb` | `gb` | `:enumerable` | [gb.md](gb.md) |
+| `Adapters::Cen` | `cen` | `:enumerable` | [cen.md](cen.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The nineteen real adapters so far cover the three ways a dataset publishes its
+The twenty real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c), and **not published at all**, either
 because the committed file is frozen (cie, itu-r) or because the repository
 postdates the pubid migration and no released consumer reads one (nema, niso,
-sae).
+sae, cen).
 
-The five **ports** are `adobe`, `omg`, `wmo`, `evs` and `gb`: a repository's own
+The six **ports** are `adobe`, `omg`, `wmo`, `evs`, `gb` and `cen`: a repository's own
 self-contained fetcher becomes the adapter, so the crawl runs under the shared
 pipeline (its pacing, its store, its index) instead of a private one. A ported
 dataset keeps its fetcher's modules in a directory beside its adapter file
 (`adapters/adobe/`), loaded from the adapter's own `autoload` lines; only the
 adapter files get a line in `adapters.rb`. Four of them declare `prune :none`,
 because their repositories' crawlers write and re-index and never delete (`gb`
-keeps its own 90% ratio guard, which is the pipeline's `:guard` policy), `wmo` is
+and `cen` keep their own 90% ratio guard, which is the pipeline's `:guard`
+policy), `wmo` is
 the dataset whose index carries **alias rows** — one row per series spelling a
 record answers to (`Adapter#index_aliases`) — and `evs` is the dataset whose
 `fetch` may answer `nil` to **skip** a catalogue entry that is not a publication,
@@ -68,6 +70,13 @@ two pubid grammars, so it builds with the base class and parses each designation
 with the grammar that reads it, and `w3c` is the dataset whose legacy rows are a
 **decomposed** id (`{code:, stage:, date:, suff:}`) rather than a printed
 designation, so `Adapter#legacy_row_id_for` states the mapping once.
+
+The ports that read an upstream without an API: `cen` drives an Oracle APEX
+search form whose result truncates at 1000 rows, so its enumeration partitions
+the catalogue on the form's own facets (committee, deliverable type, then the
+reference prefix), and it is the dataset whose own option makes a crawl
+partial — `--committee` — so it overrides `Adapter#complete?` and such a run
+never reaches the prune step.
 
 The wraps that need one thing more than a call: `calconnect` (a `--force` wipe in
 `prepare`, an empty-corpus refusal), `w3c` (the crawl-policy environment its

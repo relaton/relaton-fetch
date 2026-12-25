@@ -60,6 +60,10 @@ module Relaton
       # pacing: a sitemap-driven shop and a paged national portal.
       autoload :Evs, "relaton-fetch/adapters/evs"
       autoload :Gb, "relaton-fetch/adapters/gb"
+
+      # W3, batch 1 — the Oracle APEX portal walk: a search that truncates at
+      # 1000 rows, partitioned on the search form's own facets.
+      autoload :Cen, "relaton-fetch/adapters/cen"
     end
   end
 end
