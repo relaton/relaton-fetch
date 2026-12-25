@@ -47,7 +47,12 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
   # cannot read it.
   let(:failing_id) { "BS EN 1993-1-1:2022" }
   # A standard row whose designator the grammar cannot read: kept, reported.
-  let(:unparseable_id) { "BS 381C SET:1996 (R2002)" }
+  # **The corpus holds none today** — `BS 381C SET:1996 (R2002)` was that row
+  # until pubid 2.0.97 (2026-12-25) learned to read it, so every designator the
+  # fixture catalogue carries now reaches `index-v2`. The path itself (kept,
+  # reported, never dropped) is still covered by the adapters whose corpora do
+  # hold one, and by `#fetch`'s own report below.
+  let(:unparseable_id) { nil }
   # The catalogue's updated_at is the record's date, so `--since` is real.
   let(:since_date) { Date.new(2026, 1, 1) }
   let(:ids_since) do
@@ -265,11 +270,14 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       expect(crawled.source.first.content).to eq(published.source.first.content)
     end
 
-    it "keeps a standard row whose designator the grammar cannot read" do
-      odd = records.find { |r| r.printed_id == unparseable_id }
+    it "keeps a standard row whole, and indexes it now that the grammar reads it" do
+      # `BS 381C SET:1996 (R2002)` was the corpus's kept-but-unindexed row until
+      # pubid 2.0.97 read it. The row is kept either way; what changed is only
+      # whether it reaches `index-v2`.
+      odd = records.find { |r| r.printed_id == "BS 381C SET:1996 (R2002)" }
 
       expect(adapter.fetch(odd, ctx).item.docidentifier.first.content).to eq("BS 381C SET:1996 (R2002)")
-      expect(log_io.string).to include("keeping bs-381c-set-1996-r2002: unparseable designator")
+      expect(adapter.parse_pubid("BS 381C SET:1996 (R2002)")).to be_a(::Pubid::Bsi::Identifier)
     end
 
     it "skips a non-standard row whose designator the grammar cannot read, and a row with none" do
@@ -344,10 +352,10 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       run_crawl
 
       expect(index_rows.map { |row| row[:id].to_s }).not_to include("ISO 13823:2008")
-      expect(index_rows("index-v1").map { |row| row[:id] }).to include("ISO 13823:2008", unparseable_id)
+      expect(index_rows("index-v1").map { |row| row[:id] }).to include("ISO 13823:2008")
       expect(data_files.size).to eq(written_ids.size + 1)
       expect(report["lists"]["unindexed"].map { |row| row["id"] })
-        .to contain_exactly(unparseable_id, "ISO 13823:2008")
+        .to contain_exactly("ISO 13823:2008")
       expect(log_io.string).to include("parses as a Pubid::Iso")
     end
   end
