@@ -53,12 +53,20 @@ RSpec.shared_examples "a relaton-fetch crawl pipeline" do
 
   # The printed designation of one legacy index row: most datasets key the row on
   # the designation itself, ecma on a hash that carries the edition and the
-  # volume beside it.
+  # volume beside it, and w3c on a hash of the parts its own `PubId` splits the
+  # reference into (`code`, `stage`, `date`, `suff`, …) — no `:id` inside, so the
+  # hash IS the row id.
   def legacy_row_id_of(row)
     id = row[:id]
     return id unless id.is_a?(Hash)
 
-    id[:id] || id["id"]
+    id[:id] || id["id"] || id
+  end
+
+  # What the published `index-v1` must hold: every record's designation, in the
+  # shape the adapter derives it to (`Adapter#legacy_row_id_for`).
+  def expected_legacy_row_ids
+    written_ids.map { |printed| adapter.legacy_row_id_for(printed) }
   end
 
   passthrough = described_class.is_a?(Class) &&
@@ -186,7 +194,7 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
       end
       rows = YAML.safe_load_file(File.join(output_root, "index-v1.yaml"),
                                  permitted_classes: [Date, Symbol])
-      expect(rows.map { |row| row[:id] }).to contain_exactly(*written_ids)
+      expect(rows.map { |row| legacy_row_id_of(row) }).to contain_exactly(*expected_legacy_row_ids)
       expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(true)
     end
   end
@@ -499,7 +507,7 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
 
         rows = YAML.safe_load_file(File.join(output_root, "index-v1.yaml"),
                                    permitted_classes: [Date, Symbol])
-        expect(rows.map { |row| legacy_row_id_of(row) }).to contain_exactly(*written_ids)
+        expect(rows.map { |row| legacy_row_id_of(row) }).to contain_exactly(*expected_legacy_row_ids)
         expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(true)
       end
     else

@@ -1,0 +1,55 @@
+---
+id: W3CNOTEAS
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: 'Action Sheets: A Modular Way of Defining Behavior for XML and HTML'
+source:
+- type: src
+  content: https://www.w3.org/TR/NOTE-AS
+docidentifier:
+- content: W3C NOTE-AS
+  type: W3C
+  primary: true
+docnumber: NOTE-AS
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: https://www.w3.org
+    name:
+    - content: World Wide Web Consortium
+    abbreviation:
+      content: W3C
+language:
+- en
+script:
+- Latn
+relation:
+- type: hasEdition
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: 'Action Sheets: A Modular Way of Defining Behavior for XML and HTML'
+    source:
+    - type: src
+      content: https://www.w3.org/TR/1998/NOTE-AS-19980619
+    docidentifier:
+    - content: W3C NOTE-AS-19980619
+      type: W3C
+      primary: true
+series:
+- title:
+  - language: en
+    script: Latn
+    content: W3C technicalReport
+  number: NOTE-AS
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: technicalReport
+  flavor: w3c

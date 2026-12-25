@@ -26,24 +26,36 @@ An adapter page records:
 | `Adapters::ItuR` | `itu-r` | `:passthrough` | [itu-r.md](itu-r.md) |
 | `Adapters::Nema` | `nema` | `:passthrough` | [nema.md](nema.md) |
 | `Adapters::Niso` | `niso` | `:passthrough` | [niso.md](niso.md) |
+| `Adapters::Calconnect` | `calconnect` | `:passthrough` | [calconnect.md](calconnect.md) |
+| `Adapters::W3c` | `w3c` | `:passthrough` | [w3c.md](w3c.md) |
+| `Adapters::Sae` | `sae` | `:passthrough` | [sae.md](sae.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The eleven real adapters so far cover the three ways a dataset publishes its
-legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis — with the
-cross-checks their own crawlers apply), **derived from the `index-v2` the same run
-wrote** (ecma), and **not published at all**, either because the committed file is
-frozen (cie, itu-r) or because the repository postdates the pubid migration and no
-released consumer reads one (nema, niso).
+The fourteen real adapters so far cover the three ways a dataset publishes its
+legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
+calconnect — with the cross-checks their own crawlers apply), **derived from the
+`index-v2` the same run wrote** (ecma, w3c), and **not published at all**, either
+because the committed file is frozen (cie, itu-r) or because the repository
+postdates the pubid migration and no released consumer reads one (nema, niso,
+sae).
 
-Two of them record a fact about their data rather than their crawl: `itu-r` is the
-dataset whose slug is not its flavor name (the fetcher is the ITU flavor's, and the
-source string selects the sector), and `niso` is the dataset whose index rows mix
+Three of them record a fact about their data rather than their crawl: `itu-r` is
+the dataset whose slug is not its flavor name (the fetcher is the ITU flavor's, and
+the source string selects the sector), `niso` is the dataset whose index rows mix
 two pubid grammars, so it builds with the base class and parses each designation
-with the grammar that reads it.
+with the grammar that reads it, and `w3c` is the dataset whose legacy rows are a
+**decomposed** id (`{code:, stage:, date:, suff:}`) rather than a printed
+designation, so `Adapter#legacy_row_id_for` states the mapping once.
+
+The wraps that need one thing more than a call: `calconnect` (a `--force` wipe in
+`prepare`, an empty-corpus refusal), `w3c` (the crawl-policy environment its
+fetcher reads, applied in `prepare` and restored in `after_crawl`) and `sae` (the
+fleet's only data repository on a *released* relaton, so the adapter uses only the
+API that release has).
 
 Datasets that are **not** hosted here are stated in
 [../data-repo-contract.md](../data-repo-contract.md) ("Not hosted here"):

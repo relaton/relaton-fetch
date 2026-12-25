@@ -1,0 +1,93 @@
+---
+id: W3CRECCSS219980512fonts
+schema_version: v1.5.6
+type: standard
+formattedref:
+  content: W3C REC-CSS2-19980512/fonts
+title:
+- language: en
+  script: Latn
+  content: 'CSS3 module: Web Fonts'
+source:
+- type: src
+  content: https://www.w3.org/TR/1998/REC-CSS2-19980512/fonts.html
+docidentifier:
+- content: W3C REC-CSS2-19980512/fonts
+  type: W3C
+  primary: true
+docnumber: REC-CSS2-19980512/fonts
+date:
+- type: published
+  at: '1998-05-12'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: https://www.w3.org
+    name:
+    - content: World Wide Web Consortium
+    abbreviation:
+      content: W3C
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    uri:
+    - content: https://www.w3.org
+    name:
+    - content: World Wide Web Consortium
+    subdivision:
+    - name:
+      - content: UNKNOWN WORKING GROUP
+      type: technical-committee
+    abbreviation:
+      content: W3C
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: Recommendation
+relation:
+- type: editionOf
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: CSS Fonts Module Level 3
+    source:
+    - type: src
+      content: https://www.w3.org/TR/css-fonts-3/
+    docidentifier:
+    - content: W3C css-fonts-3
+      type: W3C
+      primary: true
+- type: updatedBy
+  description:
+    content: errata
+  bibitem:
+    title:
+    - language: en
+      script: Latn
+      content: 'CSS3 module: Fonts'
+    source:
+    - type: src
+      content: https://www.w3.org/TR/2002/WD-css3-fonts-20020802
+    docidentifier:
+    - content: W3C WD-css3-fonts-20020802
+      type: W3C
+      primary: true
+series:
+- title:
+  - language: en
+    script: Latn
+    content: W3C Recommendation
+  number: REC-CSS2-19980512/fonts
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: technicalReport
+  flavor: w3c
