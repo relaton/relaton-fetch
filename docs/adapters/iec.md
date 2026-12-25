@@ -116,6 +116,48 @@ empty index. A child that *fails* fails the index build. The rows are handed to
 the pipeline, which writes the file again from them — one writer for the index's
 shape, and a rewrite that is byte-identical to the child's (pinned by the spec).
 
+## A consolidated publication owns two index rows
+
+Every publication whose designation is a VAP over a **consolidated** edition —
+`CISPR 11:2015+AMD1:2016+AMD2:2019 CSV`, 1,897 records at the 2026-12 census —
+is indexed **twice**, and always has been:
+
+```yaml
+- :id:                                     # the legacy alias row
+    _type: pubid:iec:vap-identifier
+    base:
+      _type: pubid:iec:consolidated-identifier
+      identifiers: [… InternationalStandard, Amendment, Amendment]
+    vap: [CSV]
+  :file: data/cispr-11-2015+amd1-2016+amd2-2019-csv.yaml
+- :id:                                     # what the designation parses to today
+    _type: pubid:iec:vap-identifier
+    base:
+      _type: pubid:iec:consolidated-identifier
+      relations: […]                       # `consolidates`, off the +AMD chain
+      identifiers: […]
+    vap: [CSV]
+  :file: data/cispr-11-2015+amd1-2016+amd2-2019-csv.yaml
+```
+
+The second shape is what the designation parses to since pubid derived the
+document graph's `consolidates` edge from the `+AMD` chain (pubid#806); the
+first is what the same designation parsed to before that key existed. The
+repository's indexer wrote a row per crawl and never removed the older one —
+`Relaton::Index` files a row under its raw hash, which the derived edge changes,
+and a `latest` run keeps the index it adds to — so a consumer reading either form
+resolves the designation to the consolidated file.
+
+A rebuild that keys **one row per record** keeps the second and drops the first:
+the first `relaton-fetch` crawl (relaton-data-iec `fc2dae86`) took `index-v2`
+from 35,046 rows to 33,149, the same 33,149 unique files. `index_aliases(item)`
+puts them back: the alias is the parsed identifier with the derived edge removed,
+which is exactly what a stored row that predates the graph key round-trips as
+(pubid never re-derives a row read back off the wire, so the alias survives the
+index's own materialization). A VAP over a **single** document (`IEC CA 01:2020
+CSV`) never had a second row, and gets none. Row order is otherwise untouched:
+an alias row is written straight after its record's own row.
+
 ## The cursors
 
 `last_change.txt` and `last_change_projects.txt` are the change cursors both
@@ -128,6 +170,10 @@ would re-query from the same committed cursor.
 
 * **Two gem lines, one repository.** The records and `index-v2` are pubid v2's;
   `index-v1` is pubid v1's, built by the repository's own script.
+* **A consolidated publication is two `index-v2` rows**, not one — see above. The
+  alias row is the designation's own pre-pubid#806 shape, and the row count of a
+  complete index (35,046 at the 2026-12 census) is 1,897 more than its record
+  count.
 * **Nothing is pruned by the pipeline.** An `all` run wipes `data/` itself (the
   fetcher's no-prune legacy path); a `latest` run only adds.
 * **The fetcher's own index key** falls back to a non-primary `IEC`-typed

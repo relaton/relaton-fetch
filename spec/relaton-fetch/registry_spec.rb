@@ -99,11 +99,53 @@ RSpec.describe Relaton::Fetch::Registry do
       expect(Relaton::Fetch::Adapters::Itu.instance_method(:fetch).owner)
         .to be(Relaton::Fetch::Adapters::Itu)
     end
+
+    it "rejects a repo slug that is another adapter's dataset slug" do
+      bad = Class.new(Relaton::Fetch::Adapter) do
+        dataset "repo-clash-fixture"
+        repo_slug "reference"
+      end
+
+      with_registered(:RepoClashFixture, bad) do
+        expect { described_class.validate! }
+          .to raise_error(Relaton::Fetch::Errors::Error, /another adapter's dataset slug/)
+      end
+    end
+
+    it "rejects a repo slug another adapter already declares" do
+      first = Class.new(Relaton::Fetch::Adapter) do
+        dataset "repo-first-fixture"
+        repo_slug "shared-repo-fixture"
+      end
+      second = Class.new(Relaton::Fetch::Adapter) do
+        dataset "repo-second-fixture"
+        repo_slug "shared-repo-fixture"
+      end
+
+      with_registered(:RepoFirstFixture, first) do
+        with_registered(:RepoSecondFixture, second) do
+          expect { described_class.validate! }
+            .to raise_error(Relaton::Fetch::Errors::Error, /both declare repo_slug/)
+        end
+      end
+    end
   end
 
   describe "lookups" do
     it "finds an adapter by slug" do
       expect(described_class["reference"]).to eq(Relaton::Fetch::Adapters::Reference)
+    end
+
+    it "finds it by a repository slug the adapter declares, as the shared workflow names it" do
+      # relaton/rawdata-bipm-metrologia is not `relaton-data-*`, so the workflow
+      # hands the CLI the whole repository name: the declared repo slug is what
+      # makes the scheduled run reach the adapter with no `dataset` input.
+      expect(described_class["rawdata-bipm-metrologia"])
+        .to eq(Relaton::Fetch::Adapters::BipmMetrologia)
+      expect(described_class.fetch!("rawdata-bipm-metrologia"))
+        .to eq(described_class.fetch!("bipm-metrologia"))
+      expect(described_class.repo_slugs)
+        .to include("rawdata-bipm-metrologia" => Relaton::Fetch::Adapters::BipmMetrologia)
     end
 
     it "answers nil for an unknown slug" do

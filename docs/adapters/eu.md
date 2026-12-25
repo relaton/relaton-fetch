@@ -98,6 +98,42 @@ shared workflow stages `data/` and `index*.yaml` and nothing else, so
 `crawler.rb` ran `git add` itself; `commit_paths` puts it in
 `.relaton-fetch-stage.txt`.
 
+## The index row carries the ELI type subtype
+
+CELLAR gives sector-3 works an ELI whose type segment names a **subtype** —
+`reg_impl`, `reg_del`, `reg_financ`, `dir_impl`, `dec_del` — and `Pubid::Eu`
+reads it off the ELI (`subtype`, pubid >= 2.0.46). The flavor's parser keys a
+record on **that** parse (`Relaton::Eu::DataFetcher#parse_row` indexes
+`parser.pubid`, which came from `@row["eli"]`), so a published row reads:
+
+```yaml
+- :id:
+    _type: pubid:eu:directive
+    number: '1'
+    year: '2012'
+    subtype: impl
+  :file: data/eu-directive-2012-1.yaml
+```
+
+The subtype is **not identity** — an implementing act is numbered with its act
+type and the Official Journal cites it as "Commission Implementing Regulation
+(EU) 2016/1356" — so it never reaches the printed designation (`EU Directive
+2012/1`) and pubid's `==` ignores it. A rebuild that keys each record on its
+printed designation alone therefore files all of those acts under a subtype-less
+row: at the first `relaton-fetch` crawl (relaton-data-eu `3c2ab595`) **19,393 of
+184,775 rows lost their `subtype`**, every other key of every row byte-identical.
+
+`index_pubid(pubid, item)` puts it back. The record still states the subtype —
+`Relaton::Eu::Parser#docidentifier` writes the ELI it parsed as a `type: ELI`
+docidentifier beside the printed one — so the adapter reads it back **off that
+ELI, with pubid** (the reader that wrote it) and copies it onto the printed
+parse. Nothing else is taken from the ELI parse: the print order
+(`number_first`) is the act title's, and it stays the printed designation's own.
+
+An act with no `ELI` docidentifier, and one whose ELI pubid cannot read (a
+subtype it does not know — which the crawl reports as an error of its own), are
+indexed on the printed designation alone, exactly as before.
+
 ## Quirks
 
 * **No `Relaton::Eu::Item`.** Records are plain `Relaton::Bib::ItemData`; the

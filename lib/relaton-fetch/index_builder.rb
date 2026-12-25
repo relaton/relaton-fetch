@@ -58,6 +58,7 @@ module Relaton
         @adapter = adapter
         @ctx = ctx
         @unindexed = []
+        @alias_rows = []
         @count = 0
       end
 
@@ -94,11 +95,14 @@ module Relaton
         # crawled records can name one document indexes the loser first, because
         # `add_or_update` replaces the row of an equal key.
         adapter.index_paths(ctx).each { |path| add_record(index, path) }
-        # The rows the index actually holds: one per indexed record, plus the
-        # alias rows a dataset publishes (wmo indexes a report under each of its
-        # series spellings), which is the count the release manifest records.
-        @count = index.index.size
-        write_rows(index, ctx.index_path, order)
+        # The rows the file carries: one per indexed record, plus the alias rows
+        # a dataset publishes beside them (wmo indexes a report under each of its
+        # series spellings, iec under the shape its designation parsed to before
+        # pubid derived the consolidated edge) — which is the count the release
+        # manifest records.
+        rows = interleave_aliases(index.index, @alias_rows)
+        @count = rows.size
+        write_rows(rows, ctx.index_path, order)
         close(index)
         index
       rescue Errors::IndexBuildError
@@ -201,6 +205,25 @@ module Relaton
       private
 
       #
+      # Each alias row beside the row of the record it belongs to.
+      #
+      # {#write_rows} sorts on the narrowing key and the position the row already
+      # had, so an alias that follows its own record's row there follows it
+      # through every rebuild: the first build and the hundredth write the same
+      # file, and a rebuild never reshuffles a corpus. An alias whose record
+      # contributed no row of its own (nothing does today) is kept, at the end.
+      #
+      # @param rows [Array<Hash>] the index's own rows
+      # @param alias_rows [Array<Hash>] the alias rows {#add_aliases} collected
+      # @return [Array<Hash>] every row the file carries
+      #
+      def interleave_aliases(rows, alias_rows)
+        by_file = alias_rows.group_by { |row| row[:file] }
+        rows.flat_map { |row| [row, *by_file.delete(row[:file])] }
+            .concat(by_file.values.flatten)
+      end
+
+      #
       # Write the structured index, its rows in the order the corpus declares.
       #
       # The gem writes the file itself rather than through
@@ -219,15 +242,15 @@ module Relaton
       # one key, the order the index already carried. A row the index did not
       # carry keeps the order this build declared, after the published ones.
       #
-      # @param index [Relaton::Index::Type] the built index
+      # @param rows [Array<Hash>] `{id: <pubid>, file: <path>}`: the index's own
+      #   rows, then the alias rows {#add_aliases} collected
       # @param path [String] the yaml path written
       # @param order [Hash{String => Integer}] `{row file => position}`, from
       #   {#published_order}
       # @return [String] the path written
       #
-      def write_rows(index, path, order)
+      def write_rows(rows, path, order)
         klass = adapter.class.pubid_class
-        rows = index.index
         if klass && rows.first&.dig(:id).is_a?(klass)
           rows = stable_sort_by(rows) do |row|
             [row[:id].root.number.to_s, order.fetch(row[:file], order.size)]
@@ -316,18 +339,27 @@ module Relaton
         return skip(path, item.id, "no docidentifier") unless docid
 
         add_pubid(index, docid.content.to_s, path, item)
-        add_aliases(index, item, path)
+        add_aliases(item, path)
       rescue StandardError => e
         skip(path, nil, e.message)
       end
 
       # The extra rows a record is also reachable under (w3c's legacy shape is
       # a v1 concern; this is the structured index's alias rows — WMO's GAW
-      # reports, which a client may look up by either series spelling). An
-      # alias the adapter could not parse never reaches this far.
-      def add_aliases(index, item, path)
+      # reports, which a client may look up by either series spelling; IEC's
+      # pre-#806 row for a consolidated edition).
+      #
+      # An alias row is **appended**, never added through the index: the index
+      # keys a row on the designation's rendered string, so an alias that renders
+      # the same designation as its primary — which is exactly what a second
+      # shape of one id is — would replace the primary row instead of standing
+      # beside it, and the corpus would be published one row short again. The
+      # rows are the file's, so they are collected and written with the index's
+      # own ({#build_structured}). An alias the adapter could not parse never
+      # reaches this far.
+      def add_aliases(item, path)
         rel = path.delete_prefix("#{ctx.output_dir}/")
-        adapter.index_aliases(item).each { |id| index.add_or_update(id, rel) }
+        adapter.index_aliases(item).each { |id| @alias_rows << { id: id, file: rel } }
       rescue StandardError => e
         ctx.telemetry.warn("cannot index an alias of #{rel}: #{e.message}")
       end

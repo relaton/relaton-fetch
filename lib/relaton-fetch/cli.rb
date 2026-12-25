@@ -141,7 +141,7 @@ module Relaton
         adapters = Relaton::Fetch::Registry.adapters(include_spec_only: options[:all])
         print_table([%w[DATASET DISPLAY SOURCE INDEX PRUNE]] + adapters.map do |slug, klass|
           settings = klass.settings
-          [slug, settings[:display].to_s, settings[:source_url].to_s,
+          [dataset_column(slug, klass), settings[:display].to_s, settings[:source_url].to_s,
            settings[:index_name].to_s, settings[:prune].to_s]
         end)
       end
@@ -216,8 +216,17 @@ module Relaton
         def dataset_lines
           Relaton::Fetch::Registry.datasets.map do |slug|
             settings = Relaton::Fetch::Registry[slug].settings
-            "  #{slug.ljust(12)} #{settings[:display]} (#{settings[:source_url]})"
+            "  #{dataset_column(slug, Relaton::Fetch::Registry[slug]).ljust(12)} " \
+              "#{settings[:display]} (#{settings[:source_url]})"
           end.join("\n")
+        end
+
+        # The DATASET cell: the dataset's slug, and beside it every repository
+        # slug the adapter also answers to (`repo_slug`) — the name a repository
+        # whose name is not `relaton-data-*` is crawled under.
+        def dataset_column(slug, klass)
+          aliases = Array(klass.settings[:repo_slugs])
+          aliases.empty? ? slug : "#{slug} (#{aliases.join(', ')})"
         end
 
         # What the pipeline runs with: Thor's uniform options plus the values

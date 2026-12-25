@@ -42,6 +42,18 @@ RSpec.describe Relaton::Fetch::Adapters::Iec do
   let(:static_dir) { File.expand_path("../fixtures/iec/static", __dir__) }
   let(:static_record) { File.basename(Dir[File.join(static_dir, "*.yaml")].first) }
 
+  # A consolidated CSV publication — the one kind of record whose `index-v2`
+  # row the repository has always published twice — kept out of the shared
+  # corpus for that reason (the shared examples count one row per record) and
+  # spec'd on its own below, against the two rows the published index carried.
+  let(:alias_dir) { File.expand_path("../fixtures/iec/alias", __dir__) }
+  let(:alias_record) { Dir[File.join(alias_dir, "*.yaml")].first }
+  let(:alias_file) { "data/#{File.basename(alias_record)}" }
+  let(:published_alias_rows) do
+    YAML.safe_load_file(File.join(fixture_dir, "legacy-alias-rows.yml"),
+                        permitted_classes: [Symbol, Date, Time])
+  end
+
   # The legacy rows the repository published for these records, pinned verbatim:
   # they are **pubid-v1 hashes**, which this process cannot derive (pubid v1's
   # constants collide with the v2 ones the gem runs on), so the shared examples
@@ -253,6 +265,100 @@ RSpec.describe Relaton::Fetch::Adapters::Iec do
       expect(files.grep(%r{\Adata/})).to all(match(%r{\Adata/[^/]+\z}))
       expect(files.grep(/\Astatic\//)).to eq(["static/#{static_record}"])
       expect(files.grep(%r{\Adata/projects/})).to be_empty
+    end
+  end
+
+  describe "#index_aliases — the legacy row of a consolidated publication" do
+    let(:adapter) { adapter_class.new }
+
+    def load_alias_item
+      Relaton::Iec::Item.from_yaml(File.read(alias_record, encoding: "UTF-8"))
+    end
+
+    # The index a crawl builds over the alias record beside the shared corpus.
+    def crawl_with_alias
+      legacy_script
+      seed_static
+      stand_in_for(flavor_fetcher, source_records + [alias_record])
+      adapter_class.new.run(build_context(adapter_class.new, crawl_options))
+      YAML.safe_load_file(File.join(output_root, "index-v2.yaml"),
+                          permitted_classes: [Date, Symbol])
+    end
+
+    it "answers the designation with its derived edge dropped, and nothing else" do
+      item = load_alias_item
+
+      aliases = adapter.index_aliases(item)
+
+      expect(aliases.size).to eq(1)
+      expect(aliases.first.to_s).to eq(item.docidentifier.find(&:primary).content.to_s)
+      expect(aliases.first.to_hash).to eq(published_alias_rows.first[:id])
+    end
+
+    it "answers nothing for a record that never had a second row" do
+      plain = Relaton::Iec::Item.from_yaml(File.read(source_records.first, encoding: "UTF-8"))
+      # A VAP over one document: `IEC CA 01:2020 CSV` is one row in the
+      # published index, and stays one.
+      single = Relaton::Iec::Item.new(
+        id: "IECCA012020CSV",
+        docidentifier: [Relaton::Bib::Docidentifier.new(
+          content: "IEC CA 01:2020 CSV", type: "IEC", primary: true,
+        )],
+      )
+
+      expect(adapter.index_aliases(plain)).to be_empty
+      expect(adapter.index_aliases(single)).to be_empty
+    end
+
+    it "publishes both rows of the record, the legacy one byte for byte" do
+      rows = crawl_with_alias.select { |row| row[:file] == alias_file }
+      legacy, current = published_alias_rows.map { |row| row[:id] }
+
+      expect(rows.size).to eq(2)
+      expect(rows.map { |row| row[:id] }).to contain_exactly(legacy, current)
+      # The published file's own bytes: the alias row is written, not merged.
+      expect(File.read(File.join(output_root, "index-v2.yaml"), encoding: "UTF-8"))
+        .to include(":file: #{alias_file}")
+      expect(JSON.parse(File.read(File.join(output_root, "index-v2.release.json")))["count"])
+        .to eq(source_records.size + 2 + 1)
+    end
+
+    it "keeps every other record at one row, and keys the corpus as before" do
+      rows = crawl_with_alias
+
+      expect(rows.size).to eq(source_records.size + 2 + 1)
+      expect(rows.map { |row| row[:file] }.tally.select { |_file, count| count > 1 }.keys)
+        .to eq([alias_file])
+      expect(rows.group_by { |row| row[:file] }.transform_values(&:size))
+        .to include("static/#{static_record}" => 1)
+    end
+
+    it "writes the alias row straight after its record's own row" do
+      rows = crawl_with_alias
+      position = rows.index { |row| row[:file] == alias_file && row[:id].dig("base", "relations") }
+
+      expect(rows[position + 1][:id]).to eq(published_alias_rows.first[:id])
+      expect(rows[position + 1][:file]).to eq(alias_file)
+    end
+
+    it "is an id pubid reads back, so a query by the designation resolves both" do
+      rows = crawl_with_alias.select { |row| row[:file] == alias_file }
+      designation = load_alias_item.docidentifier.find(&:primary).content.to_s
+
+      rows.each do |row|
+        pubid = Pubid::Iec::Identifier.from_hash(row[:id])
+        expect(pubid.to_s).to eq(designation)
+        expect(pubid).to eq(Pubid::Iec::Identifier.parse(designation))
+      end
+    end
+
+    it "carries the alias through a second rebuild, in the order it wrote it" do
+      crawl_with_alias
+      first = File.read(File.join(output_root, "index-v2.yaml"), encoding: "UTF-8")
+
+      adapter_class.new.run(build_context(adapter_class.new, crawl_options))
+
+      expect(File.read(File.join(output_root, "index-v2.yaml"), encoding: "UTF-8")).to eq(first)
     end
   end
 

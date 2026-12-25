@@ -31,6 +31,7 @@ is only rebuilt when the data was.
 | `positional` | `"SOURCE"`, shaped `/\Aiso-open-data(?:-all)?\z/` | see below |
 | `positional` | `"GITHUB_TOKEN"`, `secret: true` | see below |
 | `commit_paths` | `"last_modified.txt"` | see below |
+| `skip_unchanged_index` | `true` | a no-op crawl does not rebuild the index — see below |
 
 ## The crawl it wraps
 
@@ -95,6 +96,34 @@ crawl too, so an ISO Open Data rebuild can never drop the CIE designations; a
 record the crawl did not produce is left alone (the overlay names files, never
 documents). The index is built afterwards, so the rebuilt `index-v2` keys the
 records as amended.
+
+A record the overlay leaves **byte-identical** is neither rewritten nor staged,
+and it is not counted as a written file; one it does change is both. That count
+is what the index skip below reads: the overlay may add a designation on a crawl
+that wrote nothing, and that has to reach the index.
+
+## A no-op crawl does not rebuild the index
+
+The feed's `Last-Modified` short-circuit means most scheduled runs write nothing
+at all (`Done in: 0 sec`) — and an index rebuild over 80,000 records costs 15 to
+17 minutes of the run, over a corpus the crawl did not touch. So the adapter
+declares `skip_unchanged_index true`, and the pipeline leaves the committed index
+alone when it can **prove** the committed one still covers the corpus
+(`Adapter#unchanged_index?`):
+
+* the crawl changed nothing — no record written by a source or by the pipeline,
+  nothing pruned or refused, no failure (a failed source may have emptied the
+  tree it was rebuilding);
+* the committed `index-v2.yaml` is a readable row list whose files are exactly
+  the records `index_paths` names, and `index-v2.release.json` agrees with it on
+  the row count.
+
+Anything else rebuilds: a record added, removed or renamed, a missing or
+truncated index, a manifest that disagrees. `--force` rebuilds whatever the crawl
+did, and `relaton-fetch index iso` always rebuilds — it never consults the skip.
+What the proof cannot see is a designation that stopped parsing since the last
+build (a pubid change over a byte-identical corpus); the log line that announces
+the skip names both remedies.
 
 ## The static tree
 

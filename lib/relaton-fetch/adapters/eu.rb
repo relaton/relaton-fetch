@@ -81,6 +81,11 @@ module Relaton
         SINCE_FILE = "cellar-since.txt".freeze
         FULL_CRAWL_DAY = 1
 
+        # The docidentifier type the flavor's parser files an act's ELI under
+        # (`Relaton::Eu::Parser#docidentifier`): the one place a record states the
+        # ELI type subtype its printed designation leaves out.
+        ELI_DOCID_TYPE = "ELI".freeze
+
         #
         # Start a full run from no index; an updates run keeps the index it adds
         # to.
@@ -150,6 +155,40 @@ module Relaton
         end
 
         #
+        # The index key of an act: its printed designation, with the ELI type
+        # subtype the designation does not print.
+        #
+        # CELLAR gives sector-3 works an ELI whose type segment carries a
+        # subtype — `reg_impl`, `reg_del`, `reg_financ`, `dir_impl`, `dec_del` —
+        # and `Pubid::Eu` reads it off the ELI (`subtype`, pubid >= 2.0.46). The
+        # flavor's own parser keys the record on **that** parse, so the published
+        # row carries the subtype; but the subtype is not identity (an
+        # implementing act is numbered with its type, and the Official Journal
+        # cites it as "Commission Implementing Regulation (EU) 2016/1356"), so it
+        # never reaches the printed designation and `==` ignores it. A rebuild
+        # from the printed designations alone therefore files every one of those
+        # acts under a subtype-less row — 19,393 of 184,775 rows lost their
+        # `subtype` at the first `relaton-fetch` crawl (relaton-data-eu
+        # `3c2ab595`), every other key byte-identical.
+        #
+        # The record still states it: `Relaton::Eu::Parser` writes the ELI it
+        # parsed into a `type: ELI` docidentifier beside the printed one. So the
+        # subtype is read back off that, with pubid — the same reader that wrote
+        # it — and copied onto the printed parse, which is otherwise the key the
+        # fetcher wrote (the print order, `number_first`, is the title's and
+        # stays the printed parse's own).
+        #
+        # @param pubid [Pubid::Eu::Identifier] the printed designation, parsed
+        # @param item [Object] the stored record
+        # @return [Pubid::Eu::Identifier] the index key of the record
+        #
+        def index_pubid(pubid, item)
+          subtype = eli_subtype(item)
+          pubid.subtype = subtype if subtype
+          pubid
+        end
+
+        #
         # An updates run is not a complete crawl: it saw the works CELLAR
         # changed, not the catalogue. Nothing in the pipeline may delete on its
         # account.
@@ -162,6 +201,23 @@ module Relaton
         end
 
         private
+
+        # The ELI type subtype the record states, or nil: an act with no `ELI`
+        # docidentifier, and an ELI pubid cannot read (a subtype it does not
+        # know, which the crawl reports as an error of its own), both index as
+        # the printed designation alone.
+        #
+        # @param item [Object] the stored record
+        # @return [String, nil] "impl", "del" or "financ"
+        #
+        def eli_subtype(item)
+          eli = item.docidentifier.find { |docid| docid.type.to_s == ELI_DOCID_TYPE }
+          return unless eli
+
+          self.class.pubid_class.parse(eli.content.to_s).subtype
+        rescue Pubid::Errors::Error, ArgumentError
+          nil
+        end
 
         #
         # Whether this run is the full crawl: the `MODE` positional says, or —

@@ -19,6 +19,22 @@ A parse/validation failure is a non-zero exit (so a crawl that cannot start
 never looks like a green workflow run). An unknown dataset exits 1 and prints
 the list of datasets that do exist.
 
+`<DATASET>` may also be a **repository slug** an adapter declares with
+`repo_slug`. The shared crawler workflow derives its dataset from the repository
+name, which for a repository named any other way than `relaton-data-*` is the
+whole repository name — so `relaton/rawdata-bipm-metrologia`'s crawl named a
+dataset that did not exist and died. `Adapters::BipmMetrologia` declares
+`repo_slug "rawdata-bipm-metrologia"`, and both words now reach it:
+
+```sh
+bundle exec relaton-fetch bipm-metrologia            # the dataset
+bundle exec relaton-fetch rawdata-bipm-metrologia    # the repository the workflow names
+```
+
+A repo slug must be shaped like a dataset slug and must not be another adapter's
+dataset (`Registry.validate!` refuses both); a dataset slug always wins the
+lookup. `list` and the unknown-dataset error show the alias beside its dataset.
+
 The closing line reports the units the mode counts: records written, skipped,
 failed and unindexed for an `:enumerable` dataset, and the files its sources
 wrote for a `:passthrough` one (`crawled ogc: 1295 files written by 1 of 1
@@ -28,7 +44,8 @@ source(s), 0 failed, 0 unindexed`).
 
 Prints the datasets this gem can populate — dataset slug, display name, source,
 index name, prune policy. Spec-only adapters (the reference fixture adapter) are
-hidden unless `--all` is given.
+hidden unless `--all` is given. An adapter that also answers to a repository slug
+shows it beside its dataset (`bipm-metrologia (rawdata-bipm-metrologia)`).
 
 ## `crawl <DATASET>`
 
@@ -43,7 +60,7 @@ directory unless `--output` says otherwise).
 | `--limit N` | — | crawl at most N records. A partial crawl prunes nothing. In `:passthrough` mode N bounds the *sources*, and no flavor fetcher has a limit of its own |
 | `--resume` | off | skip records already fetched today (restart an interrupted crawl) |
 | `--skip-existing` | off | skip any record whose data file exists |
-| `--force` | off | rewrite records already on disk, and let the prune guard delete |
+| `--force` | off | rewrite records already on disk, let the prune guard delete, and rebuild the index whatever the crawl wrote (see **A crawl that changed nothing** below) |
 | `--[no-]prune` | the adapter's `prune` policy | delete records a complete crawl did not see. `--no-prune` never deletes — neither the records the crawl saw nor the ones it did not (`prune_unwritten`). Unset, the flag *is* the adapter's declaration (`prune :none` deletes nothing), which is what its repository's own crawler did. In `:passthrough` mode this reaches the flavor's fetcher, which owns the deletion |
 | `--workers N` | 4 | concurrent fetch workers |
 | `--delay SECONDS` | 0.5 | minimum seconds between request *starts*, shared by every worker |
@@ -101,6 +118,36 @@ missing and a `required` one fails the command, which is the repository's own
 Rebuilds the dataset's index over `data/` without crawling:
 `index-vN.yaml`, its `.zip`, its `.release.json`, and the `index-v1` when the
 adapter derives it. Unindexable ids are printed and listed, not fatal.
+
+`index` always rebuilds. A dataset that declares `skip_unchanged_index true`
+(iso) leaves the committed index alone after a crawl that changed nothing — but
+that decision belongs to a *crawl*, and this command is the operator's own
+rebuild: it never consults the skip, so `relaton-fetch index iso` is how a
+committed index is refreshed without waiting for the feed to change.
+
+## A crawl that changed nothing
+
+Most scheduled **iso** runs write nothing at all: the feed's `Last-Modified`
+short-circuits the fetch (`Done in: 0 sec`), while an index rebuild over 80,000
+records costs 15 to 17 minutes. The adapter therefore declares
+`skip_unchanged_index true`, and the pipeline skips the build when — and only
+when — it can prove the committed index still covers the corpus:
+
+* nothing was written, pruned, refused or failed this run, and
+* the committed index names exactly the records the dataset indexes, with a
+  release manifest that agrees on the row count.
+
+```text
+index not rebuilt: the crawl wrote and pruned nothing, and the committed
+index-v2.yaml already covers the corpus (80,412 rows); --force or
+`relaton-fetch index iso` rebuilds it
+```
+
+Anything else rebuilds as before: a record added, removed or renamed, a missing
+or unreadable index, a manifest that disagrees, a failure. `--force` rebuilds
+whatever the crawl wrote. What the proof cannot see is a designation that stopped
+parsing since the last build (a pubid change over a byte-identical corpus) —
+`--force` or `relaton-fetch index <DATASET>` settles that.
 
 ## `check <DATASET>`
 

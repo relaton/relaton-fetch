@@ -35,10 +35,32 @@ module Relaton
           classes.each_with_object({}) { |klass, out| out[klass.settings[:dataset]] = klass }
         end
 
-        # @param slug [String]
+        # @param slug [String] a dataset slug, or a repository's own slug (see
+        #   {repo_slugs})
         # @return [Class, nil] the adapter for a dataset, or nil
         def [](slug)
-          adapters(include_spec_only: true)[slug.to_s]
+          adapters(include_spec_only: true)[slug.to_s] || repo_slugs[slug.to_s]
+        end
+
+        #
+        # Every declared repository slug: `{repo slug => Class}`.
+        #
+        # A repository whose name is not `relaton-data-<dataset>`
+        # (`relaton/rawdata-bipm-metrologia`) is what the shared crawler
+        # workflow hands the CLI, because it derives its dataset from the
+        # repository name. `Adapter.repo_slug` declares that word, and the CLI
+        # resolves it to the adapter — so a run that names the repository,
+        # which is what such a repository's scheduled run derives, reaches it. A
+        # dataset slug always wins over a repo slug ({Adapter.repo_slug} refuses
+        # the collision).
+        #
+        # @return [Hash{String => Class}]
+        #
+        def repo_slugs
+          validate!
+          adapter_classes.each_with_object({}) do |klass, out|
+            Array(klass.settings[:repo_slugs]).each { |slug| out[slug] = klass }
+          end
         end
 
         #
@@ -67,7 +89,9 @@ module Relaton
           classes = adapter_classes
           raise Errors::Error, "no adapters are declared under Relaton::Fetch::Adapters" if classes.empty?
 
+          datasets = classes.map { |klass| klass.settings[:dataset] }
           seen = {}
+          seen_repos = {}
           classes.each do |klass|
             slug = klass.settings[:dataset]
             unless slug.is_a?(String) && slug.match?(SLUG_PATTERN)
@@ -79,6 +103,26 @@ module Relaton
             end
 
             seen[slug] = klass
+            # A repository slug answers to the same lookup a dataset does, so it
+            # has to be shaped like one and to name nobody else: a repo slug that
+            # is another adapter's dataset would resolve to that adapter instead
+            # (datasets win), which is a declaration that cannot be read.
+            Array(klass.settings[:repo_slugs]).each do |repo|
+              unless repo.match?(SLUG_PATTERN)
+                raise Errors::Error, "#{klass} declares repo_slug #{repo.inspect}; " \
+                                     "expected /\\A[a-z0-9-]+\\z/"
+              end
+              if datasets.include?(repo)
+                raise Errors::Error, "#{klass} declares repo_slug `#{repo}`, which is " \
+                                     "another adapter's dataset slug"
+              end
+              if seen_repos[repo]
+                raise Errors::Error, "#{klass} and #{seen_repos[repo]} both declare " \
+                                     "repo_slug `#{repo}`"
+              end
+
+              seen_repos[repo] = klass
+            end
             # pubid_flavor and index_name are OPTIONAL — a raw-data extractor has
             # no identifiers to parse and publishes no `Relaton::Index` index —
             # but a declared one has to name a Pubid flavor that exists.

@@ -46,6 +46,7 @@ end
 | declaration | default | what it says |
 |---|---|---|
 | `dataset "cen"` | — | the `relaton-data-<slug>` repository. Required. `/\A[a-z0-9-]+\z/` |
+| `repo_slug "rawdata-bipm-metrologia"` | `[]` | a repository this adapter populates whose name is **not** `relaton-data-<dataset>`: the shared workflow derives its dataset from the repository name, and that word must resolve to the adapter. Must be dataset-shaped and must not be another adapter's dataset slug |
 | `mode :enumerable` | `:enumerable` | `:enumerable`, `:passthrough` or `:index_only` (below) |
 | `crawl true` | `true` | `false`: no crawl at all, only `build_index` (and nothing when there is no `index_name`) |
 | `pubid_flavor :CenCenelec` | nil | the `Pubid::<Flavor>::Identifier` that parses the ids. Optional — a dataset with no identifiers declares none |
@@ -58,6 +59,7 @@ end
 | `derives_v1 false` | `false` | also build the legacy string-id `index-v1` (never on a repo whose v1 is frozen) |
 | `prune :guard` | `:guard` | `:guard` (refuse > 10% deletion without `--force`), `:always`, `:none` |
 | `prune_unwritten false` | `false` | passthrough's prune: delete `data/` files this run did not write |
+| `skip_unchanged_index false` | `false` | a crawl that changed nothing leaves the committed index as it is — when, and only when, the pipeline can prove that index still covers the corpus (nothing written/pruned/failed, the yaml's files exactly the indexed records, a release manifest that agrees on the row count). Declare it where a flavor fetcher short-circuits an unchanged source (iso's `Last-Modified`) and the rebuild costs minutes. `--force` and `relaton-fetch index <DATASET>` rebuild regardless |
 | `tombstones true` | `true` | write a `tombstones.yaml` entry for a pruned document |
 | `sources "a", "b"` | `[]` | a passthrough dataset's sources; a Hash entry gives one its own output subdirectory. **No sources** is the instance-API shape: the flavor fetcher is driven through several methods on one instance (itu), `enumerate` yields one synthetic record for the whole crawl, and the adapter implements `fetch` itself |
 | `positional "TOKEN", secret: true` | — | a positional argv argument, in order; `secret: true` masks it everywhere; `required: true` refuses to start without it; `match:` declares the value's shape — a word that does not match is passed over to the next declared argument (an optional one the workflow may omit), and is never mapped (a `required` one then stays missing); `flag: :force` declares the word a repository's legacy name for a uniform flag (see below) |
@@ -82,8 +84,8 @@ end
 | `before_write(doc, ctx)` | the document unchanged |
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, stage a cursor file |
 | `index_paths(ctx)` | `ctx.store.paths` — the records the index is built over, in the order they are indexed. Override it where the dataset publishes a **curated static tree** beside its crawled records (jcgm's `static/**`, nist's two dataset-level records, ietf's records for documents no source carries): the index is rebuilt from scratch *after* `after_crawl`, so merging such a tree into a pooled index would be undone by the rebuild. Order is load-bearing where a static and a crawled record can name one document — `add_or_update` replaces the row of an equal key, so the record that must win is indexed last |
-| `index_pubid(pubid, item)` | `pubid` unchanged — **the index key of a record whose printed id omits a component the record carries.** The default is right while the printed designation says everything the record says; override it where it does not, and rebuild the key the flavor's own fetcher builds: ecma copies the `edition` field and the `volume` locality's `reference_from` onto the parsed identifier, sae re-parses the designation with the approval year appended (`SAE <code>:<year>`, as `DoiCode#reference` does). A `:passthrough` dataset's flavor fetcher writes its own index — mirror *that* key exactly, or the pipeline's rebuild files several records under one row and publishes the corpus short of itself |
-| `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too); each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build. A `:passthrough` dataset whose flavor fetcher computes alias rows of its own (iana: a record-less registry filed onto the record-bearing document's file) snapshots the fetcher's index in `after_crawl` and answers them here — the rebuild from `data/` cannot derive them, because an alias is not a record |
+| `index_pubid(pubid, item)` | `pubid` unchanged — **the index key of a record whose printed id omits a component the record carries.** The default is right while the printed designation says everything the record says; override it where it does not, and rebuild the key the flavor's own fetcher builds: ecma copies the `edition` field and the `volume` locality's `reference_from` onto the parsed identifier, sae re-parses the designation with the approval year appended (`SAE <code>:<year>`, as `DoiCode#reference` does), eu copies the ELI type subtype (`subtype`) off the record's own `type: ELI` docidentifier — the flavor's parser keys on the ELI parse, and the subtype is not identity, so the printed designation never carries it. A `:passthrough` dataset's flavor fetcher writes its own index — mirror *that* key exactly, or the pipeline's rebuild files several records under one row and publishes the corpus short of itself |
+| `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too), or where the published index carries a **second shape of one designation** (iec: the row a consolidated edition parsed to before pubid derived the `consolidates` edge). Each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build. An alias row is **appended** to the file beside its record's own row, never added through the index: `Relaton::Index` keys a row on the designation's rendered string, so an alias that renders the same designation as its primary — which is what a second shape of one id is — would replace it. A `:passthrough` dataset whose flavor fetcher computes alias rows of its own (iana: a record-less registry filed onto the record-bearing document's file) snapshots the fetcher's index in `after_crawl` and answers them here — the rebuild from `data/` cannot derive them, because an alias is not a record |
 | `legacy_row_id_for(printed)` | the printed designation itself — the `index-v1` row id a record derives to. Override it where the dataset's legacy rows **decompose** the reference (w3c), so a spec reads the published file back through the adapter instead of re-deriving its shape |
 | `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency; a record the YAML parser rejects is **skipped and listed**, never fatal); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
 
@@ -455,6 +457,13 @@ the policy, and — when `spec/fixtures/<dataset>/published-rows.yml` is present
 that the rows written for the fixture records are the rows the repository's own
 indexer published.
 
+A dataset that declares `skip_unchanged_index true` gets a third group from the
+same two lines: `a relaton-fetch crawl that skips an unchanged index` crawls
+twice — the fixture corpus, then the same source answering nothing — and holds
+the run to skipping the rebuild (and to writing its report and stage list
+anyway), to rebuilding when the corpus no longer matches the committed index or
+the manifest disagrees with it, and to rebuilding under `--force`.
+
 The `a passthrough source` context stands in for the upstream **at the flavor
 fetcher's boundary**: it answers `Relaton::<Flavor>::DataFetcher.fetch` from the
 fixture corpus and writes real records into the directory the call names, and it
@@ -503,6 +512,7 @@ declarations and options, its known quirks (see `docs/adapters/reference.md`).
 - [ ] `positional …, secret: true` for every secret the crawl reads
 - [ ] `index_name` and `pubid_flavor` declared (or deliberately absent)
 - [ ] `derives_v1` left false where a committed `index-v1` is frozen
+- [ ] `skip_unchanged_index true` where the fetcher short-circuits an unchanged source and the rebuild is expensive
 - [ ] `spec/adapters/<flavor>_spec.rb` with both shared examples + fixture corpus
 - [ ] `docs/adapters/<flavor>.md`
 - [ ] `relaton-data-<flavor>` repo, `relaton/support` `configs.yml` row and cimas entry

@@ -74,6 +74,12 @@ module Relaton
         # all: the shared workflow stages `data/` and `index*.yaml` and nothing
         # else, so without this the short-circuit could never fire.
         commit_paths "last_modified.txt"
+        # An unchanged feed writes nothing at all — and an index rebuild over
+        # 80,000 records costs 15 to 17 minutes of the run. So a crawl that
+        # changed nothing leaves the committed index alone, once the pipeline has
+        # proved that index still covers the corpus (`Adapter#unchanged_index?`).
+        # `--force` and `relaton-fetch index iso` rebuild it regardless.
+        skip_unchanged_index true
 
         # The repository's own legacy-index builder, run as a child process from
         # the output root: its `index-v1.yaml` rows are pubid-v1 hashes, which
@@ -263,7 +269,11 @@ module Relaton
         # A designation the record already carries is only marked primary, as
         # the overlay says; one it lacks is appended. A record the crawl did
         # not produce is left alone — the overlay names files, never documents.
-        # Each amended record is staged, so the workflow commits it.
+        # Each record the overlay **changed** is staged, so the workflow commits
+        # it, and counted as a written file: the overlay runs on a skipped crawl
+        # too, and a designation it added is a change the index must see — while
+        # an overlay that changed nothing leaves the run's `files_written` at
+        # zero, which is what lets {Adapter#unchanged_index?} skip the rebuild.
         #
         # @param ctx [Context]
         # @return [void]
@@ -276,9 +286,14 @@ module Relaton
             target = File.join(ctx.output_dir, file)
             next unless File.exist?(target)
 
-            item = Relaton::Iso::Item.from_yaml(File.read(target, encoding: "UTF-8"))
+            written = File.read(target, encoding: "UTF-8")
+            item = Relaton::Iso::Item.from_yaml(written)
             Array(additions).each { |addition| merge_designation(item, addition) }
-            ctx.stage(ctx.store.write_file(target, item.to_yaml))
+            amended = item.to_yaml
+            next if amended == written
+
+            ctx.telemetry.increment(:files_written)
+            ctx.stage(ctx.store.write_file(target, amended))
           end
         end
 
