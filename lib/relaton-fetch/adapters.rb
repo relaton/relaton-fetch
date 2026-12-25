@@ -109,6 +109,13 @@ module Relaton
       # any wipe, the other with two fetchers, two secrets and two cursors.
       autoload :Iso, "relaton-fetch/adapters/iso"
       autoload :Iec, "relaton-fetch/adapters/iec"
+
+      # W5, batch 2 — the dataset whose source is chosen by the day (a full
+      # crawl monthly, the works CELLAR changed daily, from one cursor file the
+      # workflow never staged), and the one whose upstream is a private clone
+      # the workflow passes a PAT for.
+      autoload :Eu, "relaton-fetch/adapters/eu"
+      autoload :Ieee, "relaton-fetch/adapters/ieee"
     end
   end
 end

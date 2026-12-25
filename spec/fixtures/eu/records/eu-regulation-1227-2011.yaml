@@ -1,0 +1,207 @@
+---
+id: EURegulation12272011
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Regulation (EU) No 1227/2011 of the European Parliament and of the Council
+    of 25 October 2011 on wholesale energy market integrity and transparency
+  type: main
+- language: fr
+  script: Latn
+  content: Règlement (UE) n ° 1227/2011 du Parlement européen et du Conseil du 25
+    octobre 2011 concernant l'intégrité et la transparence du marché de gros de l'énergie
+  type: main
+- language: de
+  script: Latn
+  content: Verordnung (EU) Nr. 1227/2011 des Europäischen Parlaments und des Rates
+    vom 25. Oktober 2011 über die Integrität und Transparenz des Energiegroßhandelsmarkts
+  type: main
+- language: bg
+  script: Cyrl
+  content: Регламент (ЕС) № 1227/2011 на Европейския парламент и на Съвета от 25 октомври
+    2011 година относно интегритета и прозрачността на пазара за търговия на едро
+    с енергия
+  type: main
+- language: cs
+  script: Latn
+  content: Nařízení Evropského parlamentu a Rady (EU) č. 1227/2011 ze dne 25. října
+    2011 o integritě a transparentnosti velkoobchodního trhu s energií
+  type: main
+- language: da
+  script: Latn
+  content: Europa-Parlamentets og Rådets forordning (EU) nr. 1227/2011 af 25. oktober
+    2011 om integritet og gennemsigtighed på engrosenergimarkederne
+  type: main
+- language: el
+  script: Grek
+  content: Κανονισμός (ΕΕ) αριθ. 1227/2011 του Ευρωπαϊκού Κοινοβουλίου και του Συμβουλίου,
+    της 25ης Οκτωβρίου 2011 , για την ακεραιότητα και τη διαφάνεια στη χονδρική αγορά
+    ενέργειας
+  type: main
+- language: et
+  script: Latn
+  content: Euroopa Parlamendi ja nõukogu määrus (EL) nr 1227/2011, 25. oktoober 2011
+    , energia hulgimüügituru terviklikkuse ja läbipaistvuse kohta
+  type: main
+- language: fi
+  script: Latn
+  content: Euroopan parlamentin ja neuvoston asetus (EU) N:o 1227/2011, annettu 25
+    päivänä lokakuuta 2011 , energian tukkumarkkinoiden eheydestä ja tarkasteltavuudesta
+  type: main
+- language: ga
+  script: Latn
+  content: Rialachán (AE) Uimh. 1227/2011 ó Pharlaimint na hEorpa agus ón gComhairle
+    an 25 Deireadh Fómhair 2011 maidir le sláine agus trédhearcacht an mhargaidh mórdhíola
+    fuinnimh
+  type: main
+- language: hr
+  script: Latn
+  content: Uredba (EU) br. 1227/2011 Europskog parlamenta i Vijeća od 25. listopada
+    2011. o cjelovitosti i transparentnosti veleprodajnog tržišta energije
+  type: main
+- language: hu
+  script: Latn
+  content: Az Európai Parlament és a Tanács 1227/2011/EU rendelete ( 2011. október
+    25. ) a nagykereskedelmi energiapiacok integritásáról és átláthatóságáról
+  type: main
+- language: it
+  script: Latn
+  content: Regolamento (UE) n. 1227/2011 del Parlamento europeo e del Consiglio, del
+    25 ottobre 2011 , concernente l’integrità e la trasparenza del mercato dell’energia
+    all'ingrosso
+  type: main
+- language: lv
+  script: Latn
+  content: Eiropas Parlamenta un Padomes Regula (ES) Nr. 1227/2011 ( 2011. gada 25.
+    oktobris ) par enerģijas vairumtirgus integritāti un pārredzamību
+  type: main
+- language: lt
+  script: Latn
+  content: 2011 m. spalio 25 d. Europos Parlamento ir Tarybos reglamentas (ES) Nr.
+    1227/2011 dėl didmeninės energijos rinkos vientisumo ir skaidrumo
+  type: main
+- language: mt
+  script: Latn
+  content: Regolament (UE) Nru 1227/2011 tal-Parlament Ewropew u tal-Kunsill tal-
+    25 ta’ Ottubru 2011 dwar l-integrità u t-trasparenza tas-swieq tal-enerġija bl-ingrossa
+  type: main
+- language: nl
+  script: Latn
+  content: Verordening (EU) nr. 1227/2011 van het Europees Parlement en de Raad van
+    25 oktober 2011 betreffende de integriteit en transparantie van de groothandelsmarkt
+    voor energie
+  type: main
+- language: pl
+  script: Latn
+  content: Rozporządzenie Parlamentu Europejskiego i Rady (UE) nr 1227/2011 z dnia
+    25 października 2011 r. w sprawie integralności i przejrzystości hurtowego rynku
+    energii
+  type: main
+- language: pt
+  script: Latn
+  content: Regulamento (UE) n. ° 1227/2011 do Parlamento Europeu e do Conselho, de
+    25 de Outubro de 2011 , relativo à integridade e à transparência nos mercados
+    grossistas da energia
+  type: main
+- language: ro
+  script: Latn
+  content: Regulamentul (UE) nr. 1227/2011 al Parlamentului European și al Consiliului
+    din 25 octombrie 2011 privind integritatea și transparența pieței angro de energie
+  type: main
+- language: sk
+  script: Latn
+  content: Nariadenie Európskeho parlamentu a Rady (EÚ) č. 1227/2011 z 25. októbra
+    2011 o integrite a transparentnosti veľkoobchodného trhu s energiou
+  type: main
+- language: sl
+  script: Latn
+  content: Uredba (EU) št. 1227/2011 Evropskega parlamenta in Sveta z dne 25. oktobra
+    2011 o celovitosti in preglednosti veleprodajnega energetskega trga
+  type: main
+- language: es
+  script: Latn
+  content: Reglamento (UE) n ° 1227/2011 del Parlamento Europeo y del Consejo, de
+    25 de octubre de 2011 , sobre la integridad y la transparencia del mercado mayorista
+    de la energía
+  type: main
+- language: sv
+  script: Latn
+  content: Europaparlamentets och rådets förordning (EU) nr 1227/2011 av den 25 oktober
+    2011 om integritet och öppenhet på grossistmarknaderna för energi
+  type: main
+source:
+- type: src
+  content: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011R1227
+docidentifier:
+- content: EU Regulation 1227/2011
+  type: EU
+  primary: true
+- content: CELEX 32011R1227
+  type: CELEX
+- content: http://data.europa.eu/eli/reg/2011/1227/oj
+  type: ELI
+date:
+- type: issued
+  at: '2011-10-25'
+- type: implemented
+  at: '2011-12-28'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: Council of the European Union
+    abbreviation:
+      content: CONSIL
+- role:
+  - type: author
+  organization:
+    name:
+    - content: European Parliament
+    abbreviation:
+      content: EP
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Publications Office of the European Union
+    abbreviation:
+      content: OP
+language:
+- en
+- fr
+- de
+- bg
+- cs
+- da
+- el
+- et
+- fi
+- ga
+- hr
+- hu
+- it
+- lv
+- lt
+- mt
+- nl
+- pl
+- pt
+- ro
+- sk
+- sl
+- es
+- sv
+script:
+- Latn
+- Cyrl
+- Grek
+status:
+  stage:
+    content: in-force
+ext:
+  doctype:
+    content: regulation
+  flavor: eu

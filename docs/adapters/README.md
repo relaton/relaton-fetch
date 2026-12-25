@@ -50,13 +50,15 @@ An adapter page records:
 | `Adapters::Ids` | `ids` | `:passthrough` | [ids.md](ids.md) |
 | `Adapters::Iso` | `iso` | `:passthrough` | [iso.md](iso.md) |
 | `Adapters::Iec` | `iec` | `:passthrough` | [iec.md](iec.md) |
+| `Adapters::Eu` | `eu` | `:passthrough` | [eu.md](eu.md) |
+| `Adapters::Ieee` | `ieee` | `:passthrough` | [ieee.md](ieee.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The thirty-five real adapters so far cover the three ways a dataset publishes its
+The thirty-seven real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs, 3gpp, iana, ietf — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c, plateau), **built by a pubid-v1 child process**
@@ -169,6 +171,22 @@ its fetcher reads in `prepare`, drives two fetcher classes in order
 publications and `static/` but never the projects subtree (`index_paths`), and
 runs its pubid-v1 child under the repository's own `Gemfile.legacy`. Both keep a
 cursor the shared workflow never staged: `commit_paths`.
+
+`eu` and `ieee` are the other two. `eu` is the dataset whose **source is chosen
+per run**: `eu-cellar` is the monthly full crawl and the only run that prunes
+(the fetcher's own 90% guard); `eu-cellar-updates` is the daily run over the
+works CELLAR changed, handed `prune: false` whatever `--prune` says because the
+fetcher raises otherwise. With no argument the adapter applies the repository's
+rule — full on the first day of the month (UTC) or with no `cellar-since.txt`,
+else updates — so the `data-eu` workflow template's `full` checkbox is gone;
+`complete?` is false on an update run, and the index wipe is narrowed to the
+index the dataset publishes (the pipeline never deletes a committed `index-v1`).
+`ieee` is the dataset whose upstream is a **private clone**: the `TOKEN`
+positional is a shaped secret (a word that is not a PAT is nobody's), the clone
+is `prepare`'s and fails the crawl before `data/` is touched, git's own output
+goes through `ctx.mask`, a checkout already in the output root is used as it is
+and one the crawl made is removed in the fetch's `ensure`, and an empty `data/`
+fails the job (`validate_corpus`).
 
 Datasets that are **index-only** — the crawl tool stays in the repository —
 are stated in [../data-repo-contract.md](../data-repo-contract.md)
