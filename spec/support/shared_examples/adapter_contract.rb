@@ -130,7 +130,13 @@ RSpec.shared_examples "a relaton-fetch enumerable adapter" do
     end
 
     it "is a file name: lower-case, no path separator, no extension" do
-      names.each { |name| expect(name).to match(/\A[a-z0-9][a-z0-9-]*\z/) }
+      # A dot is legal inside a name (omg's `uml-2.5.1`, adobe's
+      # `pdf-reference-1.7`): the two things a name may never carry are a path
+      # separator and the extension the Store adds itself.
+      names.each do |name|
+        expect(name).to match(/\A[a-z0-9][a-z0-9.-]*\z/)
+        expect(name).not_to end_with(".yaml")
+      end
     end
   end
 

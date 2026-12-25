@@ -113,7 +113,8 @@ prune                            guard policy, tombstones (complete crawls only)
   ↓
 after_crawl(ctx)                 close sessions, merge a static tree, stage a cursor file
   ↓
-IndexBuilder                     index-vN.yaml, .zip, .release.json (+ index-v1 when declared)
+IndexBuilder                     index-vN.yaml, .zip, .release.json (+ index-v1 when declared,
+                                 + the alias rows Adapter#index_aliases names)
   ↓
 provenance.json, crawl-report.json, .relaton-fetch-stage.txt
 ```
@@ -154,6 +155,9 @@ with its prune state and output directory, counts it, and stops.
 see, but refuses to delete more than 10% of the existing corpus without
 `--force`. A crawl with `--limit` or `--since` is partial and prunes nothing.
 Every deletion writes a `tombstones.yaml` entry (unless `tombstones false`).
+`prune :none` deletes nothing whatever the crawl saw — a dataset whose own
+producer never deletes (adobe, omg, wmo) declares it, because a source that went
+quiet is not a deletion.
 
 ### Name collisions
 

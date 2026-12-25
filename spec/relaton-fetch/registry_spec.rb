@@ -14,7 +14,10 @@ RSpec.describe Relaton::Fetch::Registry do
 
     it "autoloads every file under lib/relaton-fetch/adapters/ — no file is forgotten" do
       dir = File.expand_path("../../lib/relaton-fetch/adapters", __dir__)
-      files = Dir[File.join(dir, "*")].map { |f| File.basename(f, ".rb") }
+      # Only the adapter files: a ported dataset keeps its fetcher's own modules
+      # in a directory beside its adapter file (`adapters/adobe/docid.rb`), and
+      # those load from the adapter's own autoload lines, not from here.
+      files = Dir[File.join(dir, "*.rb")].map { |f| File.basename(f, ".rb") }
       declared = Relaton::Fetch::Adapters.constants(false).map { |c| underscore(c.to_s) }
       source = File.read(File.expand_path("../../lib/relaton-fetch/adapters.rb", __dir__), encoding: "UTF-8")
       autoload_lines = source.scan(/autoload\s+:(\w+)/).flatten.map { |c| underscore(c) }

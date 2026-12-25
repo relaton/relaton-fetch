@@ -1,0 +1,886 @@
+<!DOCTYPE HTML>
+<html lang="en" class="js no-touch csstransforms3d csstransitions">
+
+
+
+
+
+
+
+
+
+
+
+
+<head>
+    <title>About the Asynchronous Method Invocation for CCM Specification Version 1.0</title>
+    <link rel="alternate" type="application/json" href="https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM"/>
+    <meta name="description" content="About the Asynchronous Method Invocation for CCM Specification Version 1.0">
+    <head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0">
+    <!-- Google Web Fonts  	================================================== -->
+    <link href="//fonts.googleapis.com/css?family=Anton|Muli:300,400,400italic,300italic|Oswald" rel="stylesheet" type="text/css">
+    <!-- Fontawesome Kit  	================================================== -->
+    <script src="//kit.fontawesome.com/4253a4860b.js" crossorigin="anonymous" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+
+    <link rel="canonical" href="https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM"/>
+    <link rel="alternate" type="application/rdf+xml" href="https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM"/>
+    <script type="99b8023d49a51ea7e80a504a-text/javascript" src="https://app.termly.io/resource-blocker/ff00c843-a6fd-4c5e-8aa1-fa1b0cd308d4?autoBlock=on"></script>
+    <script type="application/ld+json">[ {
+  "@id" : "https://purl.org/dc/terms/license",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/spec/AMI4CCM",
+  "@type" : [ "http://www.w3.org/2002/07/owl#NamedIndividual" ],
+  "http://www.w3.org/1999/02/22-rdf-syntax-ns#type" : [ {
+    "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/Specification"
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/category" : [ {
+    "@value" : "component-architecture"
+  }, {
+    "@value" : "corba-platform"
+  }, {
+    "@value" : "domain"
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/publicationDate" : [ {
+    "@type" : "http://www.w3.org/2001/XMLSchema#dateTime",
+    "@value" : "2013-03-31T00:00:00-0400"
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationAbbreviation" : [ {
+    "@value" : "AMI4CCM"
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationAbstract" : [ {
+    "@value" : "This specification defines a mechanism to perform asynchronous method invocation for CCM (AMI4CCM)."
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationTitle" : [ {
+    "@value" : "Asynchronous Method Invocation for CCM"
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationURL" : [ {
+    "@id" : "https://www.omg.org/spec/AMI4CCM/About-AMI4CCM"
+  } ]
+}, {
+  "@id" : "https://www.omg.org/spec/AMI4CCM/About-AMI4CCM",
+  "@type" : [ "http://www.w3.org/2002/07/owl#Ontology" ],
+  "http://www.w3.org/2000/01/rdf-schema#label" : [ {
+    "@value" : "About the Asynchronous Method Invocation for CCM Specification Version 1.0"
+  } ],
+  "http://www.w3.org/2002/07/owl#imports" : [ {
+    "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/"
+  } ],
+  "http://www.w3.org/2002/07/owl#versionIRI" : [ {
+    "@id" : "https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM"
+  } ],
+  "http://www.w3.org/2002/07/owl#versionInfo" : [ {
+    "@value" : "Generated on 2026-09-16T17:57:25-0400"
+  } ],
+  "https://purl.org/dc/terms/license" : [ {
+    "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/MITLicense"
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/creationDate" : [ {
+    "@type" : "http://www.w3.org/2001/XMLSchema#dateTime",
+    "@value" : "2013-03-31T00:00:00-0400"
+  } ],
+  "https://www.omg.org/techprocess/ab/SpecificationMetadata/filename" : [ {
+    "@value" : "About-AMI4CCM"
+  } ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/Specification",
+  "@type" : [ "http://www.w3.org/2002/07/owl#Class" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/category",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/creationDate",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/filename",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/publicationDate",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationAbbreviation",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationAbstract",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationTitle",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+}, {
+  "@id" : "https://www.omg.org/techprocess/ab/SpecificationMetadata/specificationURL",
+  "@type" : [ "http://www.w3.org/2002/07/owl#AnnotationProperty" ]
+} ]</script>
+
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3FR65VLKVW" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script type="99b8023d49a51ea7e80a504a-text/javascript">
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+        gtag('config', 'G-3FR65VLKVW');
+    </script>
+    <!-- Google Tag Manager -->
+    <script type="99b8023d49a51ea7e80a504a-text/javascript">
+        (function (w, d, s, l, i) {
+            w[l] = w[l] || [];
+            w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+            var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+            j.async = true;
+            j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+            f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-P67F35Z');
+    </script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Global Site Tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-106941488-1" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script type="99b8023d49a51ea7e80a504a-text/javascript">
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments)
+        }
+
+        gtag('js', new Date());
+        gtag('config', 'UA-106941488-1');
+    </script>
+    <!-- Google Analytics -->
+
+    <!-- CSS ================================================== -->
+    <!-- Base + Vendors CSS -->
+    <link href="https://www.omg.org/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://www.omg.org/vendor/owl-carousel/owl.carousel.css" media="screen" rel="stylesheet">
+    <link href="https://www.omg.org/vendor/owl-carousel/owl.theme.css" media="screen" rel="stylesheet">
+    <link href="https://www.omg.org/vendor/magnific-popup/magnific-popup.css" media="screen" rel="stylesheet">
+    <link href="https://www.omg.org/vendor/mediaelement/mediaelementplayer.css" rel="stylesheet">
+    <link href="https://www.omg.org/vendor/rs-plugin/css/settings.css" media="screen" rel="stylesheet">
+    <link href="https://www.omg.org/vendor/circliful/css/jquery.circliful.css" rel="stylesheet">
+    <!-- Royal Slider  	================================================== -->
+    <!-- base stylesheet -->
+    <link rel="stylesheet" href="vendor/royalslider/royalslider.css">
+    <!-- skin stylesheet (change it if you use another) -->
+    <link href="https://www.omg.org/vendor/royalslider/skins/minimal-white/rs-minimal-white.css" rel="stylesheet">
+    <!-- Theme CSS-->
+    <link href="https://www.omg.org/css/theme.css" rel="stylesheet">
+    <link href="https://www.omg.org/css/theme-elements.css" rel="stylesheet">
+    <link href="https://www.omg.org/css/animate.min.css" rel="stylesheet">
+    <!-- Skin CSS -->
+    <link href="https://www.omg.org/css/skins/teal.css" rel="stylesheet">
+    <!-- Custom CSS-->
+    <link href="https://www.omg.org/css/custom.css" rel="stylesheet">
+    <!-- Head Libs -->
+    <script src="https://www.omg.org/vendor/modernizr.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+
+    <!--[if lt IE 9]>
+    <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <script src="vendor/respond.min.js"></script>
+    <![endif]-->
+
+    <!--[if IE]>
+    <link rel="stylesheet" href="css/ie.css">
+    <![endif]-->
+
+    <!-- Favicons
+    ================================================== -->
+    <link rel="shortcut icon" href="//www.omg.org/images/favicon.ico">
+    <link rel="icon" href="//www.omg.org/images/apple-touch-icon.png">
+    <link rel="icon" sizes="72x72" href="//www.omg.org/images/apple-touch-icon-72x72.png">
+    <link rel="icon" sizes="114x114" href="//www.omg.org/images/apple-touch-icon-114x114.png">
+    <link rel="icon" sizes="144x144" href="//www.omg.org/images/apple-touch-icon-144x144.png">
+
+    <!-- sortable tables -->
+    <link href="https://unpkg.com/bootstrap-table@1.18.3/dist/bootstrap-table.min.css" rel="stylesheet">
+
+    <!-- InstanceBeginEditable name="head" -->
+    <!-- InstanceEndEditable -->
+    <style id="fit-vids-style">
+        .fluid-width-video-wrapper {
+            width: 100%;
+            position: relative;
+            padding: 0;
+        }
+
+        .fluid-width-video-wrapper iframe, .fluid-width-video-wrapper object, .fluid-width-video-wrapper embed {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+    <style type="text/css">
+        .st-install-UJwkmPzgjHBCxHyxzCaj .st-ui-result,
+        .st-ui-type-heading {
+            color: #0089d7 !important
+        }
+
+        .st-install-UJwkmPzgjHBCxHyxzCaj .st-ui-result em {
+            font-style: normal;
+            font-weight: bold;
+            background-color: #f6fcfe !important
+        }
+
+        ul.dd-list {
+            margin-bottom: 0;
+        }
+    </style>
+    <script type="99b8023d49a51ea7e80a504a-text/javascript" src="//script.crazyegg.com/pages/scripts/0104/8617.js" async="async"></script>
+    <!-- HEAD INCLUDE END -->
+</head>
+</head>
+<body>
+<div>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P67F35Z" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- BODY HEADER INCLUDE BEGIN -->
+    <header class="header header-default">
+        <div class="header-top">
+            <div class="container">
+                <div class="header-top-left">
+                    <ul class="header-top-nav">
+                        <li><a href="/"><span style="color:white">Home</span></a></li>
+                        <li><i class="fa fa-lock"></i><a onclick="if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'Member Area Login');" href="https://www.omg.org/members/" data-cf-modified-99b8023d49a51ea7e80a504a-="">
+                                <span style="color:white">Member Area Login</span>
+                            </a>
+                        </li>
+                        <!--<li><a onClick="ga('send', 'event', 'Home', 'click', 'Legal');" href="legal/index.htm"><span style="color:white">Legal</span></a></li>-->
+                    </ul>
+                    <ul class="header-top-nav">
+                        <li>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <a onclick="if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'Blog Icon');" href="https://www.objectmanagementgroup.org/blog/" data-cf-modified-99b8023d49a51ea7e80a504a-="">
+                                <i class="fa fa-pencil-square-o"></i>
+                            </a>
+                            &nbsp;&nbsp;
+                            <a onclick="if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'BrightTalk');" href="https://www.brighttalk.com/channel/12231/" data-cf-modified-99b8023d49a51ea7e80a504a-="">
+                                <i class="fa fa-bold"></i>
+                            </a>
+                            &nbsp;&nbsp;
+                            <a onclick="if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'LinkedIn');" href="https://sg.linkedin.com/company/omg" data-cf-modified-99b8023d49a51ea7e80a504a-="">
+                                <i class="fa fa-linkedin"></i>
+                            </a>
+                            &nbsp;&nbsp;
+                            <a onclick="if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'Twitter');" href="https://twitter.com/objectmgmtgroup" data-cf-modified-99b8023d49a51ea7e80a504a-="">
+                                <i class="fa-brands fa-x-twitter"></i>
+                            </a>
+                            &nbsp;&nbsp;
+                            <a onclick="if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'Youtube');" href="https://www.youtube.com/user/ObjectMgmtGroup/videos" data-cf-modified-99b8023d49a51ea7e80a504a-="">
+                                <i class="fa fa-youtube"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="header-top-right">
+                    <!-- AddSearch -->
+                    <script src="https://addsearch.com/js/?key=a77fb1eb2c3c8fafe2b301824369ed97&categories=0xwww.omg.org" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+                    <!-- AddSearch -->
+                </div>
+            </div>
+        </div>
+        <div class="header-main">
+            <div class="container">
+                
+                <nav class="navbar navbar-default fhmm">  						<div class="navbar-header">  							<button type="button" class="navbar-toggle">  								<i class="fa fa-bars"></i>  							</button>  							<!-- Logo -->  							<div class="logo">  								  								<a href="https://www.omg.org/"><img src="https://www.omg.org/images/logos/OMG-logo-web-sm.svg" width="200" alt="OMG logo"></a>  								  							</div>  							<!-- Logo / End -->  						</div><!-- end navbar-header -->    						<div id="main-nav" class="navbar-collapse collapse">  							<ul class="nav navbar-nav">  								  								<!-- About -->  								  							 <li class="dropdown">  									<a href="#" data-toggle="dropdown" class="dropdown-toggle">About Us <b class="caret"></b></a>  									<ul class="dropdown-menu" role="menu">  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU About Overview');" href="https://www.omg.org/about/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Overview</a></li>  														  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Staff');" href="https://www.omg.org/about/staff.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Meet our Staff</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Structure');" href="https://www.omg.org/about/structure-and-governance.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Structure and Governance</a></li>  										  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'SDO Standards Process');" href="https://www.omg.org/about/sdo-standards-process.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">SDO Standards Process</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Our Specifications');" href="https://www.omg.org/spec/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Our Specifications</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU OMG Brochure');" href="https://www.omg.org/memberservices/OMG-brochure.pdf" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Brochure</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU OMG Story');" href="https://www.objectmanagementgroup.org/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">OMG Story</a></li>  														  													</ul>  												<!-- end row -->  										  								</li>                                                                    <!-- About Ends -->  			  								    								 <!-- Programs -->  								  								<li class="dropdown dropdown-left fhmm-fw">  									<a href="#" data-toggle="dropdown" class="dropdown-toggle">Groups <b class="caret"></b></a>  									  								<ul class="dropdown-menu half half-left">  										<li class="fhmm-content withoutdesc">  											<div class="row">  												<div class="col-sm-4">  												<h3 class="title"><a href="https://www.omg.org/about/dtc.htm">Domain Technology Committee</a></h3>  													<ul>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU BMI Group');" href="https://www.omg.org/bmi/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Business</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Civic Group');" href="https://www.omg.org/ocs/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Civic</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU C4I Group');" href="https://www.omg.org/c4i/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Defense &amp; Military</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU FDTF Group');" href="https://www.omg.org/fdtf/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Financial</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU GOV Group');" href="https://www.omg.org/gov/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Government</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Healthcare Group');" href="https://www.omg.org/healthcare/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Healthcare</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Mantis Group');" href="https://www.omg.org/mantis/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Manufacturing</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Math Group');" href="https://www.omg.org/maths/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Mathematical</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Retail Group');" href="https://www.omg.org/retail/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Retail</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Robotics Group');" href="https://www.omg.org/robotics/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Robotics</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Space Group');" href="https://www.omg.org/space/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Space</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU SysEng Group');" href="https://www.omg.org/syseng/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Systems Engineering</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU UAF Group');" href="https://www.omg.org/uaf/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Unified Architecture Framework</a></li>  														  														  													</ul>  												</div>  												<div class="col-sm-4">  													<h3 class="title"><a href="https://www.omg.org/about/ptc.htm">Platform Technology Committee</a></h3>                                     <ul>                                                          <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Agent Group');" href="https://www.omg.org/agent/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Agent</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU AI Group');" href="https://www.omg.org/ai/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">AI</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU ADTF Group');" href="https://www.omg.org/adtf/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Analysis &amp; Design</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU ADM Group');" href="https://www.omg.org/adm/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Architecture-Driven Modernization</a></li>  									                    <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Cloud Group');" href="https://www.omg.org/cloud/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Cloud</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU DDS Group');" href="https://www.omg.org/dds/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Data Distribution Services</a></li>  									                    <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU EKG Group');" href="https://www.omg.org/ekg/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Enterprise Knowledge Graph</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Method and Tools Group');" href="https://www.omg.org/methods-and-tools/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Methods &amp; Tools</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU MARS Group');" href="https://www.omg.org/mars/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Middleware</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Ontology Group');" href="https://www.omg.org/ontology/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Ontology</a></li>  														<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU SYSA Group');" href="https://www.omg.org/sysa/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Systems Assurance</a></li>  														  									                                  </ul>  												</div>  												  													<div class="col-sm-4">  													<h3 class="title"><a href="#">Cross-Consortia Joint Working Groups</a></h3>                                     <ul>                                      <li><a href="https://www.objectmanagementgroup.org/joint-ai-working-group/">AI Joint Working Group</a></li>  									                                  </ul>  												</div>  												  												  												  												  											</div><!-- end row -->  										</li><!-- end grid demo -->  									</ul><!-- end drop down menu -->  								</li>                                                                    <!-- Programs -->  							  								  					<!-- Certifications -->  								  							 <li class="dropdown">  									<a href="#" data-toggle="dropdown" class="dropdown-toggle">Certifications <b class="caret"></b></a>  									<ul class="dropdown-menu" role="menu">  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU CERT MAIN');" href="https://www.omg.org/certification/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Overview</a></li>				  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU OCEB 2');" href="https://www.omg.org/certification/bpm/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Business Process Management</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU CBA');" href="https://www.businessarchitectureguild.org/page/certification" target="_blank" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Certified Business Architect</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU OCSMP');" href="https://www.omg.org/certification/sysml/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Systems Modeling Language</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU OCSMP');" href="https://www.omg.org/certification/uaf/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Unified Architecture Framework</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU OCUP 2');" href="https://www.omg.org/certification/uml/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Unified Modeling Language</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Discounts');" href="https://www.omg.org/certification/certification-exam-discounts/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Exam Discounts</a></li>	  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU Training');" href="https://www.omg.org/certification/training/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">OMG-Accredited Training</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU BPMplus Cert Sponsorship');" href="https://www.omg.org/certification/sponsorship/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Program Sponsorship</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU Certified Professionals Directory');" href="https://www.credly.com/organizations/omg/directory" target="_blank" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Professionals Directory</a></li>  													</ul>  												<!-- end row -->  										  								</li>                                                                    <!-- Certifications -->  								  								  								                                                                    <!-- Resource Hub menu -->                                  <li class="dropdown">  									<a href="#" data-toggle="dropdown" class="dropdown-toggle">Resources <b class="caret"></b></a>  									<ul class="dropdown-menu" role="menu">  										  										<li><a href="https://www.omg.org/insights/">Blog</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Events');" href="https://www.omg.org/events/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Events</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU In The News');" href="https://www.omg.org/events/exhibits/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Exhibits</a></li>                                          <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU Journal of Innovation');" href="https://www.objectmanagementgroup.org/journal-of-innovation/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Journal of Innovation</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'click', 'MENU Podcasts');" href="https://omgsdo.podbean.com/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Podcasts</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Press Room');" href="https://www.omg.org/news/pressroom.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Press Room</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Processes');" href="https://www.omg.org/gettingstarted/processintro.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Processes</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Public Document Search');" href="https://www.omg.org/cgi-bin/apps/doclist.pl" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Public Document Search</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU TermsAcronyms');" href="https://www.omg.org/gettingstarted/terms_and_acronyms.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Terms &amp; Acronyms </a></li>  										  									<!--<li><a onClick="ga('send', 'event', 'Home', 'click', 'MENU Vendor Directories');" href="omg-directories.htm">Vendor Directories</a></li>-->    										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Webinars');" href="https://www.brighttalk.com/channel/12231" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Webinars</a></li>  									    									</ul>  								</li>                                                                    <!-- Resource Hub menu -->    									<!-- Specs -->  								<li class="dropdown">  									<a href="#" data-toggle="dropdown" class="dropdown-toggle">Specifications <b class="caret"></b></a>  									<ul class="dropdown-menu" role="menu">  												     <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Popular');" href="https://www.omg.org/about/omg-standards-introduction.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Popular</a></li>  													 <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Catalog');" href="https://www.omg.org/spec/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Catalog</a></li>  													 <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU In Progress');" href="https://www.omg.org/public_schedule/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">In Progress</a></li>  													 <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Report Issues');" href="https://issues.omg.org/issues/create-new-issue" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Report Issue(s)</a></li>  													<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU RFC Comments');" href="https://www.omg.org/technology/rfc-form.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">RFC Comments</a></li>  													<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Vote Status');" href="https://www.omg.org/techprocess/faxvotes/" target="_blank" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Vote Status</a></li>  												       												     <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Archive');" href="https://www.omg.org/technology/documents/vault.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Archive</a></li>                                                            												  </ul>  												  										</li>  								                                                                     <!-- Specs -->                                                                  	<!-- Communities -->  								  							 <li class="dropdown">  									<a href="#" data-toggle="dropdown" class="dropdown-toggle">Communities <b class="caret"></b></a>  									<ul class="dropdown-menu" role="menu">  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Communities');" href="https://www.omg.org/communities/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Managed Communities</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Communities EKG');" href="https://www.omg.org/communities/enterprise-knowledge-graph-forum.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">The Enterprise Knowledge Graph Forum</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Communities MBSE');" href="https://www.omg.org/communities/model-based-acquisition-user-community.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Model-Based Acquisition User Group</a></li>  										<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Communities SysEng');" href="https://www.omg.org/communities/systems-modeling-community.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Systems Modeling</a></li>  													</ul>  												<!-- end row -->  										  								</li>                                                                    <!-- Communities -->                                                                      								<!-- Membership -->  								 <li class="dropdown">  									<a href="#" data-toggle="dropdown" class="dropdown-toggle">Membership <b class="caret"></b></a>  									<ul class="dropdown-menu" role="menu">                                       									                                      <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Become a Member');" href="https://www.omg.org/memberservices/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Become a Member</a></li>                                      <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Current Members');" href="https://www.omg.org/cgi-bin/apps/membersearch.pl" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Current Members</a></li>  									<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Success Stories');" href="https://www.omg.org/success-stories/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Success Stories</a></li>	                                      <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Member Partners');" href="https://www.omg.org/about/liaison.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Liaisons</a></li>        								<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Member Sponsorship');" href="https://www.omg.org/memberservices/sponsorship.htm" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-="">Sponsorship</a></li>  									<li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Log In');" href="https://www.omg.org/members/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-=""><i class="fa fa-lock"></i>Log-In</a></li>                                      <li><a onclick="if (!window.__cfRLUnblockHandlers) return false; if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'MENU Log In Assistance');" href="https://www.omg.org/login/" data-cf-modified-79f5ef008cab5daa1ca6f0c5-="" data-cf-modified-99b8023d49a51ea7e80a504a-=""><i class="fa fa-unlock"></i>Log-In Assistance</a></li>  								   </ul>  								</li>                                  <!-- Membership -->                        </ul><!-- end nav navbar-nav -->  						</div><!-- end #main-nav -->    					</nav><!-- end navbar navbar-default fhmm --><script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="79f5ef008cab5daa1ca6f0c5-|49" defer></script>
+            </div>
+        </div>
+    </header>
+    <!-- BODY HEADER INCLUDE END -->
+</div>
+
+<div class="main" role="main"> <!-- Main -->
+    <section class="page-heading" role="navigation">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-9">
+                    <h1>About the Asynchronous Method Invocation for CCM Specification Version 1.0</h1>
+                </div>
+                <div class="col-md-3">
+                    <ul role="menu" class="breadcrumb">
+                        <li role="menuitem" class="active">1.0</li>
+                        <li role="menuitem" class="active"
+                        >AMI4CCM</li>
+                        
+
+                        <li role="menuitem"><a href="https://www.omg.org/spec">Specifications</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="page-content" role="directory">
+        <section id="document-metadata" role="complementary" class="container">
+            <div class="container">
+                <h2>
+                    <span class="spec-acronym" style="text-transform: none">AMI4CCM™</span>
+                    &nbsp;&mdash;&nbsp;
+                    <span class="spec-name" style="text-transform: none">Asynchronous Method Invocation for CCM</span>
+                </h2>
+            </div>
+            <div class="container">
+                <div class="col-md-11">
+                    <p class="text-justify">This specification defines a mechanism to perform asynchronous method invocation for CCM (AMI4CCM).</p>
+                    <dl class="dl-horizontal">
+                        <!-- title -->
+                        <dt>Title:</dt>
+                        <dd>Asynchronous Method Invocation for CCM</dd>
+
+                        <!-- acronym -->
+                        <dt>Acronym:</dt>
+                        <dd>AMI4CCM™</dd>
+
+                        
+
+                        <!-- version -->
+                        <dt>Version:</dt>
+                        <dd>
+                            <p style="margin-bottom: 0;">
+                                <span>1.0</span>
+                                
+                            </p>
+                        </dd>
+                        <!-- document status -->
+                        <dt>Document Status:</dt>
+                        <dd>
+                            <p style="margin-bottom: 0;">
+                                <span
+                                        data-toggle="tooltip" data-placement="right" data-container='body'
+                                        title="Formal Specifications have been approved by OMG Board of Directors and have been edited.">formal ⓘ</span>
+                                
+                            </p>
+                        </dd>
+
+                        <!-- publication date -->
+                        <dt>Publication Date:</dt>
+                        <dd>March 2013</dd>
+
+                        
+                            <!-- categories -->
+                            <dt>Categories:</dt>
+                            <dd>
+                                <ul role="group" class="list-inline dd-list">
+                                    <li role="listitem"
+                                        class="text-capitalize">
+                                        <a class="badge badge-info"
+                                           href="https://www.omg.org/spec/category/corba-platform"><em>Corba Platform</em></a>
+                                    </li>
+                                    <li role="listitem"
+                                        class="text-capitalize">
+                                        <a class="badge badge-info"
+                                           href="https://www.omg.org/spec/category/component-architecture"><em>Component Architecture</em></a>
+                                    </li>
+                                    <li role="listitem"
+                                        class="text-capitalize">
+                                        <a class="badge badge-info"
+                                           href="https://www.omg.org/spec/category/domain"><em>Domain</em></a>
+                                    </li>
+                                </ul>
+                            </dd>
+                        
+
+                        
+                            <!-- ipr mode -->
+                            <dt>
+                            <span
+                                    data-toggle="tooltip" data-placement="right" data-container='body' data-html="true"
+                                    title="OMG&amp;#39;s Policy on Intellectual Property Rights is designed to enable the open development, dissemination, and use of its specifications, and their broad implementation and uptake. Specifications, including Finalization/Revision Task Force Reports are required to have a declared Intellectual Property Rights statement based on either RAND, RF on Limited Terms, or Non-Assert.&lt;br/&gt;See the OMG Policy Statement, Intellectual Property Rights, click the link for details.">
+                                <a href="https://doc.omg.org/ipr">IPR Mode ⓘ</a>
+                            </span>
+                            </dt>
+                            <dd>
+                            <span
+                                    data-toggle="tooltip" data-placement="right" data-container='body'
+                                    title="Each Obligated Party in an RF on Limited Terms IPR Mode Adoption or Revision Process covenants that it will grant to an unrestricted number of applicants a royalty and fee free, nonexclusive, worldwide, non-sublicensable, perpetual patent license to its Essential Claims">RF-Limited ⓘ</span>
+                            </dd>
+                        
+
+                        
+                    </dl>
+                </div>
+                <!-- Specification documents -->
+                <div class="col-md-1">
+                    <div style="text-align: center; margin-bottom: 5px;">
+                        
+                            <a class="download-document"
+                               href="https://www.omg.org/spec/AMI4CCM/1.0/PDF" title="Click to Download Specificaton Document" data-spec="AMI4CCM/1.0" data-label="AMI4CCM/1.0/PDF">
+                                <i class="fa fa-file-pdf-o fa-3x"></i><br/>
+                                Specification
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+            <hr class="container”/">
+        </section>
+
+        <!-- Table of Contents -->
+        <section id="toc" class="container">
+            <h2 role="heading" aria-level="1">Table Of Contents</h2>
+            <ul role="directory" class="toc">
+                <li class="tocline">
+                    <a class="text-info" href="#document-metadata">About the Specification</a>
+                </li>
+                <li class="tocline">
+                    <a class="text-info" href="#companies">Companies that have contributed to the development of this Specification</a>
+                </li>
+                <li class="tocline">
+                    <a class="text-info" href="#issues">Issues associated with this specification</a>
+                </li>
+                <li class="tocline"><a class="text-info" href="#documents">Specification Documents</a>
+                    <ul class="toc">
+                        <li class="tocline"><a class="text-info" href="#docs-normative-supporting">Normative Documents</a></li>
+                        <li class="tocline">
+                            <a class="text-info" href="#docs-normative-machine">Normative Machine Readable Documents</a>
+                        </li>
+                        
+                        
+                        
+                        
+                        
+                    </ul>
+                </li>
+                <li class="tocline"><a class="text-info" href="#spec-versions">History</a>
+                    <ul class="toc">
+                        
+                        <li class="tocline">
+                            <a class="text-info" href="#spec-versions-formal">Formal Versions</a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="tocline"><a class="text-info" href="#inventory-links">Links</a>
+                </li>
+            </ul>
+            <hr class="container”/">
+        </section>
+        <section id="companies" class="container">
+            <h2 role="heading" aria-level="1">Companies that have contributed to the development of this Specification</h2>
+            <ul role="directory" class="toc">
+                <li class="tocline">
+                    Copyright © 2013
+                    <a class="text-info" href="https://www.omg.org/spec/company/object-management-group/">Object Management Group</a>
+                    
+                </li>
+                <li class="tocline">
+                    Copyright © 2011-2012
+                    <a class="text-info" href="https://www.omg.org/spec/company/remedy-it/">Remedy IT</a>
+                    
+                </li>
+            </ul>
+            <hr class="container”/">
+        </section>
+        <section id="issues" class="container">
+            <h2 role="heading" aria-level="1">Issues associated with this specification</h2>
+            <div class="container issues-links">
+                <p class="col-md-2">
+                    <a href="https://issues.omg.org/issues/spec/AMI4CCM">
+                        <i class="fa fa-list fa-3x"></i><br/>
+                        Issues Reported in this Specification
+                    </a>&nbsp;&dash;
+                    <br/>
+                    <em>
+                        <a href="https://issues.omg.org/issues/spec/AMI4CCM/1.0">
+                            Version 1.0 only
+                        </a>
+                    </em>
+                </p>
+                <p class="col-md-2">
+                    <a href="https://issues.omg.org/issues/spec/AMI4CCM/fixed">
+                        <i class="fa fa-flag-checkered fa-3x"></i><br/>
+                        Issues Fixed in this Specification
+                    </a>&nbsp;&dash;
+                    <br/>
+                    <em>
+                        <a href="https://issues.omg.org/issues/spec/AMI4CCM/1.0/fixed">
+                            Version 1.0 only
+                        </a>
+                    </em>
+                </p>
+                <p class="col-md-2">
+                    <a href="https://issues.omg.org/issues/create-new-issue?specification=AMI4CCM%231.0">
+                        <i class="fa fa-commenting fa-3x"></i><br/>
+                        Report an issue
+                    </a>
+                </p>
+                <p class="col-md-2">
+                    <a href="https://issues.omg.org/browse/AMI4CCM12">
+                        <i class="fa fa-users fa-3x"></i><br/>
+                        Issue Tracker (Members Only)
+                    </a>
+                </p>
+            </div>
+            <hr class="container”/">
+        </section>
+
+        <section id="documents" class="container">
+            <h2 role="heading" aria-level="1">Specification Documents</h2>
+            <section class="container" id="docs-normative-supporting">
+                <h3 role="heading" aria-level="2">Normative Documents</h3>
+                <div class="table-responsive">
+    <table class="table table-striped" data-sortable>
+        <thead>
+        <tr>
+            <th class="col-xs-5">Description</th>
+            <th class="col-xs-1">Format</th>
+            <th class="col-xs-3">URL</th>
+            <th class="col-xs-2">OMG File ID</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            
+            <td class="document-explanation">Specification</td>
+            <td class="document-format">PDF</td>
+            <td>
+                
+                    <a class="download-document"
+                       href="https://www.omg.org/spec/AMI4CCM/1.0/PDF" data-spec="AMI4CCM/1.0" data-label="AMI4CCM/1.0/PDF">AMI4CCM/1.0/PDF</a>
+                    <br/>
+                
+            </td>
+            <td class="document-number"
+                title="474920">formal/13-04-01</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+            </section>
+            <section class="container" id="docs-normative-machine">
+                <h3 role="heading" aria-level="2">Normative Machine Readable Documents</h3>
+                <div class="table-responsive">
+    <table class="table table-striped" data-sortable>
+        <thead>
+        <tr>
+            <th class="col-xs-5">Description</th>
+            <th class="col-xs-1">Format</th>
+            <th class="col-xs-3">URL</th>
+            <th class="col-xs-2">OMG File ID</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            
+            <td class="document-explanation">Asynchronous Method Invocation for CCM FTF zipped IDL file</td>
+            <td class="document-format">IDL</td>
+            <td>
+                
+                    <a class="download-document"
+                       href="https://www.omg.org/spec/AMI4CCM/20120707/ami4ccm.idl" data-spec="AMI4CCM/1.0" data-label="AMI4CCM/20120707/ami4ccm.idl">AMI4CCM/20120707/ami4ccm.idl</a>
+                    <br/>
+                
+            </td>
+            <td class="document-number"
+                title="473918">ptc/12-07-07</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+            </section>
+            
+            
+            
+            
+            
+            <hr class="container”/">
+        </section>
+
+        <section id="spec-versions" class="container">
+            <h2 role="heading" aria-level="1">History</h2>
+            
+            <section class="container" id="spec-versions-formal">
+                <h3 role="heading" aria-level="2">Formal Versions</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped" data-sortable>
+                        <thead>
+                        <tr>
+                            <th class="col-xs-2">Version</th>
+                            <th class="col-xs-3">Adoption Date</th>
+                            <th class="col-xs-7">URL</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>1.0</td>
+                            <td>March 2013</td>
+                            <td><a href="https://www.omg.org/spec/AMI4CCM/1.0">https://www.omg.org/spec/AMI4CCM/1.0</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <hr class="container”/">
+        </section>
+
+
+        <section id="inventory-links" role="complementary" class="container">
+            <h2 role="heading" aria-level="1">Links</h2>
+            <dl class="dl-horizontal">
+                <dt>This Document:</dt>
+                <dd>
+                    <a href="https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM">https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM</a>
+                </dd>
+
+                
+
+                <dt class="small">RDF</dt>
+                <dd class="small">
+                    <a href="https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM.rdf">https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM.rdf</a>
+                </dd>
+
+                <dt class="small">JSON-LD</dt>
+                <dd class="small">
+                    <a href="https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM.jsonld">https://www.omg.org/spec/AMI4CCM/1.0/About-AMI4CCM.jsonld</a>
+                </dd>
+
+                
+                    <dt>Latest Document:</dt>
+                    <dd>
+                        <a href="https://www.omg.org/spec/AMI4CCM">https://www.omg.org/spec/AMI4CCM</a>
+                    </dd>
+
+                    <dt class="small">RDF</dt>
+                    <dd class="small">
+                        <a href="https://www.omg.org/spec/AMI4CCM/About-AMI4CCM.rdf">https://www.omg.org/spec/AMI4CCM/About-AMI4CCM.rdf</a>
+                    </dd>
+
+                    <dt class="small">JSON-LD</dt>
+                    <dd class="small">
+                        <a href="https://www.omg.org/spec/AMI4CCM/About-AMI4CCM.jsonld">https://www.omg.org/spec/AMI4CCM/About-AMI4CCM.jsonld</a>
+                    </dd>
+
+                    
+                
+
+                <dt>Members Only</dt>
+                <dd>
+                    <a href="https://www.omg.org/members/spec/AMI4CCM/1.0">https://www.omg.org/members/spec/AMI4CCM/1.0</a>
+                </dd>
+
+                
+
+                
+                    <!-- Supersedes Version -->
+                    <dt>Supersedes:</dt>
+                    <dd>
+                        <a href="https://www.omg.org/spec/AMI4CCM/1.0/Beta2">https://www.omg.org/spec/AMI4CCM/1.0/Beta2</a>
+                    </dd>
+                
+
+                <!-- keywords -->
+                
+                <!-- contact form -->
+                <dt>Contact:</dt>
+                <dd>
+                            <span
+                                    data-toggle="tooltip" data-placement="right" data-container="body" data-html="true"
+                                    title="Just send a question about this specification">
+                                <a href="https://www.omg.org/spec/contact?i=AMI4CCM/1.0">Send a question ⓘ</a>
+                            </span>
+                </dd>
+            </dl>
+        </section>
+    </div> <!-- Page Content / End -->
+</div> <!-- Main / End -->
+<div>
+    <!-- BODY FOOTER INCLUDE BEGIN -->
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <div class="footer-widgets">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-4 col-md-3">
+                        <!-- Widget :: Custom Menu -->
+                        <div class="widget_nav_menu widget widget__footer">
+                            <h3 class="widget-title">Useful Links</h3>
+                            <div class="widget-content">
+                                <ul>
+                                    <li>
+                                        <a href="https://www.omg.org/about/structure-and-governance.htm">Structure &amp; Governance</a>
+                                    </li>
+                                    <li>
+                                        <a href="https://www.omg.org/legal/">Legal</a>
+                                    </li>
+                                    <li>
+                                        <a href="https://www.omg.org/about/staff.htm">Meet Our Staff</a>
+                                    </li>
+                                    <li>
+                                        <a href="https://www.omg.org/contact.htm">Contact Us</a>
+                                    </li>
+                                    <li>
+                                        <a href="https://www.objectmanagementgroup.org/diversity-and-inclusion/" target="_blank">Diversity &amp; Inclusion Policy</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- /Widget :: Custom Menu -->
+                    </div>
+                    <div class="col-sm-4 col-md-6">
+                        <!-- Widget :: Text Widget -->
+                        <div class="widget_text widget widget__footer">
+                            <h3 class="widget-title">About Us</h3>
+                            <div class="widget-content">
+                                <p>The Object Management Group&reg; (OMG&reg;) is an international, open membership, not-for-profit technology standards consortium.</p>
+                                <p>
+                                    Founded in 1989, OMG standards are driven by vendors, end-users, academic institutions and government agencies. OMG Task Forces develop enterprise integration standards for a wide range of technologies and an even wider range of industries. <a onclick="if (!window.__cfRLUnblockHandlers) return false; ga('send', 'event', 'Home', 'click', 'OMG Inc');" href="https://www.objectmanagementgroup.org/" data-cf-modified-99b8023d49a51ea7e80a504a-="">&#187;Read more</a>.
+                                </p>
+                                <a class="btn btn-primary" href="https://www.omg.org/memberservices/join-our-mailing-list-form.htm">JOIN OUR MAILING LIST</a>
+                            </div>
+                        </div>
+                        <!-- /Widget :: Text Widget -->
+                    </div>
+                    <div class="col-sm-4 col-md-3">
+                        <!-- Widget :: Contacts Info -->
+                        <div class="contacts-widget widget widget__footer">
+                            <h3 class="widget-title">Contact Us</h3>
+                            <div class="widget-content">
+                                <ul class="contacts-info-list">
+                                    <li>
+                                        <i class="fa fa-map-marker"></i>
+                                        <div class="info-item">
+                                            9C Medway Road, PMB 274 <br>Milford, MA 01757 USA
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <i class="fa fa-phone"></i>
+                                        <div class="info-item">
+                                            Ph.+1 781 444-0404<br>Fax +1 781-444-0320
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <i class="fa fa-envelope"></i>
+                                        <span class="info-item">
+                                                <a href="/cdn-cgi/l/email-protection#3d54535b527d52505a13524f5a">
+                                                    <span class="__cf_email__" data-cfemail="0b62656d644b64666c2564796c">[email &#160;protected]</span>
+                                                </a>
+                                            </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- /Widget :: Contacts Info -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            <div class="container">
+                <div class="row">
+                    <div class="col-sm-6 col-md-6">
+                        Copyright &copy; 2026 <a
+                            href="/">Object Management Group &reg;,
+                        OMG &reg;</a>
+                        &nbsp;| &nbsp;All Rights Reserved
+                    </div>
+                    <div class="col-sm-6 col-md-6">
+                        <div class="social-links-wrapper">
+                            <span class="social-links-txt">Connect with us</span>
+                            <ul class="social-links social-links__dark">
+                                <li>
+                                    <a href="https://www.objectmanagementgroup.org/blog/">
+                                        <i class="fa fa-pencil-square-o"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://www.brighttalk.com/channel/12231/">
+                                        <i class="fa fa-bold"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://sg.linkedin.com/company/omg">
+                                        <i class="fa fa-linkedin"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://twitter.com/objectmgmtgroup">
+                                        <i class="fa-brands fa-x-twitter"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://www.youtube.com/user/ObjectMgmtGroup/videos">
+                                        <i class="fa fa-youtube"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer / End -->
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+
+    <!-- Javascript Files
+    ================================================== -->
+    <script src="https://www.omg.org/vendor/jquery-1.11.0.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/jquery-migrate-1.2.1.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/bootstrap.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/headhesive.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/fhmm.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/jquery.flickrfeed.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/isotope/isotope.pkgd.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/isotope/jquery.imagesloaded.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/magnific-popup/jquery.magnific-popup.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/owl-carousel/owl.carousel.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/jquery.fitvids.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/jquery.appear.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/jquery.stellar.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/snap.svg-min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script src="https://www.omg.org/vendor/mediaelement/mediaelement-and-player.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <script async="" src="https://www.google-analytics.com/ga.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+
+    <script src="https://www.omg.org/js/custom.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+
+    <!-- sortable tables -->
+    <script src="https://unpkg.com/bootstrap-table@1.18.3/dist/bootstrap-table.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+
+    <script crossorigin="anonymous" integrity="sha256-+mWd/G69S4qtgPowSELIeVAv7+FuL871WXaolgXnrwQ=" src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/js/select2.min.js" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+    <link crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/css/select2.min.css"
+          integrity="sha256-xJOZHfpxLR/uhh1BwYFS5fhmOAdIRQaiOul5F/b7v3s=" rel="stylesheet"/>
+    <script type="99b8023d49a51ea7e80a504a-text/javascript">
+        $(document).ready(function () {
+            const searchBox = $("#specs-search-box");
+            searchBox.select2({
+                placeholder: "Type Specifications, Categories, Keywords or Companies",
+                allowClear: true,
+                minimumResultsForSearch: 5
+            });
+            searchBox.on("select2:select", function (e) {
+                let path = e.currentTarget.value;
+                searchBox.val([]).trigger("change");
+                if (!window.location.href.endsWith("/"))
+                    path = "/spec/" + path;
+                window.location.href = path;
+            });
+            $("#specs-search-button").hide();
+            $("a.download-document").click(function () {
+                gtag('event', 'download', {
+                    'event_category': 'downloads',
+                    'event_action': $(this).data("spec"),
+                    'event_label': $(this).data("label")
+                });
+            });
+        });
+        $('[data-toggle="tooltip"]').tooltip()
+    </script>
+    <!-- BODY FOOTER INCLUDE END -->
+
+    <!-- Start of HubSpot Embed Code -->
+    <script type="99b8023d49a51ea7e80a504a-text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/22770735.js"></script>
+    <!-- End of HubSpot Embed Code -->
+    <a href="#" class="termly-display-preferences">Consent Preferences</a>
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"8b461f5b2817a79f","version":"2024.8.0","serverTiming":{"name":{"cfL4":true}},"token":"9021249963a540b59302d964a5c73051","b":1}' crossorigin="anonymous" type="99b8023d49a51ea7e80a504a-text/javascript"></script>
+</div>
+<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="99b8023d49a51ea7e80a504a-|49" defer></script></body>
+</html>

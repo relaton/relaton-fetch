@@ -78,6 +78,7 @@ end
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, `ctx.stage "last_modified.txt"` |
+| `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too); each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build |
 | `legacy_row_id_for(printed)` | the printed designation itself — the `index-v1` row id a record derives to. Override it where the dataset's legacy rows **decompose** the reference (w3c), so a spec reads the published file back through the adapter instead of re-deriving its shape |
 | `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
 
@@ -138,7 +139,29 @@ end
   A path a source writes that the shared workflow must stage beyond `data/`
   goes in `commit_paths`, or `ctx.stage(path)` in `after_crawl`.
 * **`:index_only`** — no crawl: the run is the index build over `data/`
-  (IHO, EASC, GOST, IALA, OIML, Adobe — the crawl is a separate tool).
+  (IHO, EASC, GOST, IALA, OIML — the crawl is a separate tool).
+
+### Porting a repository's own fetcher
+
+A dataset whose repository carries a self-contained fetcher (`adobe`, `omg`,
+`wmo`, `evs`, `gb`) becomes an `:enumerable` adapter: the fetcher's modules move
+under `Relaton::Fetch::Adapters::<Name>`, its catalogue walk becomes `enumerate`,
+its per-document build becomes `fetch`, and the store, the pacing, the pruning
+and both indexes become the pipeline's. Two rules keep a port a port:
+
+* **The adapter file is still one file plus one `autoload` line.** A ported
+  fetcher's own modules live in a directory beside it
+  (`lib/relaton-fetch/adapters/adobe/docid.rb`) and are loaded from `autoload`
+  lines *inside the adapter's file* — the immediate parent namespace's file, as
+  everywhere else in this gem. `spec/relaton-fetch/registry_spec.rb` checks the
+  adapter files (the `*.rb` beside the directory), not the ported modules.
+* **Behaviour is preserved, not reinvented.** The file names the published
+  corpus is keyed on (`file_name_for`), the legacy-index rows (`derive_v1_rows`,
+  `legacy_row_id_for`), the alias rows (`index_aliases`), and whether the crawl
+  deletes at all (`prune :none` for a repository whose producer never does) all
+  come from the repository's own code. Where the pipeline cannot express one of
+  them, the seam is added to the contract in the same change — never worked
+  around in the adapter.
 
 ### Deriving the legacy index
 

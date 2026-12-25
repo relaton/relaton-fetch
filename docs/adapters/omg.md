@@ -1,0 +1,85 @@
+# OMG (dataset `omg`)
+
+`Relaton::Fetch::Adapters::Omg` populates `relaton/relaton-data-omg` from the
+Object Management Group's Specifications Catalog at omg.org.
+
+It is a **ported** dataset (`mode :enumerable`): the repository's own
+`OmgFetcher` (its `Catalog`, `Build`, `YamlStore` and `Indexer`) is this adapter
+now, so the crawl runs under the shared pipeline — its pacing, its store, its
+index — instead of a private one.
+
+## Declarations
+
+| declaration | value | why |
+|---|---|---|
+| `dataset` | `"omg"` | `relaton-data-omg` |
+| `mode` | `:enumerable` | record at a time: one per specification version |
+| `pubid_flavor` | `:Omg` | `Pubid::Omg::Identifier` |
+| `item_class` | `Relaton::Omg::Item` | the model a record round-trips through |
+| `source_url` | `https://www.omg.org/spec` | the catalog landing page |
+| `default_prefix` | `"OMG"` | the primary docidentifier's type |
+| `index_name` | `"index-v2"` | the structured index |
+| `derives_v1` | `true` | the repository publishes both flavours |
+| `prune` | `:none` | see below |
+| `extra_options` | `--acronyms A,B` | restrict the crawl to named specifications (a partial crawl) |
+
+## Enumeration
+
+Two levels, both read through `ctx.http`:
+
+1. **The acronym list.** The catalog landing page embeds a JSON-LD block whose
+   `@imports` list every specification's About page — the acronym list, with no
+   listing markup to scrape.
+2. **The version list.** Each About page links the specification's version pages,
+   whose URL shape is `/spec/<ACRONYM>/<VERSION>` with the version's spaces as
+   slashes. The per-version About link is the one-per-version signal; asset and
+   format links (PDF, XMI, issue-tracker paths) never carry the About tail.
+
+One record per specification version, spelled `OMG <ACRONYM> <VERSION>`.
+
+## `fetch`
+
+The version page is parsed by `Relaton::Omg::Scraper.scrape_page` — the flavor's
+own parser, not a re-implementation. A page that answers 404 (a version the
+catalog lists but no longer serves) is an `UpstreamChanged` record failure:
+counted and listed, never fatal to the crawl.
+
+**The document carries its own designation.** The catalog spells a version as it
+appears in a URL (`1.5 beta1`) where the page prints `1.5 beta`; the designation
+of record is the page's, so `fetch` passes it as the document's `record_id`
+instead of letting the pipeline's row-identity check reject a page that answered
+correctly (six published records depend on this). The file name, on the other
+hand, is the catalog's spelling, because that is what the published corpus is
+keyed on.
+
+## Politeness
+
+The listing requests (the landing page and each About page) go through
+`ctx.http`, so the shared pacer, the per-host gate and the governor apply and
+`--delay`/`--workers` mean what they say everywhere else. The version page is
+read by `Relaton::Omg::Scraper` through its own agent: the flavor's parser owns
+both the parse and its request, and the adapter does not re-implement either.
+That is the trade this port makes; the listing — the part that can burst — is
+paced.
+
+## Quirks
+
+* **The crawl never deletes.** `Build` writes and updates, `Indexer` rebuilds both
+  indexes over whatever `data/` holds, and a document that disappeared from the
+  catalog is a source's silence rather than a deletion. `prune :none` says the
+  same, so a run leaves `data/` alone whatever it saw.
+* **Every published designation parses** (240 records at the 2026-12 census), so
+  the corpus holds no "reported, never dropped" case.
+* **`--since` filters nothing**: the catalog carries no modification date. A
+  version page states a publication date, which is not when the record changed.
+* **The catalog is not the whole specification set.** The crawl covers what the
+  catalog lists; the flavor's `Bibliography` falls back to a live scrape on a
+  miss, which is why the corpus is small and the index is a convenience rather
+  than a complete catalogue.
+
+## Running it
+
+```sh
+bundle exec relaton-fetch omg --output /tmp/relaton-data-omg --dry-run
+bundle exec relaton-fetch omg --output /tmp/relaton-data-omg --acronyms UML,AMI4CCM --limit 5
+```

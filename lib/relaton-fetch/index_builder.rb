@@ -84,8 +84,11 @@ module Relaton
         index.remove_all
         ctx.store.paths.sort.each { |path| add_record(index, path) }
         index.save
+        # The rows the index actually holds: one per indexed record, plus the
+        # alias rows a dataset publishes (wmo indexes a report under each of its
+        # series spellings), which is the count the release manifest records.
+        @count = index.index.size
         close(index)
-        @count = ctx.store.paths.size - @unindexed.size
         index
       rescue Errors::IndexBuildError
         raise
@@ -178,8 +181,20 @@ module Relaton
         return skip(path, item.id, "no docidentifier") unless docid
 
         add_pubid(index, docid.content.to_s, path)
+        add_aliases(index, item, path)
       rescue StandardError => e
         skip(path, nil, e.message)
+      end
+
+      # The extra rows a record is also reachable under (w3c's legacy shape is
+      # a v1 concern; this is the structured index's alias rows — WMO's GAW
+      # reports, which a client may look up by either series spelling). An
+      # alias the adapter could not parse never reaches this far.
+      def add_aliases(index, item, path)
+        rel = path.delete_prefix("#{ctx.output_dir}/")
+        adapter.index_aliases(item).each { |id| index.add_or_update(id, rel) }
+      rescue StandardError => e
+        ctx.telemetry.warn("cannot index an alias of #{rel}: #{e.message}")
       end
 
       # A docid pubid cannot read is warned about and left out of the index,
