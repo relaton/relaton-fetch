@@ -35,6 +35,38 @@ deep-paging cursor (1000 records a request, about 48 requests, one a second),
 maps each record with `Relaton::Doi::Parser`, and writes one document per edition
 and the pubid `index-v2`.
 
+## The index key it rebuilds
+
+The flavor's fetcher writes `data/` **and** the pubid `index-v2`, and the
+pipeline then rebuilds that index over `data/` — so the rebuild has to arrive at
+the keys the fetcher wrote. It cannot get there from the printed designations
+alone, because **the printed designation is not always the key**: a DOI either
+spells an edition date (`10.4271/j3016_202104`) or it does not, and
+`DoiCode#reference` — the string the fetcher parses into the key — is the native
+code in the first case and `SAE <code>:<year>` in the second, with the record's
+**approval year** appended. The printed docidentifier is `DoiCode#printed` in both
+cases, so for the second one it says nothing about the year. A rebuild keyed on it
+alone drops the year from **36,859 of the 46,878 published rows**.
+
+`#index_pubid` answers the same identifier from the record instead of from the
+Crossref work: a second parse, of the printed designation plus the `approved`
+date's year (else the `issued` date's). Rebuilding `relaton-data-sae`'s committed
+corpus with it reproduces the committed index exactly — 46,878 rows, no row lost,
+none added.
+
+Two consequences, both of them the fetcher's own behaviour rather than new ones:
+
+* A designation that cannot take its year (`SAE AE4L-78`, where pubid reads `-78`
+  as the number, and 815 others like it) raises, and the IndexBuilder lists the
+  record as unindexed and keeps it. The fetcher drops the same row, for the same
+  reason: rebuilding the committed corpus reproduces the committed index exactly —
+  46,878 rows, none lost, none added — **and its unindexed set exactly**, the same
+  816 records.
+* Two DOIs that spell one code (`ams-4121j`, `ams4121j`) share a key. The fetcher
+  keeps the row of the newest by DOI date, then approval date; the rebuild keeps
+  the last one written, in path order. Both answer one row, and today they name
+  the same file for every key in the corpus.
+
 ## The fleet's only data repository on a released relaton
 
 Every other `relaton-data-*` repository pins `relaton` to git `main`;
@@ -61,12 +93,15 @@ stays `false`.
   not write (withdrawn editions), but only when the run wrote at least 90% of the
   existing corpus — so a crawl that stops early leaves `data/` as it was, where an
   `rm -rf data` would commit and publish a mass deletion.
-* **The unparseable-id tolerance is history.** The crawl used to log ~966
-  designations `Pubid::Sae` could not read (the `CP*` collected papers, the
-  one-off codes); current pubid reads every published designation, so the
-  47,694-record corpus indexes completely. Should a designation stop parsing
-  again, it is written to `data/`, left out of `index-v2`, and listed in
-  `crawl-report.json` — reported, never dropped.
+* **The unparseable-id tolerance is history — for the bare designation.** The
+  crawl used to log ~966 designations `Pubid::Sae` could not read (the `CP*`
+  collected papers, the one-off codes); current pubid reads every published
+  designation bare. What is left is the year: 816 of the 47,694 records carry a
+  designation that cannot take its approval year (`AE4L-78`, `AMSHHG101`,
+  `ANSIB92.2M`, …). They are written to `data/`, left out of `index-v2`, and
+  listed in `crawl-report.json` — reported, never dropped, and omitted from the
+  published index too, which is the 46,878 rows the repository carries for
+  47,694 files.
 
 ## Running it
 
