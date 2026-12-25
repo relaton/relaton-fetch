@@ -52,7 +52,9 @@ module Relaton
           },
           "pdfs" => {
             type: :boolean,
-            desc: "download PDFs and OCR cover pages for fields not in source metadata",
+            default: true,
+            desc: "download PDFs and read cover pages for fields not in source metadata " \
+                  "(default; --no-pdfs builds from the curated metadata alone)",
           },
           "pdfs_dir" => {
             type: :string,
@@ -223,9 +225,17 @@ module Relaton
             Sources::TechNotes::DEFAULT_CLONE_DIR
         end
 
+        # The cover-page read is the DEFAULT: the committed corpus carries the
+        # date, version, edition and copyright the cover pages state, and a
+        # crawl that rebuilt a record from the curated metadata alone would
+        # thin it (relaton-data-adobe, 2026-12-25: a `--limit 20` run rewrote
+        # 20 records and 16 of them lost their date). `--no-pdfs` opts out.
+        # A dry run writes nothing at all, and the PDF cache is a write.
         def pdfs?(ctx)
-          raw = ctx.options.extra[:pdfs] || ctx.options.extra["pdfs"]
-          [true, "true", "1"].include?(raw)
+          return false if ctx.options.dry_run
+
+          raw = ctx.options.extra.key?(:pdfs) ? ctx.options.extra[:pdfs] : ctx.options.extra["pdfs"]
+          raw.nil? ? true : [true, "true", "1"].include?(raw)
         end
 
         def pdfs_root(ctx)

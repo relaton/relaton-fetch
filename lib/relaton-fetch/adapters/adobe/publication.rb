@@ -13,7 +13,7 @@ module Relaton
         #
         # This is the repository's `PublicationFetcher`, minus the store: a
         # source yields a {SourceEntry}, the publication's identifier comes off
-        # the entry ({Docid}), and — only when `--pdfs` is given — the PDF's
+        # the entry ({Docid}), and — unless `--no-pdfs` is given — the PDF's
         # first page is downloaded and read (`pdftotext`, then OCR as the
         # fallback for scans) to refine the title, the date and the edition the
         # curated metadata carries. The record is returned as the hash the Adobe

@@ -674,7 +674,12 @@ module Relaton
       #
       def derive_v1_rows(ctx)
         ctx.store.paths.filter_map do |path|
-          docid = record_docid(path)
+          docid = begin
+            record_docid(path)
+          rescue StandardError => e
+            unreadable_v1_record(ctx, path, e)
+            nil
+          end
           next unless docid
 
           [docid, path.delete_prefix("#{ctx.output_dir}/")]
@@ -760,8 +765,7 @@ module Relaton
           [path, begin
             record_docid(path)
           rescue StandardError => e
-            ctx.logger.warn("index-v1: cannot read the docidentifier of #{path}: " \
-                            "#{e.class}: #{e.message}")
+            unreadable_v1_record(ctx, path, e)
             nil
           end]
         end
@@ -1177,6 +1181,28 @@ module Relaton
         printed = entries.find { |d| d.is_a?(Hash) && d["primary"] } || entries.first
         content = printed.is_a?(Hash) ? printed["content"] : printed
         content&.to_s
+      end
+
+      #
+      # A record under `data/` the legacy-index derivation could not read — a
+      # YAML file the parser rejects (a raw control character in a title), a
+      # file truncated by a crash. The record stays in `data/`, is left out of
+      # `index-v1`, and is **listed**: one unreadable record must not turn a
+      # finished crawl into a fatal index build (relaton-data-evs run
+      # 51732703156 wrote its records and then lost the run to two).
+      #
+      # @param ctx [Context]
+      # @param path [String] the record's path
+      # @param error [StandardError] what the read raised
+      # @return [nil]
+      #
+      def unreadable_v1_record(ctx, path, error)
+        rel = path.delete_prefix("#{ctx.output_dir}/")
+        message = "#{error.class.name.split('::').last}: #{error.message}"
+        ctx.telemetry.record(:unindexed, { "file" => rel, "id" => nil, "error" => message })
+        ctx.telemetry.warn("cannot read #{rel} for index-v1 (#{message}); " \
+                           "the record is kept and left out of the index")
+        nil
       end
 
       # The YAML key of the first line where two serializations differ — the

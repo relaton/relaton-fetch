@@ -89,6 +89,23 @@ RSpec.describe Relaton::Fetch::Adapters::Gb do
   it_behaves_like "a relaton-fetch adapter"
   it_behaves_like "a relaton-fetch crawl pipeline"
 
+  describe "its load" do
+    # `relaton/gb` loads the flavor's model, bibliography and hits but not its
+    # page scraper. The adapter calls `GbScraper.scrapped_data` per record, so
+    # it has to load that file itself: a spec that required it hid the miss
+    # until the nightly ran in a fresh bundle and failed before any write.
+    it "loads the flavor's page scraper, so a fresh bundle has it" do
+      lib = File.expand_path("../../lib", __dir__)
+      script = 'require "bundler/setup"; require "relaton-fetch"; ' \
+               'Relaton::Fetch::Registry.fetch!("gb"); print Relaton::Gb::GbScraper::DOC_URL'
+      out = IO.popen([RbConfig.ruby, "-I", lib, "-e", script], &:read)
+      status = $?
+
+      expect(status.success?).to be(true), out
+      expect(out).to eq(Relaton::Gb::GbScraper::DOC_URL)
+    end
+  end
+
   describe "its declarations" do
     it "enumerates the catalogue itself" do
       expect(adapter_class.settings[:mode]).to eq(:enumerable)

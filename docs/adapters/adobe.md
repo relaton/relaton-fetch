@@ -24,7 +24,7 @@ itself was `exe/adobe-fetch`. Both halves are one adapter.
 | `index_name` | `"index-v2"` | the structured index |
 | `derives_v1` | `true` | `index-v1` is the string docidentifier; released relaton v2 consumers still read it |
 | `prune` | `:none` | see below |
-| `extra_options` | `--source`, `--pdfs`, `--pdfs-dir`, `--clone-dir` | see below |
+| `extra_options` | `--source`, `--pdfs`/`--no-pdfs` (default on), `--pdfs-dir`, `--clone-dir` | see below |
 
 ## Enumeration
 
@@ -54,10 +54,15 @@ Everything but `tech-notes` is enumerated from the GitHub trees API through
 
 An entry's `Docid` (built from its number, its filename or its slug) is the
 publication's identity; the record is built from the entry's metadata and the
-Adobe flavor model. With `--pdfs`, the PDF's first page is downloaded and read
-(`pdftotext`, then the GLM-OCR fallback for scans) to refine the title, the date
-and the edition the curated metadata carries; the PDFs and the OCR cache live
-under `<output>/pdfs` unless `--pdfs-dir` says otherwise.
+Adobe flavor model. **By default** the PDF's first page is downloaded and
+read (`pdftotext`, then the GLM-OCR fallback for scans) to refine the title, the
+date, the edition and the copyright the curated metadata carries; the PDFs and
+the OCR cache live under `<output>/pdfs` unless `--pdfs-dir` says otherwise.
+`--no-pdfs` builds from the curated metadata alone — a partial record, kept
+only for a crawl that is known not to rewrite what the cover pages state: the
+committed corpus carries the cover-page fields (the legacy crawler never
+re-fetched them, which is how a `--limit 20` cutover run thinned 16 records).
+A dry run reads no PDF, whatever the flag says: the cache is a write.
 
 ## File names
 
@@ -94,5 +99,6 @@ the upstream is large.
 ```sh
 bundle exec relaton-fetch adobe --output /tmp/relaton-data-adobe --dry-run
 bundle exec relaton-fetch adobe --output /tmp/relaton-data-adobe --source norm-refs
-bundle exec relaton-fetch adobe --output /tmp/relaton-data-adobe --pdfs
+bundle exec relaton-fetch adobe --output /tmp/relaton-data-adobe            # cover pages read
+bundle exec relaton-fetch adobe --output /tmp/relaton-data-adobe --no-pdfs    # curated metadata only
 ```

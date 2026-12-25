@@ -43,7 +43,10 @@ RSpec.describe Relaton::Fetch::Adapters::Adobe do
   # `--since` filters nothing.
   let(:since_date) { Date.new(2000, 1, 1) }
   let(:ids_since) { written_ids }
-  let(:crawl_options) { { extra: { "source" => "norm-refs" } } }
+  # The cover-page read is on by default; the fixture corpus carries no PDF to
+  # read (its entries have no bytes_url), so the pipeline examples opt out and
+  # the read itself has its own examples below.
+  let(:crawl_options) { { extra: { "source" => "norm-refs", "pdfs" => false } } }
 
   it_behaves_like "a relaton-fetch adapter"
   it_behaves_like "a relaton-fetch crawl pipeline"
@@ -124,11 +127,63 @@ RSpec.describe Relaton::Fetch::Adapters::Adobe do
       expect(document.item.ext.publication_slug).to eq("adobe-japan1")
     end
 
-    it "downloads nothing unless --pdfs is given" do
+    it "builds from the curated metadata alone under --no-pdfs" do
       adapter.fetch(records.first, ctx)
 
       expect(WebMock).not_to have_requested(:get, %r{\.pdf\z})
       expect(Dir[File.join(output_root, "**/*.pdf")]).to be_empty
+    end
+
+    it "declares the cover-page read on by default, and --no-pdfs to opt out" do
+      expect(adapter_class.settings[:extra_options]["pdfs"][:default]).to be(true)
+      expect(adapter_class.settings[:extra_options]["pdfs"][:type]).to eq(:boolean)
+    end
+  end
+
+  describe "the cover-page read" do
+    # A URL-backed source: every entry names the PDF to download. The
+    # download is served from a stub; the bogus PDF then yields no cover-page
+    # text (no pdftotext output, no OCR key), which is the "read nothing,
+    # keep the curated fields" path — what matters here is that the read was
+    # attempted, because a crawl that skips it thins the record.
+    let(:ctx) { build_context(adapter, extra: { "source" => "pdf-standards" }) }
+
+    before do
+      stub_request(:get, %r{https://api\.github\.com/repos/adobe/dc-acrobat-sdk-docs/git/trees/master})
+        .to_return(body: JSON.generate("tree" => [
+                                          { "path" => "docs/pdfstandards/pdfreference1.7.pdf" },
+                                        ]))
+      stub_request(:get, "https://raw.githubusercontent.com/adobe/dc-acrobat-sdk-docs/master/docs/pdfstandards/pdfreference1.7.pdf")
+        .to_return(body: "%PDF-1.4\n%%EOF\n", headers: { "Content-Type" => "application/pdf" })
+      # The OCR fallback is an external service; it answers nothing here,
+      # whether or not the machine carries a key for it.
+      stub_request(:post, "https://api.z.ai/api/paas/v4/layout_parsing").to_return(body: "{}")
+    end
+
+    it "downloads the PDF by default, and caches it under the output directory" do
+      document = adapter.fetch(records.first, ctx)
+
+      expect(document).to be_a(Relaton::Fetch::Document)
+      expect(WebMock).to have_requested(:get, %r{raw\.githubusercontent\.com/.*\.pdf\z})
+      expect(Dir[File.join(output_root, "pdfs", "**/*.pdf")].size).to eq(1)
+    end
+
+    it "downloads nothing under --no-pdfs" do
+      ctx.options.extra[:pdfs] = false
+
+      adapter.fetch(records.first, ctx)
+
+      expect(WebMock).not_to have_requested(:get, %r{raw\.githubusercontent\.com})
+      expect(Dir[File.join(output_root, "pdfs")]).to be_empty
+    end
+
+    it "downloads nothing on a dry run, whatever the flag says" do
+      ctx.options.dry_run = true
+
+      adapter.fetch(records.first, ctx)
+
+      expect(WebMock).not_to have_requested(:get, %r{raw\.githubusercontent\.com})
+      expect(Dir[File.join(output_root, "pdfs")]).to be_empty
     end
   end
 

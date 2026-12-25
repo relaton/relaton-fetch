@@ -4,6 +4,11 @@ require "date"
 
 # HttpPage: the flavor scraper parses an already-fetched detail page through it.
 require "relaton/core/http_agent"
+# `relaton/gb` loads the flavor's model, bibliography and hits but not its
+# page scraper; the adapter calls `GbScraper.scrapped_data` per record, so it
+# loads that file itself — a spec that required the scraper hid the miss until
+# the nightly ran in a fresh bundle (relaton-data-gb, 2026-12-25).
+require "relaton/gb/gb_scraper"
 
 module Relaton
   module Fetch
