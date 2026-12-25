@@ -43,16 +43,18 @@ An adapter page records:
 | `Adapters::ThreeGpp` | `3gpp` | `:passthrough` | [3gpp.md](3gpp.md) |
 | `Adapters::Ccsds` | `ccsds` | `:passthrough` | [ccsds.md](ccsds.md) |
 | `Adapters::Jcgm` | `jcgm` | `:passthrough` | [jcgm.md](jcgm.md) |
+| `Adapters::Iana` | `iana` | `:passthrough` | [iana.md](iana.md) |
+| `Adapters::Plateau` | `plateau` | `:passthrough` | [plateau.md](plateau.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The twenty-eight real adapters so far cover the three ways a dataset publishes its
+The thirty real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
-calconnect, adobe, omg, evs, 3gpp — with the cross-checks their own crawlers apply), **derived from the
-`index-v2` the same run wrote** (ecma, w3c), **built by a pubid-v1 child process**
+calconnect, adobe, omg, evs, 3gpp, iana — with the cross-checks their own crawlers apply), **derived from the
+`index-v2` the same run wrote** (ecma, w3c, plateau), **built by a pubid-v1 child process**
 (ccsds — its legacy rows are pubid-v1 hashes, which cannot be derived beside the v2
 this gem runs on), and **not published at all**, either
 because the committed file is frozen (cie, itu-r) or because the repository
@@ -114,6 +116,18 @@ API that release has), `3gpp` (the fleet's largest dataset, whose cursor file
 declaration) and `ccsds` (the dataset whose legacy index is a pubid-v1 **child
 process**, the repository's own `build_index_v1.rb`, spawned through
 `Context#run_subprocess`).
+
+`iana` and `plateau` are the two whose record sets need a rule the pipeline did not
+have. `iana` is the dataset whose fetcher **aliases** a record-less registry onto another
+document's file: an alias is not a record, so a rebuild from `data/` would drop it, and
+`Adapter#index_aliases` files it again from a snapshot taken in `after_crawl`. Its legacy
+index is keyed on the registry slug (the record's `docnumber`, which is pubid's `number`
+plus its optional `sub_registry`) and cross-checked against the index the fetch just
+wrote: an alias is appended, a reference id naming a file the crawl did not produce
+**raises**. `plateau` is the dataset with **two sources and one tree**, which is what
+`prune_unwritten` is for — a fetcher told to prune per source would delete every record
+the sources after it have not written yet, so the pipeline prunes once, after the last
+source, and each source is fetched with `prune: false`.
 
 `jcgm` is the dataset whose single index *is* `index-v1` — the flavor never had a
 v1/v2 split, so the file holds structured pubid rows under the legacy name and

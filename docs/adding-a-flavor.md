@@ -81,7 +81,7 @@ end
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, stage a cursor file |
 | `index_paths(ctx)` | `ctx.store.paths` — the records the index is built over, in the order they are indexed. Override it where the dataset publishes a **curated static tree** beside its crawled records (jcgm's `static/**`, nist's two dataset-level records, ietf's records for documents no source carries): the index is rebuilt from scratch *after* `after_crawl`, so merging such a tree into a pooled index would be undone by the rebuild. Order is load-bearing where a static and a crawled record can name one document — `add_or_update` replaces the row of an equal key, so the record that must win is indexed last |
 | `index_pubid(pubid, item)` | `pubid` unchanged — **the index key of a record whose printed id omits a component the record carries.** The default is right while the printed designation says everything the record says; override it where it does not, and rebuild the key the flavor's own fetcher builds: ecma copies the `edition` field and the `volume` locality's `reference_from` onto the parsed identifier, sae re-parses the designation with the approval year appended (`SAE <code>:<year>`, as `DoiCode#reference` does). A `:passthrough` dataset's flavor fetcher writes its own index — mirror *that* key exactly, or the pipeline's rebuild files several records under one row and publishes the corpus short of itself |
-| `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too); each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build |
+| `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too); each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build. A `:passthrough` dataset whose flavor fetcher computes alias rows of its own (iana: a record-less registry filed onto the record-bearing document's file) snapshots the fetcher's index in `after_crawl` and answers them here — the rebuild from `data/` cannot derive them, because an alias is not a record |
 | `legacy_row_id_for(printed)` | the printed designation itself — the `index-v1` row id a record derives to. Override it where the dataset's legacy rows **decompose** the reference (w3c), so a spec reads the published file back through the adapter instead of re-deriving its shape |
 | `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency; a record the YAML parser rejects is **skipped and listed**, never fatal); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
 
@@ -138,7 +138,14 @@ end
   * **Pruning belongs to whoever deletes.** `prune: true` makes the flavor's
     fetcher delete what the run did not write (behind its own ratio guard).
     Leave `prune_unwritten` off unless the fetcher does *not* prune, or the same
-    file is deleted twice. A repository whose `crawler.rb` calls `fetch(source)`
+    file is deleted twice.
+  * **A dataset whose sources share one tree prunes once, after the last source.**
+    Declare `prune_unwritten true` for it (plateau): the pipeline then deletes what
+    the run did not write, once, after every source has run, and hands each source
+    `prune: false` — a fetcher told to prune *per source* would delete every record
+    the sources after it have not written yet. The repository's own crawler says the
+    same thing by driving one fetcher instance and calling `prune_unwritten` at the
+    end. A repository whose `crawler.rb` calls `fetch(source)`
     with **no** `prune:` declares `prune :none` — that is what makes the context
     default `--no-prune`, so the fetcher is handed the call it gets today
     (3gpp: a no-op crawl writes nothing, and a fetcher asked to prune would

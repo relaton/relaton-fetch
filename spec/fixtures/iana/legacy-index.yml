@@ -1,0 +1,13 @@
+---
+- :id: _6lowpan-parameters/_6lowpan-parameters-1
+  :file: data/_6lowpan-parameters-_6lowpan-parameters-1.yaml
+- :id: _6lowpan-parameters/critical-6lowpan-routing-header-type
+  :file: data/_6lowpan-parameters-critical-6lowpan-routing-header-type.yaml
+- :id: authentication-cryptographic-protocol-id/cryptographic-protocol-id
+  :file: data/authentication-cryptographic-protocol-id-cryptographic-protocol-id.yaml
+- :id: dns-parameters/dns-parameters-12
+  :file: data/dns-parameters-dns-parameters-12.yaml
+- :id: rpki/signed-objects
+  :file: data/rpki-signed-objects.yaml
+- :id: rpki-signed-objects
+  :file: data/rpki-signed-objects.yaml

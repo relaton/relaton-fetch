@@ -1,0 +1,30 @@
+---
+- :id:
+    _type: pubid:iana:registry
+    sub_registry: _6lowpan-parameters-1
+    number: _6lowpan-parameters
+  :file: data/_6lowpan-parameters-_6lowpan-parameters-1.yaml
+- :id:
+    _type: pubid:iana:registry
+    sub_registry: critical-6lowpan-routing-header-type
+    number: _6lowpan-parameters
+  :file: data/_6lowpan-parameters-critical-6lowpan-routing-header-type.yaml
+- :id:
+    _type: pubid:iana:registry
+    sub_registry: cryptographic-protocol-id
+    number: authentication-cryptographic-protocol-id
+  :file: data/authentication-cryptographic-protocol-id-cryptographic-protocol-id.yaml
+- :id:
+    _type: pubid:iana:registry
+    sub_registry: dns-parameters-12
+    number: dns-parameters
+  :file: data/dns-parameters-dns-parameters-12.yaml
+- :id:
+    _type: pubid:iana:registry
+    sub_registry: signed-objects
+    number: rpki
+  :file: data/rpki-signed-objects.yaml
+- :id:
+    _type: pubid:iana:registry
+    number: rpki-signed-objects
+  :file: data/rpki-signed-objects.yaml

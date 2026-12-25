@@ -1,0 +1,60 @@
+---
+id: PLATEAUHandbook0050
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: PLATEAU Guidebook
+  type: main
+source:
+- type: pdf
+  content: https://www.mlit.go.jp/plateau/file/libraries/doc/plateau_doc_0000_ver05.pdf
+docidentifier:
+- content: 'PLATEAU Handbook #00 第5.0版 本編'
+  type: PLATEAU
+  primary: true
+docnumber: 'Handbook #00 第5.0版 本編'
+date:
+- type: published
+  at: '2025-03-31'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: ja
+      script: Jpan
+      content: 国土交通省
+    - language: en
+      script: Latn
+      content: Japanese Ministry of Land, Infrastructure, Transport and Tourism
+    abbreviation:
+      content: MLIT
+edition:
+  number: '5.0'
+  content: '5.0'
+abstract:
+- language: en
+  script: Latn
+  content: Guidance on the Installation for 3D City Model
+- language: ja
+  script: Jpan
+  content: 地方自治体担当者や民間事業者等に向けた 3D都市モデル導入のためのガイダンス
+depiction:
+- scope: cover
+  image:
+  - src: https://www.mlit.go.jp//plateau/uploads/2024/04/handbook_00_img--scaled.jpg
+    mimetype: image/jpeg
+ext:
+  schema_version: v0.1.0
+  doctype:
+    content: handbook
+  flavor: plateau
+  structuredidentifier:
+  - type: Handbook
+    agency:
+    - PLATEAU
+    docnumber: '00'
+    edition: '5.0'
+  filesize: 7826340

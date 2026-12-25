@@ -1,0 +1,65 @@
+---
+id: PLATEAUTechnicalReport01
+schema_version: v1.5.6
+type: standard
+title:
+- language: ja
+  script: Jpan
+  content: 3D都市モデルを活用した太陽光発電施設の設置シミュレーション技術検証レポート
+  type: main
+source:
+- type: pdf
+  content: https://www.mlit.go.jp/plateau/file/libraries/doc/plateau_tech_doc_0001_ver01.pdf
+docidentifier:
+- content: 'PLATEAU Technical Report #01'
+  type: PLATEAU
+  primary: true
+docnumber: 'Technical Report #01'
+date:
+- type: published
+  at: '2022-03-29'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: ja
+      script: Jpan
+      content: 国土交通省
+    - language: en
+      script: Latn
+      content: Japanese Ministry of Land, Infrastructure, Transport and Tourism
+    abbreviation:
+      content: MLIT
+edition:
+  number: '1.0'
+  content: '1.0'
+abstract:
+- language: ja
+  script: Jpan
+  content: 太陽光パネル設置シミュレータ開発実証の技術資料（2021年度）
+keyword:
+- vocab:
+  - content: 2021年度
+- vocab:
+  - content: ArcGIS
+- vocab:
+  - content: シミュレーション
+depiction:
+- scope: cover
+  image:
+  - src: https://www.mlit.go.jp//plateau/uploads/2022/03/plateau_tech_doc_0001_ver01-1-scaled.jpeg
+    mimetype: image/jpeg
+ext:
+  schema_version: v0.1.0
+  doctype:
+    content: technical-report
+  subdoctype: Use Case
+  flavor: plateau
+  structuredidentifier:
+  - type: Technical Report
+    agency:
+    - PLATEAU
+    klass: Use Case
+    docnumber: '01'
+  filesize: 10267714

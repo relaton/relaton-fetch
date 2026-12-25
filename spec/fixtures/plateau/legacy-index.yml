@@ -1,0 +1,13 @@
+---
+- :id: 'PLATEAU Handbook #00 6.0 本編＋付録'
+  :file: data/plateau-handbook-00-60-with-appendix.yaml
+- :id: 'PLATEAU Handbook #00 5.0 本編'
+  :file: data/plateau-handbook-00-50-main.yaml
+- :id: 'PLATEAU Handbook #01 1.0'
+  :file: data/plateau-handbook-01-10.yaml
+- :id: 'PLATEAU Technical Report #01 1.0'
+  :file: data/plateau-technical-report-01.yaml
+- :id: 'PLATEAU Technical Report #100 1.0'
+  :file: data/plateau-technical-report-100.yaml
+- :id: 'PLATEAU Handbook #02 1.0'
+  :file: data/plateau-handbook-02-10.yaml

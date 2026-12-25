@@ -218,7 +218,11 @@ RSpec.shared_examples "a relaton-fetch passthrough adapter" do
   # `fetch(source)` with no `prune:`, and only a `--force` renewal wipes the
   # tree) declares `prune :none` and its fetcher is handed `prune: false` —
   # asking it to prune would delete the corpus on a no-op crawl.
-  let(:source_prune) { adapter_class.prune? }
+  # ... and off entirely for a dataset that declares `prune_unwritten`: the
+  # pipeline deletes what the run did not write once, after the last source, so a
+  # fetcher told to prune per source would delete the records the sources after it
+  # have not written yet (plateau's two sources share one tree).
+  let(:source_prune) { adapter_class.prune? && !adapter_class.settings[:prune_unwritten] }
 
   describe "#enumerate" do
     it "yields one synthetic record per declared source, carrying its name" do
