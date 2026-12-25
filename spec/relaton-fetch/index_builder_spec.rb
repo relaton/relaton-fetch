@@ -183,6 +183,30 @@ RSpec.describe Relaton::Fetch::IndexBuilder do
       expect { described_class.new(klass.new, other).build }
         .to raise_error(Relaton::Fetch::Errors::IndexBuildError, /cannot build index-v1.*pubid-v1/m)
     end
+
+    it "lists a record it cannot read and derives the rest, instead of failing the build" do
+      # A record with a raw control character in a title is not YAML the
+      # parser accepts (relaton-data-evs run 51732703156: two such records
+      # turned a finished crawl into a fatal index build). The record stays
+      # under data/, is left out of index-v1, and is listed.
+      write_record("ISO 9001:2015")
+      FileUtils.mkdir_p(ctx.store.dir)
+      broken = File.join(ctx.store.dir, "iso-14001-2015.yaml")
+      File.binwrite(broken, "id: iso-14001\ndocidentifier:\n- content: \"ISO 14001:\x0C2015\"\n")
+
+      builder = build
+
+      rows = YAML.safe_load_file(File.join(ctx.output_dir, "index-v1.yaml"),
+                                 permitted_classes: [Date, Symbol])
+      expect(rows.map { |row| row[:id] }).to eq(["ISO 9001:2015"])
+      expect(File.binread(broken)).to include("ISO 14001:")
+      # listed once per index that left it out
+      expect(builder.unindexed.map { |row| row["file"] }.uniq).to eq(["data/iso-14001-2015.yaml"])
+      expect(builder.unindexed.size).to eq(2)
+      expect(builder.unindexed.map { |row| row["error"] }).to all(include("control characters are not allowed"))
+      expect(ctx.telemetry.count(:records_unindexed)).to eq(2)
+      expect(log_io.string).to include("cannot read data/iso-14001-2015.yaml for index-v1")
+    end
   end
 
   describe "a dataset with no index_name" do

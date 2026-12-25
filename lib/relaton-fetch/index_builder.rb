@@ -36,8 +36,12 @@ module Relaton
       # The legacy string-id index's base name, without extension.
       V1_NAME = "index-v1"
 
-      # @return [Array<Hash>] the records whose id would not parse
-      attr_reader :unindexed
+      # @return [Array<Hash>] the records that stayed out of an index — the
+      #   ones this builder skipped, and the ones the adapter's own legacy-row
+      #   derivation could not read (both are listed in the crawl report)
+      def unindexed
+        @unindexed | ctx.telemetry.list(:unindexed)
+      end
 
       # @return [Integer] rows written to the structured index
       attr_reader :count

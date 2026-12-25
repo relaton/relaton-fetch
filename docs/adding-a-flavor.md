@@ -82,7 +82,7 @@ end
 | `index_pubid(pubid, item)` | `pubid` unchanged — **the index key of a record whose printed id omits a component the record carries.** The default is right while the printed designation says everything the record says; override it where it does not, and rebuild the key the flavor's own fetcher builds: ecma copies the `edition` field and the `volume` locality's `reference_from` onto the parsed identifier, sae re-parses the designation with the approval year appended (`SAE <code>:<year>`, as `DoiCode#reference` does). A `:passthrough` dataset's flavor fetcher writes its own index — mirror *that* key exactly, or the pipeline's rebuild files several records under one row and publishes the corpus short of itself |
 | `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too); each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build |
 | `legacy_row_id_for(printed)` | the printed designation itself — the `index-v1` row id a record derives to. Override it where the dataset's legacy rows **decompose** the reference (w3c), so a spec reads the published file back through the adapter instead of re-deriving its shape |
-| `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
+| `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency; a record the YAML parser rejects is **skipped and listed**, never fatal); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
 
 ### The three modes
 
@@ -205,6 +205,12 @@ end
   record whose primary docidentifier cannot be read raises instead of dropping
   out of the index, because a legacy index quietly one record short is the
   divergence behind metanorma/metanorma-pdfa#95.
+* The **default** `derive_v1_rows` skips a record it cannot read — a YAML file
+  the parser rejects (a raw control character in a title) — with a warning and
+  an `unindexed` entry in the report, and derives the rest: one unreadable
+  record must not turn a finished crawl into a fatal index build
+  (relaton-data-evs, run 51732703156). `complete_v1_rows` keeps the refusal
+  above for the datasets that want it.
 * `structured_index_rows(ctx)` reads back the `index-v2` the run just wrote,
   through `Relaton::Index`, and closes the pool entry again.
 * Answering `nil` **declines**: nothing is written and a committed `index-v1.yaml`
