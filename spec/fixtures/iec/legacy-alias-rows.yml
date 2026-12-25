@@ -1,11 +1,16 @@
-# The two rows relaton-data-iec's `index-v2.yaml` has always carried for one
-# consolidated CSV publication, pinned verbatim off the pre-cutover index
-# (commit bd40467, the parent of the first `relaton-fetch` crawl — 35,046 rows).
+# The rows relaton-data-iec's `index-v2.yaml` has always carried for two
+# consolidated publications, pinned verbatim off the pre-cutover index (commit
+# bd40467, the parent of the first `relaton-fetch` crawl — 35,046 rows).
 #
-# The first is the legacy alias row: the shape the designation parsed to before
-# pubid derived the `consolidates` edge from the `+AMD` chain (pubid#806). The
-# second is the row the same designation parses to today. A rebuild that keys
-# one row per record keeps the second and drops the first — 1,897 rows lost.
+# Each file owns two rows. The first is the legacy alias row: the shape the
+# designation parsed to before pubid derived the `consolidates` edge from the
+# `+AMD` chain (pubid#806). The second is the row the same designation parses to
+# today. A rebuild that keys one row per record keeps the second and drops the
+# first — 1,897 rows lost.
+#
+# The two shapes the corpus holds are both here: a VAP over a consolidated
+# edition, and a corrigendum over that VAP (where the edge sits one level
+# deeper).
 ---
 - :id:
     _type: pubid:iec:vap-identifier
@@ -50,3 +55,48 @@
     vap:
     - CSV
   :file: data/cispr-11-2015+amd1-2016+amd2-2019-csv.yaml
+- :id:
+    _type: pubid:iec:corrigendum
+    number: '1'
+    year: '2005'
+    base:
+      _type: pubid:iec:vap-identifier
+      base:
+        _type: pubid:iec:consolidated-identifier
+        identifiers:
+        - _type: pubid:iec:international-standard
+          number: '60335'
+          part: '1'
+          year: '2001'
+        - _type: pubid:iec:amendment
+          number: '1'
+          year: '2004'
+      vap:
+      - CSV
+  :file: data/iec-60335-1-2001+amd1-2004-csv-cor1-2005.yaml
+- :id:
+    _type: pubid:iec:corrigendum
+    number: '1'
+    year: '2005'
+    base:
+      _type: pubid:iec:vap-identifier
+      base:
+        _type: pubid:iec:consolidated-identifier
+        relations:
+        - type: consolidates
+          targets:
+          - _type: pubid:iec:international-standard
+            number: '60335'
+            part: '1'
+            year: '2001'
+        identifiers:
+        - _type: pubid:iec:international-standard
+          number: '60335'
+          part: '1'
+          year: '2001'
+        - _type: pubid:iec:amendment
+          number: '1'
+          year: '2004'
+      vap:
+      - CSV
+  :file: data/iec-60335-1-2001+amd1-2004-csv-cor1-2005.yaml
