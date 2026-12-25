@@ -118,9 +118,11 @@ shape, and a rewrite that is byte-identical to the child's (pinned by the spec).
 
 ## A consolidated publication owns two index rows
 
-Every publication whose designation is a VAP over a **consolidated** edition —
-`CISPR 11:2015+AMD1:2016+AMD2:2019 CSV`, 1,897 records at the 2026-12 census —
-is indexed **twice**, and always has been:
+Every publication whose designation wraps a **consolidated** edition — a VAP over
+one (`CISPR 11:2015+AMD1:2016+AMD2:2019 CSV`), or a corrigendum over that VAP
+(`IEC 60335-1:2001+AMD1:2004 CSV/COR1:2005`, where the edge sits one level
+deeper) — 1,897 records at the 2026-12 census, is indexed **twice**, and always
+has been:
 
 ```yaml
 - :id:                                     # the legacy alias row
