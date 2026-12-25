@@ -12,8 +12,8 @@ and the CLI that populate the `relaton-data-*` repositories. It depends on
 
 This gem is unreleased: `VERSION = "0.0.0"`. The porting wave is under way — the
 spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`) and the W1 pure
-wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, …), all `:passthrough`. The rest of the
-fleet follows in the inventory's wave order.
+wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`), all
+`:passthrough`. The rest of the fleet follows in the inventory's wave order.
 
 ## Commands
 

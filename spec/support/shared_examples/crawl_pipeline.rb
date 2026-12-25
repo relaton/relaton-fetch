@@ -344,19 +344,25 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
 
   # The corpus and the flags, which the adapter spec declares:
   #
-  #   let(:written_ids)          { %w[CIE 210:2014 …] }   every record's printed id
-  #   let(:unparseable_id)       { "CIE PO05 Pages 224-229" } or nil
-  #   let(:refuses_empty_corpus) { false }                 whether it aborts on none
-  #   let(:crawl_options)        { {} }
+  #   let(:written_ids)    { %w[CIE 210:2014 …] }        every record's printed id
+  #   let(:unparseable_id) { "CIE PO05 Pages 224-229" }  or nil, when none is
+  #   let(:crawl_options)  { {} }
   #
   let(:ctx) { build_context(adapter, crawl_options) }
   let(:sources) { adapter_class.settings[:sources].map(&:to_s) }
   let(:indexed_ids) { written_ids - [unparseable_id].compact }
 
-  # A declaration, so it is readable while the group is defined.
+  # Two properties of the adapter itself, read while the group is defined so
+  # that an adapter spec declares neither beside its adapter and the two cannot
+  # drift: whether it publishes a legacy index, and whether it has a corpus
+  # check of its own (jis and xsf refuse to publish an empty corpus).
   derives_v1 = described_class.is_a?(Class) &&
                described_class < Relaton::Fetch::Adapter &&
                described_class.settings[:derives_v1]
+  refuses_empty_corpus = described_class.is_a?(Class) &&
+                         described_class < Relaton::Fetch::Adapter &&
+                         described_class.instance_method(:validate_corpus).owner !=
+                         Relaton::Fetch::Adapter
 
   describe "the output repository" do
     it "writes the records the source produced under data/" do
@@ -538,10 +544,8 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
     end
   end
 
-  describe "an empty corpus" do
-    it "is refused before anything is published" do
-      skip "#{adapter_class} does not refuse an empty corpus" unless refuses_empty_corpus
-
+  if refuses_empty_corpus
+    it "refuses an empty corpus before anything is published" do
       stand_in_for(flavor_fetcher, [])
 
       expect { crawl }.to raise_error(Relaton::Fetch::Errors::ValidationError)

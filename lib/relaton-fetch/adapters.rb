@@ -32,6 +32,14 @@ module Relaton
       autoload :Etsi, "relaton-fetch/adapters/etsi"
       autoload :Ecma, "relaton-fetch/adapters/ecma"
       autoload :Jis, "relaton-fetch/adapters/jis"
+
+      # W1, batch 2: the wraps that need no derivation (nema, niso — their
+      # repositories postdate the pubid migration), a frozen legacy index
+      # (itu-r), and a dataset whose rows mix two pubid grammars (niso).
+      autoload :Xsf, "relaton-fetch/adapters/xsf"
+      autoload :ItuR, "relaton-fetch/adapters/itu_r"
+      autoload :Nema, "relaton-fetch/adapters/nema"
+      autoload :Niso, "relaton-fetch/adapters/niso"
     end
   end
 end

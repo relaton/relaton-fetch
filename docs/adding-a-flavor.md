@@ -49,6 +49,7 @@ end
 | `mode :enumerable` | `:enumerable` | `:enumerable`, `:passthrough` or `:index_only` (below) |
 | `crawl true` | `true` | `false`: no crawl at all, only `build_index` (and nothing when there is no `index_name`) |
 | `pubid_flavor :CenCenelec` | nil | the `Pubid::<Flavor>::Identifier` that parses the ids. Optional — a dataset with no identifiers declares none |
+| `pubid_class ::Pubid::Identifier` | the flavor's | the Pubid Identifier class **directly**, for a dataset whose index rows mix flavors and so publish under the base class (niso); override `parse_pubid` to pick the grammar per designation |
 | `item_class Relaton::Cen::Item` | `Relaton::<Camelized dataset>::Item` | the model `validate` round-trips through |
 | `display "CEN"` | nil | the name `relaton-fetch list` shows |
 | `source_url "https://…"` | nil | the upstream the crawler reads |
@@ -72,7 +73,8 @@ end
 | `enumerate(ctx)` | `:enumerable`: raise `NotImplementedError`; `:passthrough`: one synthetic Record per `sources` entry; `:index_only`: `[]` |
 | `fetch(record, ctx)` | `:enumerable`: wrap `record.raw[:item]`; `:passthrough`: you implement it (call the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`) |
 | `validate(doc, ctx)` | round-trip through `item_class`, check the row's designation is among the docidentifiers, parse the primary docidentifier with `pubid_flavor` (a parse miss is warned, not rejected) |
-| `validate_corpus(ctx)` | nothing — passthrough's whole-corpus check (abort on an empty/shrunken corpus) |
+| `validate_corpus(ctx)` | nothing — passthrough's whole-corpus check (abort on an empty/shrunken corpus; jis and xsf refuse to publish an empty one) |
+| `parse_pubid(printed)` | the declared pubid class's own `parse` — override it where a dataset's designations span grammars (niso) |
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, `ctx.stage "last_modified.txt"` |

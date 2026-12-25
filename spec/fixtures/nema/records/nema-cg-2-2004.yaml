@@ -1,0 +1,54 @@
+---
+id: NEMACG22004
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Powdered Graphite
+  type: title-main
+- language: en
+  script: Latn
+  content: Powdered Graphite
+  type: main
+source:
+- type: src
+  content: https://www.makeitelectric.store/us/view-details/powdered-graphite
+- type: product_id
+  content: prod_01KJARJ5GJ84CTH7681PMW9N4K
+docidentifier:
+- content: NEMA CG 2-2004
+  type: NEMA
+  primary: true
+date:
+- type: published
+  at: '2004-10-05'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: en
+      script: Latn
+      content: National Electrical Manufacturers Association
+    abbreviation:
+      content: NEMA
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: published
+size:
+  value:
+  - type: pages
+    content: '28'
+  - type: fileSize
+    content: 182 KB
+  - type: format
+    content: PDF
+ext:
+  doctype:
+    content: standard
+  flavor: nema

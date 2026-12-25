@@ -106,6 +106,15 @@ module Relaton
               raise Errors::Error, "#{klass} declares index_name #{index_name.inspect}; " \
                                    "expected an `index-vN` base name"
             end
+            # A dataset whose rows mix flavors builds its index with the base
+            # class instead of the one its flavor names (niso: `Pubid::Niso` and
+            # `Pubid::Ansi` rows in one index), so the class can be declared
+            # directly — and then it has to be an identifier class.
+            declared_class = klass.settings[:pubid_class]
+            if declared_class && !(declared_class <= ::Pubid::Identifier)
+              raise Errors::Error, "#{klass} declares pubid_class #{declared_class}; " \
+                                   "expected a Pubid::Identifier subclass"
+            end
             unless Adapter::MODES.include?(klass.settings[:mode])
               raise Errors::Error, "#{klass} declares mode #{klass.settings[:mode].inspect}; " \
                                    "expected one of #{Adapter::MODES.inspect}"

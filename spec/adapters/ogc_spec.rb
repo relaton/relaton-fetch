@@ -20,7 +20,6 @@ RSpec.describe Relaton::Fetch::Adapters::Ogc do
 
   let(:written_ids) { %w[02-112 03-064r1 08-069r2 08-127] }
   let(:unparseable_id) { nil }
-  let(:refuses_empty_corpus) { false }
   let(:crawl_options) { {} }
 
   it_behaves_like "a relaton-fetch adapter"
