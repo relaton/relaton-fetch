@@ -1,0 +1,58 @@
+---
+id: ISO138232008
+schema_version: v1.5.6
+fetched: '2026-12-10'
+type: standard
+title:
+- language: en
+  script: Latn
+  content: General principles on the design of structures for durability
+  type: title-main
+- language: en
+  script: Latn
+  content: General principles on the design of structures for durability
+  type: main
+source:
+- type: src
+  content: https://shop.bsigroup.com/products/general-principles-on-the-design-of-structures-for-durability
+docidentifier:
+- content: ISO 13823:2008
+  type: BSI
+  primary: true
+docnumber: '13823'
+date:
+- type: published
+  from: '2008-06-14'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: ISO
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: Under Review
+copyright:
+- from: '2008'
+  owner:
+  - organization:
+      name:
+      - content: ISO
+place:
+- city: London
+ext:
+  schema_version: v1.1.3
+  doctype:
+    content: standard
+  flavor: bsi
+  ics:
+  - code: 91.080.01
+    text: Structures of buildings in general
+  structuredidentifier:
+  - project_number:
+      origyr: '2008'
+      content: ISO 13823

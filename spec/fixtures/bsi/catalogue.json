@@ -1,0 +1,121 @@
+{
+  "hits": [
+    {
+      "objectID": "40367128346789", "id": 6911772983461,
+      "handle": "electrical-apparatus-for-the-detection-and-measurement-of-combustible-gases",
+      "title": "Electrical apparatus for the detection and measurement of combustible gases - General requirements and test methods",
+      "product_type": "standard", "updated_at": "2026-07-31T07:11:14.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS EN 50054:1999"], "publishedDate": "1999-06-15",
+                            "publisher": "BSI", "status": "Withdrawn",
+                            "icsCodesAlgoliaStringArray": ["13.220.50 Fire-resistance of building materials and elements"] } }
+    },
+    {
+      "objectID": "40360677540005", "id": 6911772983400,
+      "handle": "pas-24-2016-enhanced-security-performance-requirements-for-doorsets-and-windows",
+      "title": "PAS 24:2016 Enhanced security performance requirements for doorsets and windows",
+      "product_type": "standard", "updated_at": "2026-06-01T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["PAS 24:2016"], "publishedDate": "2016-05-31",
+                            "publisher": "BSI", "status": "Current",
+                            "icsCodesAlgoliaStringArray": ["13.310 Protection against crime"] } }
+    },
+    {
+      "objectID": "40360000000001", "id": 7000000000001,
+      "handle": "bs-en-iso-9001-2015-quality-management-systems-requirements",
+      "title": "Quality management systems - Requirements",
+      "product_type": "standard", "updated_at": "2026-11-20T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS EN ISO 9001:2015"], "publishedDate": "2015-09-24",
+                            "publisher": "BSI", "status": "Current",
+                            "icsCodesAlgoliaStringArray": ["03.120.10 Quality management and quality assurance"] } }
+    },
+    {
+      "objectID": "40360000000002", "id": 7000000000002,
+      "handle": "bs-5250-2016-installation-of-fired-heating-appliances-up-to-70-kw-net",
+      "title": "Installation of fired heating appliances - Specification for the installation of gas-fired boilers and circulating water heaters",
+      "product_type": "standard", "updated_at": "2025-02-10T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS 5250:2016"], "publishedDate": "2016-03-31",
+                            "publisher": "BSI", "status": "Current",
+                            "icsCodesAlgoliaStringArray": ["91.140.10 Central heating systems"] } }
+    },
+    {
+      "objectID": "40360000000003", "id": 7000000000003,
+      "handle": "dd-8458-1-2020-buildings-for-healthcare-management-and-operation",
+      "title": "Buildings for healthcare - Management and operation",
+      "product_type": "standard", "updated_at": "2025-11-01T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["DD 8458-1:2020"], "publishedDate": "2020-06-30",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": [] } }
+    },
+    {
+      "objectID": "40360000000004", "id": 7000000000004,
+      "handle": "bs-en-60598-2-20-2015-a11-2018-luminaires-part-2-20-particular-requirements",
+      "title": "Luminaires - Part 2-20: Particular requirements - Lighting chains",
+      "product_type": "standard", "updated_at": "2026-01-10T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS EN 60598-2-20:2015+A11:2018"], "publishedDate": "2018-09-19",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": [] } }
+    },
+    {
+      "objectID": "40360000000005", "id": 7000000000005,
+      "handle": "bs-iso-9001-2015-quality-management-systems-requirements-1",
+      "title": "Quality management systems - Requirements",
+      "product_type": "standard", "updated_at": "2024-05-14T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS ISO 9001:2015"], "publishedDate": "2015-09-24",
+                            "publisher": "BSI", "status": "Current",
+                            "icsCodesAlgoliaStringArray": ["03.120.10 Quality management and quality assurance"] } }
+    },
+    {
+      "objectID": "40360000000006", "id": 7000000000006,
+      "handle": "bs-7671-2018-a1-2020-requirements-for-electrical-installations",
+      "title": "Requirements for Electrical Installations - IET Wiring Regulations",
+      "product_type": "standard", "updated_at": "2026-09-01T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS 7671:2018+A1:2020 (A5 LAMINATED)"], "publishedDate": "2020-09-30",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": [] } }
+    },
+    {
+      "objectID": "40360000000007", "id": 7000000000007,
+      "handle": "bs-5839-6-2019-fire-detection-and-fire-alarm-systems-for-buildings",
+      "title": "Fire detection and fire alarm systems for buildings - Part 6: Code of practice for the design, installation, commissioning and maintenance of fire detection and fire alarm systems in domestic premises",
+      "product_type": "standard", "updated_at": "2023-08-20T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS 5839-6:2019 LOOSELEAF"], "publishedDate": "2019-04-30",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": ["13.220.20 Fire protection"] } }
+    },
+    {
+      "objectID": "40360000000008", "id": 7000000000008,
+      "handle": "bs-en-61000-3-2-2014-electromagnetic-compatibility-limits",
+      "title": "Electromagnetic compatibility (EMC) - Part 3-2: Limits - Limits for harmonic current emissions",
+      "product_type": "standard", "updated_at": "2026-04-04T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS EN 61000-3-2:2014 - TC"], "publishedDate": "2014-05-31",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": ["33.100.10 Emission"] } }
+    },
+    {
+      "objectID": "40360000000009", "id": 7000000000009,
+      "handle": "bs-381c-set-1996-r2002",
+      "title": "Specification for colours for identification, coding and special purposes",
+      "product_type": "standard", "updated_at": "2026-12-16T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS 381C SET:1996 (R2002)"], "publishedDate": "1996-12-15",
+                            "publisher": "BSI", "status": "Confirmed", "icsCodesAlgoliaStringArray": [] } }
+    },
+    {
+      "objectID": "40360000000010", "id": 7000000000010,
+      "handle": "bs-en-13670-2009-execution-of-concrete-structures",
+      "title": "Execution of concrete structures",
+      "product_type": "standard", "updated_at": "2022-01-31T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS EN 13670:2009"], "publishedDate": "2009-12-01",
+                            "publisher": "BSI", "status": "Superseded", "icsCodesAlgoliaStringArray": ["91.080.40 Concrete structures"] } }
+    },
+    {
+      "objectID": "40360000000011", "id": 7000000000011,
+      "handle": "flex-8670-2019-assessment-and-qualification-of-structures",
+      "title": "BSI Flex 8670 - Assessment and qualification of structures",
+      "product_type": "standard", "updated_at": "2021-07-07T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BSI Flex 8670:2019"], "publishedDate": "2019-11-29",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": [] } }
+    },
+    {
+      "objectID": "40360000000012", "id": 7000000000012,
+      "handle": "bs-en-1993-1-1-2022-eurocode-3-design-of-steel-structures",
+      "title": "Eurocode 3 - Design of steel structures - Part 1-1: General rules and rules for buildings",
+      "product_type": "standard", "updated_at": "2026-10-15T00:00:00.000Z",
+      "meta": { "global": { "primaryDesignator": ["BS EN 1993-1-1:2022"], "publishedDate": "not-a-date",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": ["91.010.01 Construction industry in general"] } }
+    }
+  ]
+}
