@@ -600,6 +600,13 @@ module Relaton
       # `derives_v1` is on; the default reads each stored record's own primary
       # docidentifier, so the v1 index never depends on pubid.
       #
+      # Answering `nil` **declines**: no `index-v1` is written and a committed
+      # one is left untouched — the shape a dataset whose v1 is derived from
+      # something the run may not have produced wants (ecma derives it from the
+      # `index-v2` the fetch just wrote). A dataset that must *fail* instead of
+      # publishing a short legacy index raises here, or refuses the corpus in
+      # {#validate_corpus} (jis, xsf).
+      #
       # A dataset that needs pubid **v1** to render those ids cannot load it
       # here — its constants collide with the v2 ones already loaded. It spawns
       # a child process instead:
@@ -610,7 +617,7 @@ module Relaton
       #   end
       #
       # @param ctx [Context]
-      # @return [Enumerable<Array(String, String)>]
+      # @return [Enumerable<Array(String, String)>, nil] nil to decline
       #
       def derive_v1_rows(ctx)
         ctx.store.paths.filter_map do |path|
@@ -676,6 +683,17 @@ module Relaton
       def passthrough(records, ctx)
         records.each do |record|
           ctx.telemetry.increment(:records_seen)
+          # Said before the dry-run check on purpose: "which sources, into which
+          # directory, with which options" is exactly what a dry run is for.
+          ctx.logger.info { "source #{record.printed_id}: fetching in bulk " \
+                            "(prune: #{ctx.options.prune}, " \
+                            "output: #{ctx.fetch_opts(record.raw['output_subdir'])[:output]})" }
+          # `--dry-run` writes nothing at all — and a passthrough source writes
+          # its whole tree itself, because the flavor's fetcher has no dry-run
+          # of its own. Not running it is the only way to keep that promise, so
+          # a dry run answers the line above and stops.
+          next if ctx.options.dry_run
+
           before = ctx.store.snapshot
           begin
             fetch(record, ctx)
@@ -691,7 +709,8 @@ module Relaton
             ctx.telemetry.warn("failed source #{record.printed_id}: #{ctx.mask(e.message)}")
           end
         end
-        validate_corpus(ctx)
+        # A dry run produced no corpus, so there is none to validate.
+        validate_corpus(ctx) unless ctx.options.dry_run
         prune_unwritten(ctx)
       end
 

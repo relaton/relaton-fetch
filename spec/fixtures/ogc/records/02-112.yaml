@@ -1,0 +1,65 @@
+---
+id: '02112'
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Topic 12
+  type: title-intro
+- language: en
+  script: Latn
+  content: The OpenGIS Service Architecture
+  type: title-main
+- language: en
+  script: Latn
+  content: Topic 12 - The OpenGIS Service Architecture
+  type: main
+source:
+- type: html
+  content: https://docs.ogc.org/as/02-112/02-112/pdf
+docidentifier:
+- content: 02-112
+  type: OGC
+  primary: true
+date:
+- type: published
+  at: '2001-09-14'
+contributor:
+- role:
+  - type: author
+  person:
+    name:
+      completename:
+        content: ISO
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: Open Geospatial Consortium
+    subdivision:
+    - name:
+      - content: technical
+      type: technical-committee
+    abbreviation:
+      content: OGC
+language:
+- en
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+  content: Same as ISO 19119
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: abstract-specification-topic
+  flavor: ogc

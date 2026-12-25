@@ -13,19 +13,13 @@
 # real documents from the adapter's own fixture corpus. There are no doubles: a
 # contract spec that mocks the adapter proves nothing about the adapter.
 #
+# The group is every adapter's entry point, and the *declarations* it asserts
+# are the same in every mode. The step contract is not: which one applies is a
+# property of the adapter's mode, so it is decided once here — from the class
+# under spec — and an adapter spec includes exactly this one group.
+#
 RSpec.shared_examples "a relaton-fetch adapter" do
   let(:adapter) { adapter_class.new }
-
-  # A document as the pipeline hands it to #validate: fetched, named, and
-  # carrying the designation its catalogue row named.
-  let(:document) do
-    record = fetchable_records.first
-    doc = adapter.fetch(record, ctx)
-    doc.file_name ||= adapter.file_name_for(doc)
-    doc.provenance = { "record_id" => record.printed_id, "run_id" => ctx.run_id }
-                      .merge(doc.provenance || {})
-    doc
-  end
 
   it "declares a well-formed dataset slug" do
     expect(adapter_class.settings[:dataset]).to match(/\A[a-z0-9-]+\z/)
@@ -55,6 +49,34 @@ RSpec.shared_examples "a relaton-fetch adapter" do
 
   it "is registered under its dataset slug" do
     expect(Relaton::Fetch::Registry[adapter_class.settings[:dataset]]).to be(adapter_class)
+  end
+
+  # A passthrough adapter has no per-record `fetch` to round-trip and names no
+  # file of its own (the flavor's fetcher does both), so its step contract is
+  # the passthrough one: the source it hands over, the options it passes, and
+  # what lands in the output repository.
+  if described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
+     described_class.passthrough?
+    it_behaves_like "a relaton-fetch passthrough adapter"
+  else
+    it_behaves_like "a relaton-fetch enumerable adapter"
+  end
+end
+
+#
+# The step contract of an `:enumerable` adapter: one document per record, named
+# by the adapter and validated before it is stored.
+#
+RSpec.shared_examples "a relaton-fetch enumerable adapter" do
+  # A document as the pipeline hands it to #validate: fetched, named, and
+  # carrying the designation its catalogue row named.
+  let(:document) do
+    record = fetchable_records.first
+    doc = adapter.fetch(record, ctx)
+    doc.file_name ||= adapter.file_name_for(doc)
+    doc.provenance = { "record_id" => record.printed_id, "run_id" => ctx.run_id }
+                      .merge(doc.provenance || {})
+    doc
   end
 
   describe "#enumerate" do
@@ -155,6 +177,74 @@ RSpec.shared_examples "a relaton-fetch adapter" do
 
       expect(adapter.validate(doc, ctx)).to be(true)
       expect(log_io.string).to include(unparseable.printed_id)
+    end
+  end
+end
+
+#
+# The step contract of a `:passthrough` adapter: it enumerates its declared
+# sources, and its one job is the call it makes for each — the source string,
+# the options, and the records the flavor's fetcher then writes into `data/`.
+#
+RSpec.shared_examples "a relaton-fetch passthrough adapter" do
+  include_context "a passthrough source"
+
+  let(:ctx) { build_context(adapter) }
+
+  describe "#enumerate" do
+    it "yields one synthetic record per declared source, carrying its name" do
+      records = adapter.enumerate(ctx)
+
+      expect(records.map(&:printed_id)).to eq(adapter_class.settings[:sources].map(&:to_s))
+      records.each do |record|
+        expect(record).to be_a(Relaton::Fetch::Record)
+        expect(record.raw).to include("source" => record.printed_id)
+        expect(record.url).to eq(adapter_class.settings[:source_url])
+      end
+    end
+  end
+
+  describe "#fetch" do
+    let(:record) { adapter.enumerate(ctx).first }
+
+    it "hands the flavor's fetcher the record's source" do
+      adapter.fetch(record, ctx)
+
+      expect(source_calls.size).to eq(1)
+      expect(source_calls.first.source).to eq(record.raw["source"])
+    end
+
+    it "hands it today's options: prune, the record format, and data/ as the output" do
+      adapter.fetch(record, ctx)
+
+      expect(source_calls.first.opts).to include(prune: true, format: "yaml")
+      expect(source_calls.first.output).to eq(File.join(output_root, "data"))
+    end
+
+    it "hands it no uniform flag a flavor fetcher does not take" do
+      adapter.fetch(record, ctx)
+
+      # `Relaton::Core::DataFetcher.fetch` takes `output:`, `format:`, `prune:`
+      # and `digest_ledger:`; an unknown keyword raises. `--force` and `--limit`
+      # are the pipeline's, and in this mode `--limit` bounds the sources.
+      expect(source_calls.first.opts).not_to include(:force)
+      expect(source_calls.first.opts).not_to include(:limit)
+    end
+
+    it "writes the source's records into data/, and nothing beside them" do
+      adapter.fetch(record, ctx)
+
+      expect(Dir.children(output_root)).to eq(["data"])
+      expect(Dir.children(ctx.store.dir).sort)
+        .to eq(source_records.map { |path| File.basename(path) }.sort)
+    end
+
+    it "follows --no-prune through to the fetcher" do
+      ctx.options.prune = false
+
+      adapter.fetch(record, ctx)
+
+      expect(source_calls.first.opts).to include(prune: false)
     end
   end
 end

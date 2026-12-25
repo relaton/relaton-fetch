@@ -16,9 +16,13 @@ An adapter page records:
 | adapter | dataset | mode | page |
 |---|---|---|---|
 | `Adapters::Reference` | `reference` (spec-only) | `:enumerable` | [reference.md](reference.md) |
+| `Adapters::Cie` | `cie` | `:passthrough` | [cie.md](cie.md) |
+| `Adapters::Ogc` | `ogc` | `:passthrough` | [ogc.md](ogc.md) |
 
-No real dataset adapter has been ported yet: the porting wave follows this
-scaffold. When one lands, its page goes here and its row joins the table.
+The porting wave adds one row and one page per dataset; the batch order and what
+each adapter has to express are in the fleet inventory's wave plan (W0 = the two
+pilots above, W1 = the pure wraps, then the ports, then the adapters that need
+`prepare`, secrets or a pubid-v1 child process).
 
 Datasets that are **not** hosted here are stated in
 [../data-repo-contract.md](../data-repo-contract.md) ("Not hosted here"):

@@ -115,7 +115,7 @@ is link:docs/adding-a-flavor.md[adding a flavor].
 * link:docs/adding-a-flavor.md[Adding a flavor] — the checklist and the worked example
 * link:docs/data-repo-contract.md[The data-repo contract] — layout, index naming, provenance/report/manifest schemas, ownership
 * link:docs/cli.md[The CLI] — every command and flag
-* link:docs/adapters/README.md[Adapters] — the per-dataset notes (the spec-only reference adapter is the one shipped today)
+* link:docs/adapters/README.md[Adapters] — the per-dataset notes: the shipped adapters, the upstream each one reads, and its quirks
 * link:CLAUDE.md[CLAUDE.md] — the invariants this repository is held to
 
 == Licence

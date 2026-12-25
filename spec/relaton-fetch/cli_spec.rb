@@ -85,6 +85,26 @@ RSpec.describe Relaton::Fetch::CLI do
       end.to output(/crawled reference/).to_stdout
       expect(Dir[File.join(output_root, "index-v*")]).to be_empty
     end
+
+    it "reports a passthrough crawl in the units that mode counts" do
+      # A passthrough source writes its own tree, so "records written" is not
+      # what it did: the workflow log has to read files and sources.
+      ctx = build_context(SpecAdapters::Bulk.new)
+      SpecAdapters::Bulk.new.run(ctx)
+
+      line = described_class.new([], {}, {}).report_line(ctx, ctx.telemetry)
+
+      expect(line).to eq("crawled bulk: 2 files written by 2 of 2 source(s), " \
+                         "0 failed, 0 unindexed")
+    end
+
+    it "marks a dry run" do
+      ctx = build_context(SpecAdapters::Bulk.new, dry_run: true)
+      SpecAdapters::Bulk.new.run(ctx)
+
+      expect(described_class.new([], {}, {}).report_line(ctx, ctx.telemetry))
+        .to end_with("(dry run)")
+    end
   end
 
   describe "positionals" do

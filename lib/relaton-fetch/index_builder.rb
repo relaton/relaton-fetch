@@ -94,14 +94,36 @@ module Relaton
       end
 
       # The legacy string-id index, from the rows the adapter derives.
+      #
+      # A derivation that answers `nil` **declines**, and nothing is written:
+      # that is how three data repositories' own helpers already behave (ecma
+      # derives v1 from the v2 the fetch just wrote and declines when there is
+      # none; jis and xsf decline on an empty corpus), and it exists so a
+      # failed crawl cannot replace a published `index-v1.yaml` with an empty
+      # one. An adapter that wants the run to *fail* instead says so in
+      # `validate_corpus`.
+      #
+      # @return [String, nil] the yaml path written, nil when the adapter
+      #   declined
+      # @raise [Errors::IndexBuildError] the derivation or the write failed
+      #
       def build_v1
+        rows = adapter.derive_v1_rows(ctx)
+        if rows.nil?
+          ctx.telemetry.warn("#{V1_NAME} not written: #{adapter.class} declined " \
+                             "to derive it, so a committed copy is left untouched")
+          return nil
+        end
+
         path = File.join(ctx.output_dir, "#{V1_NAME}.yaml")
         index = Relaton::Index.find_or_create(adapter.dataset, file: path)
         index.remove_all
-        adapter.derive_v1_rows(ctx).each { |printed, file| index.add_or_update(printed, file) }
+        rows.each { |printed, file| index.add_or_update(printed, file) }
         index.save
         close(index)
         zip(path)
+      rescue Errors::IndexBuildError
+        raise
       rescue StandardError => e
         raise Errors::IndexBuildError, "cannot build #{V1_NAME}: #{e.message}"
       end

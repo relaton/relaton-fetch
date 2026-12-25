@@ -38,6 +38,11 @@ module Relaton
       DEFAULT_WORKERS = 4
       DEFAULT_DELAY = 0.5
 
+      # The record format a data repository publishes: one Relaton record per
+      # YAML file under `data/`. Named because {#fetch_opts} passes it to every
+      # flavor fetcher, and a data repository's whole contract is YAML.
+      RECORD_FORMAT = "yaml"
+
       # Every uniform flag the CLI accepts, in one place. An adapter's own
       # options (`extra_options`) arrive in `extra`, keyed by the declared
       # name — the pipeline never reads them, only the adapter does.
@@ -337,18 +342,32 @@ module Relaton
 
       #
       # The keyword arguments a passthrough adapter hands the flavor's
-      # `DataFetcher.fetch(source, **opts)`: the uniform flags the fetchers
-      # already take, plus the adapter's own.
+      # `DataFetcher.fetch(source, **opts)` — and nothing else, because that is
+      # the whole API every WRAP adapter wraps (`Relaton::Core::DataFetcher.fetch`
+      # takes `output:`, `format:`, `prune:` and `digest_ledger:`, and an
+      # unknown keyword raises):
       #
+      #   prune    whether the fetcher keeps the existing tree and deletes what
+      #            this run did not write, behind its own 90% ratio guard — what
+      #            a data repository's `fetch(prune: true)` does today
+      #   output   the directory the records go into: `<root>/data`, never the
+      #            repository root (the fetcher writes `<output>/<file>.yaml`)
+      #   format   "yaml" — one Relaton record per file
+      #
+      # plus the adapter's own `extra_options`, for a flavor fetcher that takes
+      # more of its own. `--force` and `--limit` are deliberately **absent**: no
+      # flavor fetcher takes either, `--limit` bounds the *sources* in this
+      # mode, and a bounded crawl must never be faked by truncating `data/`
+      # after the fact.
+      #
+      # @param output_subdir [String, nil] a source's own subdirectory, as its
+      #   `sources` entry declares it (`{ "projects" => "data/projects" }`)
       # @return [Hash{Symbol => Object}]
       #
-      def fetch_opts
-        {
-          prune: options.prune,
-          force: options.force,
-          limit: options.limit,
-          output: output_dir,
-        }.merge((options.extra || {}).transform_keys(&:to_sym))
+      def fetch_opts(output_subdir = nil)
+        output = output_subdir ? File.join(output_dir, output_subdir) : store.dir
+        { prune: options.prune, output: output, format: RECORD_FORMAT }
+          .merge((options.extra || {}).transform_keys(&:to_sym))
       end
 
       # The index name this run publishes: the adapter's declaration, unless

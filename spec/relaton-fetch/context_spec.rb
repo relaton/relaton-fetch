@@ -143,11 +143,42 @@ RSpec.describe Relaton::Fetch::Context do
   end
 
   describe "#fetch_opts" do
-    it "carries the uniform flags a passthrough fetcher takes, plus the extra options" do
-      ctx = described_class.build(adapter, output: output_root, limit: 5, force: true,
-                                          extra: { "types" => "EN" })
+    it "carries what a flavor fetcher takes, and the extra options" do
+      ctx = described_class.build(adapter, output: output_root, extra: { "types" => "EN" })
 
-      expect(ctx.fetch_opts).to include(prune: true, force: true, limit: 5, types: "EN")
+      expect(ctx.fetch_opts).to eq(
+        prune: true, format: "yaml", output: File.join(File.expand_path(output_root), "data"),
+        types: "EN",
+      )
+    end
+
+    it "names data/ as the output, never the repository root" do
+      ctx = described_class.build(adapter, output: output_root)
+
+      expect(ctx.fetch_opts[:output]).to eq(File.join(File.expand_path(output_root), "data"))
+    end
+
+    it "follows a source's own subdirectory" do
+      ctx = described_class.build(adapter, output: output_root)
+
+      expect(ctx.fetch_opts("data/projects")[:output])
+        .to eq(File.join(File.expand_path(output_root), "data", "projects"))
+    end
+
+    it "carries no uniform flag a flavor fetcher does not take" do
+      # `Relaton::Core::DataFetcher.fetch` raises on an unknown keyword, so
+      # `--force` and `--limit` must stop at the pipeline: in this mode `--limit`
+      # bounds the sources, and neither reaches the flavor's crawl.
+      ctx = described_class.build(adapter, output: output_root, limit: 5, force: true)
+
+      expect(ctx.fetch_opts).not_to include(:force)
+      expect(ctx.fetch_opts).not_to include(:limit)
+    end
+
+    it "follows --no-prune" do
+      ctx = described_class.build(adapter, output: output_root, prune: false)
+
+      expect(ctx.fetch_opts[:prune]).to be(false)
     end
   end
 

@@ -1,0 +1,51 @@
+---
+id: CIEx0061991
+schema_version: v1.5.6
+type: standard
+title:
+- content: CIE x006-1991
+  type: title-main
+- content: CIE x006-1991
+  type: main
+source:
+- type: src
+  content: https://store.accuristech.com/standards/cie-x006-1991?product_id=1210090
+docidentifier:
+- content: CIE x006-1991
+  type: CIE
+  primary: true
+docnumber: x006-1991
+date:
+- type: published
+  at: '1991-01-01'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: cie.co.at
+    name:
+    - content: Commission Internationale de L'Eclairage
+    abbreviation:
+      content: CIE
+language:
+- en
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+  content: |-
+    The volume contains on 15 pages the abstracts of five papers giving an overview on
+
+    • Mesopic Photometry
+    • Indoor Lighting
+    •Tunnel Lighting and
+    •Automobile Lighting
+
+    in Japan.
+ext:
+  schema_version: v1.0.0
+  doctype:
+    content: document
+  flavor: cie

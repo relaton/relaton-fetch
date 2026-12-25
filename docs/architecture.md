@@ -128,13 +128,25 @@ provenance.json, crawl-report.json, .relaton-fetch-stage.txt
 | `:passthrough` | one synthetic `Record` per declared `sources` entry | calls the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`; the fetcher writes `data/` itself | from the filesystem: the `data/` snapshot before and after each source; `validate_corpus(ctx)` afterwards |
 | `:index_only` | nothing, by design | never called | the index build over what `data/` already holds |
 
+`ctx.fetch_opts` is exactly what `Relaton::Core::DataFetcher.fetch` takes —
+`{ prune:, output:, format: "yaml" }`, with `output:` the `data/` directory —
+plus the adapter's own `extra_options`. `--force` and `--limit` stop at the
+pipeline: no flavor fetcher takes them, and in this mode `--limit` bounds the
+*sources*.
+
 `crawl false` goes further: neither `prepare`, `enumerate` nor `after_crawl`
 runs — the run is only an index build (or nothing at all when the adapter also
 declares no `index_name`).
 
 A passthrough source that raises is counted and listed; the next source still
 runs. `prune_unwritten true` deletes the `data/` files this run did not write
-(mtime older than `ctx.started_at`), under the same guard policy as pruning.
+(mtime older than `ctx.started_at`), under the same guard policy as pruning —
+leave it off when the flavor's fetcher prunes itself, or the same file is deleted
+twice.
+
+`--dry-run` runs no passthrough source at all: it writes its whole tree itself
+and no flavor fetcher has a dry-run of its own, so the pipeline logs each source
+with its prune state and output directory, counts it, and stops.
 
 ### Pruning
 

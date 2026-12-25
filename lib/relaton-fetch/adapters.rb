@@ -18,6 +18,12 @@ module Relaton
       # whole pipeline with no network. Spec-only — `relaton-fetch list`
       # hides it unless `--all` is given.
       autoload :Reference, "relaton-fetch/adapters/reference"
+
+      # The W0 pilots: the smallest possible wrapped datasets — one bulk
+      # `DataFetcher.fetch(prune: true)` each — with OGC also exercising the
+      # derived legacy index.
+      autoload :Cie, "relaton-fetch/adapters/cie"
+      autoload :Ogc, "relaton-fetch/adapters/ogc"
     end
   end
 end
