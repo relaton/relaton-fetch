@@ -79,6 +79,7 @@ end
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
 | `after_crawl(ctx)` | nothing — close a session, merge a static tree, stage a cursor file |
+| `index_paths(ctx)` | `ctx.store.paths` — the records the index is built over, in the order they are indexed. Override it where the dataset publishes a **curated static tree** beside its crawled records (jcgm's `static/**`, nist's two dataset-level records, ietf's records for documents no source carries): the index is rebuilt from scratch *after* `after_crawl`, so merging such a tree into a pooled index would be undone by the rebuild. Order is load-bearing where a static and a crawled record can name one document — `add_or_update` replaces the row of an equal key, so the record that must win is indexed last |
 | `index_pubid(pubid, item)` | `pubid` unchanged — **the index key of a record whose printed id omits a component the record carries.** The default is right while the printed designation says everything the record says; override it where it does not, and rebuild the key the flavor's own fetcher builds: ecma copies the `edition` field and the `volume` locality's `reference_from` onto the parsed identifier, sae re-parses the designation with the approval year appended (`SAE <code>:<year>`, as `DoiCode#reference` does). A `:passthrough` dataset's flavor fetcher writes its own index — mirror *that* key exactly, or the pipeline's rebuild files several records under one row and publishes the corpus short of itself |
 | `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too); each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build |
 | `legacy_row_id_for(printed)` | the printed designation itself — the `index-v1` row id a record derives to. Override it where the dataset's legacy rows **decompose** the reference (w3c), so a spec reads the published file back through the adapter instead of re-deriving its shape |
@@ -217,6 +218,11 @@ end
   above for the datasets that want it.
 * `structured_index_rows(ctx)` reads back the `index-v2` the run just wrote,
   through `Relaton::Index`, and closes the pool entry again.
+* A dataset whose published index is **named** `index-v1` (jcgm — a flavor that
+  never had a v1/v2 split) declares `index_name "index-v1"` and leaves
+  `derives_v1 false`: the file holds structured pubid rows, every run rewrites it,
+  and there is no legacy sibling. Declaring `derives_v1 true` there would derive a
+  legacy index over the dataset's own structured one.
 * Answering `nil` **declines**: nothing is written and a committed `index-v1.yaml`
   is left untouched. A dataset that must fail instead refuses the corpus in
   `validate_corpus` (jis) or raises here (ogc, etsi).
@@ -255,6 +261,20 @@ end
 
 `run_subprocess` runs under `Bundler.with_unbundled_env` with `BUNDLE_GEMFILE`
 pointing at the child Gemfile (iho carries a second Gemfile for exactly this).
+
+The child that carries the pubid-v1 dependency set stays in the **data
+repository**, and the adapter declares its name — this gem must never load pubid
+v1, not even in a spec. Two consequences a spec has to plan for:
+
+* the child is stood in for by a **real process** the spec writes into the output
+  root, reproducing what the repository's script publishes for the fixture corpus
+  (`ccsds` copies the pinned `spec/fixtures/ccsds/index-v1.yaml` into place), so the
+  subprocess path, the working directory and the read-back all run for real;
+* the legacy row ids **cannot be derived in-process**, so the shared example's
+  `expected_legacy_row_ids` is answered from the pinned published rows instead of
+  through `#legacy_row_id_for` (override the helper inside the
+  `it_behaves_like "a relaton-fetch crawl pipeline"` block, after the group is
+  included, and say why).
 
 ## 2. One `autoload` line in `lib/relaton-fetch/adapters.rb`
 

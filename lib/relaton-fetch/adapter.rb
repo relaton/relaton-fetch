@@ -82,6 +82,8 @@ module Relaton
     #   file_name_for(doc)     default: a stable slug of the printed id
     #   before_write(doc,ctx)  last look at a document before it is stored
     #   after_crawl(ctx)       close sessions, merge a static tree, stage a file
+    #   index_paths(ctx)       the records the index is built over: data/, plus a
+    #                          curated static tree where the dataset keeps one
     #   index_pubid(pubid,item) the index key of a record, from its parsed
     #                          printed id (default: that id, unchanged)
     #   derive_v1_rows(ctx)    -> [[printed id, file]] for the legacy index
@@ -646,6 +648,31 @@ module Relaton
       # @param ctx [Context]
       # @return [void]
       def after_crawl(ctx); end
+
+      #
+      # The record paths the index is built over, in the order they are indexed.
+      #
+      # The default is every record under `data/`. A dataset that publishes a
+      # **curated static tree** beside its crawled records overrides it to name
+      # those records too: jcgm indexes its hand-maintained guides
+      # (`static/**`), nist two dataset-level records (`static/*.yaml`), ietf the
+      # records for documents no upstream source carries any more. Their
+      # repositories' own crawlers merged such a tree into the pooled index
+      # after the fetch; here the index is rebuilt from scratch *after*
+      # {#after_crawl}, so the tree has to be named where the build reads its
+      # paths — merging into a pooled index would be undone by the rebuild.
+      #
+      # Order is load-bearing for a dataset whose static and crawled records can
+      # name one document: the index replaces the row of an equal key, so the
+      # record that must win is indexed last (ietf's crawled record wins over its
+      # hand-written copy).
+      #
+      # @param ctx [Context]
+      # @return [Array<String>] absolute record paths
+      #
+      def index_paths(ctx)
+        ctx.store.paths
+      end
 
       #
       # The legacy string-id rows (`index-v1`) this dataset publishes beside

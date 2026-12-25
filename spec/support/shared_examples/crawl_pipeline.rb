@@ -481,8 +481,8 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
 
       staged = File.readlines(File.join(output_root, ".relaton-fetch-stage.txt"))
                    .map(&:strip)
-      expect(staged).to include("index-v2.yaml", "index-v2.zip", "provenance.json",
-                                "crawl-report.json")
+      expect(staged).to include("#{adapter.index_name}.yaml", "#{adapter.index_name}.zip",
+                                "provenance.json", "crawl-report.json")
       expect(staged).to include(*data_files.map { |p| p.delete_prefix("#{output_root}/") })
     end
 
@@ -539,7 +539,7 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
       expect(File.exist?(File.join(output_root, "data", "#{slug}.yaml"))).to be(true)
     end
 
-    # Exactly one of these two applies, and which one is a declaration — so it
+    # Exactly one of these three applies, and which one is a declaration — so it
     # is decided here rather than skipped per adapter.
     if derives_v1
       it "derives the legacy index, one row per record's printed designation" do
@@ -549,6 +549,27 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
                                    permitted_classes: [Date, Symbol])
         expect(rows.map { |row| legacy_row_id_of(row) }).to contain_exactly(*expected_legacy_row_ids)
         expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(true)
+      end
+    elsif described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
+          described_class.settings[:index_name] == Relaton::Fetch::IndexBuilder::V1_NAME
+      it "publishes its structured index AS index-v1, and no legacy sibling" do
+        crawl
+
+        # A flavor that never had a v1/v2 split (jcgm) names its one index
+        # `index-v1`: the file holds structured pubid rows, it is rewritten by
+        # every run, and there is no second file beside it. Declaring
+        # `derives_v1 true` here would make the pipeline derive a legacy index
+        # over its own structured one.
+        rows = YAML.safe_load_file(File.join(output_root, "index-v1.yaml"),
+                                   permitted_classes: [Date, Symbol])
+        expect(rows.size).to eq(indexed_ids.size)
+        rows.each do |row|
+          expect(row[:id]).to be_a(Hash)
+          expect(row[:id]["_type"].to_s).to start_with("pubid:")
+          expect(row[:file]).to start_with("data/")
+        end
+        expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(true)
+        expect(Dir[File.join(output_root, "index-v2.*")]).to be_empty
       end
     else
       it "leaves a committed index-v1 untouched, because it derives none" do

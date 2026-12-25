@@ -1,0 +1,63 @@
+---
+id: CCSDS1000G1
+schema_version: v1.5.6
+title:
+- language: en
+  script: Latn
+  content: Telemetry Summary of Concept and Rationale
+source:
+- type: src
+  content: https://ccsds.org/publications/ccsdsallpubs/entry/3537/
+- type: pdf
+  content: https://ccsds.org/wp-content/uploads/gravity_forms/5-448e85c647331d9cbaf66c096458bdd5/2025/03//100x0g1s.pdf
+docidentifier:
+- content: CCSDS 100.0-G-1
+  type: CCSDS
+  primary: true
+date:
+- type: published
+  at: 1987-12
+contributor:
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: CCSDS
+    subdivision:
+    - name:
+      - content: None
+      type: technical-committee
+edition:
+  content: '1'
+abstract:
+- language: en
+  script: Latn
+  content: "<p>This Report presents the conceptual framework and rationale for the
+    CCSDS Telemetry System. It provides background information supporting the two
+    CCSDS technical Recommendations for Telemetry, Telemetry Channel Coding and Packet
+    Telemetry.</p>\n"
+status:
+  stage:
+    content: withdrawn
+relation:
+- type: hasSuccessor
+  bibitem:
+    formattedref:
+      content: CCSDS 100.0-G-1-S
+    docidentifier:
+    - content: CCSDS 100.0-G-1-S
+      type: CCSDS
+      primary: true
+- type: updatedBy
+  bibitem:
+    formattedref:
+      content: CCSDS 100.0-G-1-S
+    docidentifier:
+    - content: CCSDS 100.0-G-1-S
+      type: CCSDS
+      primary: true
+ext:
+  doctype:
+    content: report

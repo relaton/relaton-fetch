@@ -1,0 +1,61 @@
+---
+id: CCSDSA000Y9
+schema_version: v1.5.6
+title:
+- language: en
+  script: Latn
+  content: Procedures Manual for the Consultative Committee for Space Data Systems
+source:
+- type: src
+  content: https://ccsds.org/publications/ccsdsallpubs/entry/3808/
+- type: pdf
+  content: https://ccsds.org/wp-content/uploads/gravity_forms/5-448e85c647331d9cbaf66c096458bdd5/2025/03//A00x0y9s.pdf
+docidentifier:
+- content: CCSDS A00.0-Y-9
+  type: CCSDS
+  primary: true
+date:
+- type: published
+  at: 2003-11
+contributor:
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: CCSDS
+    subdivision:
+    - name:
+      - content: None
+      type: technical-committee
+edition:
+  content: '9'
+abstract:
+- language: en
+  script: Latn
+  content: "<p>The CCSDS Procedures Manual specifies the procedures to be followed
+    by CCSDS participants in carrying out the business of the CCSDS. The current revision
+    reflects organizational and procedural changes brought about by adoption of Proposal
+    for Restructuring the CCSDS Organization and Processes, CCSDS A02.1-Y-1, April
+    2003.</p>\n"
+status:
+  stage:
+    content: withdrawn
+relation:
+- type: hasSuccessor
+  bibitem:
+    formattedref:
+      content: CCSDS A00.0-Y-9-S
+    docidentifier:
+    - content: CCSDS A00.0-Y-9-S
+      type: CCSDS
+      primary: true
+- type: updatedBy
+  bibitem:
+    formattedref:
+      content: CCSDS A00.0-Y-9-S
+    docidentifier:
+    - content: CCSDS A00.0-Y-9-S
+      type: CCSDS
+      primary: true

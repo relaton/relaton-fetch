@@ -41,16 +41,20 @@ An adapter page records:
 | `Adapters::Iala` | `iala` | `:index_only` | [iala.md](iala.md) |
 | `Adapters::Oiml` | `oiml` | `:index_only` | [oiml.md](oiml.md) |
 | `Adapters::ThreeGpp` | `3gpp` | `:passthrough` | [3gpp.md](3gpp.md) |
+| `Adapters::Ccsds` | `ccsds` | `:passthrough` | [ccsds.md](ccsds.md) |
+| `Adapters::Jcgm` | `jcgm` | `:passthrough` | [jcgm.md](jcgm.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The twenty-six real adapters so far cover the three ways a dataset publishes its
+The twenty-eight real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs, 3gpp — with the cross-checks their own crawlers apply), **derived from the
-`index-v2` the same run wrote** (ecma, w3c), and **not published at all**, either
+`index-v2` the same run wrote** (ecma, w3c), **built by a pubid-v1 child process**
+(ccsds — its legacy rows are pubid-v1 hashes, which cannot be derived beside the v2
+this gem runs on), and **not published at all**, either
 because the committed file is frozen (cie, itu-r) or because the repository
 postdates the pubid migration and no released consumer reads one (nema, niso,
 sae, cen) or because it keeps co-published rows that only the string index can carry
@@ -105,9 +109,19 @@ The wraps that need one thing more than a call: `calconnect` (a `--force` wipe i
 `prepare`, an empty-corpus refusal), `w3c` (the crawl-policy environment its
 fetcher reads, applied in `prepare` and restored in `after_crawl`), `sae` (the
 fleet's only data repository on a *released* relaton, so the adapter uses only the
-API that release has) and `3gpp` (the fleet's largest dataset, whose cursor file
+API that release has), `3gpp` (the fleet's largest dataset, whose cursor file
 `current.yaml` the shared workflow never staged — the first `commit_paths`
-declaration).
+declaration) and `ccsds` (the dataset whose legacy index is a pubid-v1 **child
+process**, the repository's own `build_index_v1.rb`, spawned through
+`Context#run_subprocess`).
+
+`jcgm` is the dataset whose single index *is* `index-v1` — the flavor never had a
+v1/v2 split, so the file holds structured pubid rows under the legacy name and
+`derives_v1` stays false. It is also the first dataset with a **curated static
+tree**: the guides the repository keeps under `static/` are indexed beside the
+crawled meetings, which is what `Adapter#index_paths` names (the index is rebuilt
+from scratch after `after_crawl`, so merging them into a pooled index would be
+undone by the rebuild).
 
 Datasets that are **index-only** — the crawl tool stays in the repository —
 are stated in [../data-repo-contract.md](../data-repo-contract.md)
