@@ -1,0 +1,50 @@
+---
+id: Metrologia9
+schema_version: v1.5.6
+type: article
+formattedref:
+  content: Metrologia 9
+source:
+- type: src
+  content: https://iopscience.iop.org/volume/0026-1394/9
+docidentifier:
+- content: Metrologia 9
+  type: BIPM
+  primary: true
+language:
+- en
+script:
+- Latn
+relation:
+- type: partOf
+  bibitem:
+    formattedref:
+      content: Metrologia 9 1
+    docidentifier:
+    - content: Metrologia 9 1
+      type: BIPM
+      primary: true
+- type: partOf
+  bibitem:
+    formattedref:
+      content: Metrologia 9 2
+    docidentifier:
+    - content: Metrologia 9 2
+      type: BIPM
+      primary: true
+- type: partOf
+  bibitem:
+    formattedref:
+      content: Metrologia 9 3
+    docidentifier:
+    - content: Metrologia 9 3
+      type: BIPM
+      primary: true
+- type: partOf
+  bibitem:
+    formattedref:
+      content: Metrologia 9 4
+    docidentifier:
+    - content: Metrologia 9 4
+      type: BIPM
+      primary: true

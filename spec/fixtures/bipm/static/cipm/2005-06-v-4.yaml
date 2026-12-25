@@ -1,0 +1,260 @@
+---
+id: CIPM200506V4
+schema_version: v1.5.6
+fetched: '2020-09-10'
+type: standard
+title:
+- content: THE CIPM MRA:2005 INTERPRETATION DOCUMENT
+source:
+- type: obp
+  content: https://www.bipm.org/utils/common/documents/CIPM-MRA/CIPM-MRA-Interpretation-Document.pdf
+docidentifier:
+- content: CIPM 2005-06
+  type: BIPM
+  primary: true
+docnumber: CIPM/2005-06(REV)
+date:
+- type: issued
+  at: 2005-10
+contributor:
+- role:
+  - type: publisher
+    description:
+    - content: Publisher role
+  organization:
+    uri:
+    - content: www.iso.org
+    name:
+    - content: International Organization for Standardization
+    subdivision:
+    - name:
+      - content: division
+    abbreviation:
+      content: ISO
+- role:
+  - type: author
+  person:
+    address:
+    - street:
+      - Street
+      city: City
+      state: State
+      country: Country
+      postcode: '123456'
+    name:
+      completename:
+        language: en
+        content: A. Bierman
+    affiliation:
+    - organization:
+        name:
+        - content: IETF
+        abbreviation:
+          content: IETF
+        identifier:
+        - type: uri
+          content: www.ietf.org
+- role:
+  - type: publisher
+    description:
+    - content: Publisher description
+  - type: editor
+    description:
+    - content: Editor description
+  organization:
+    name:
+    - content: IETF
+    abbreviation:
+      content: IETF
+    identifier:
+    - type: uri
+      content: www.ietf.org
+- role:
+  - type: author
+  person:
+    name:
+      prefix:
+      - language: en
+        content: Prefix
+      forename:
+      - language: en
+        content: Forename
+      surname:
+        language: en
+        content: Bierman
+      addition:
+      - language: en
+        content: Addition
+    affiliation:
+    - description:
+      - language: en
+        content: Description
+      organization:
+        name:
+        - content: IETF
+        abbreviation:
+          content: IETF
+    identifier:
+    - type: uri
+      content: www.person.com
+- role:
+  - type: distributor
+    description:
+    - content: sponsor
+  organization:
+    name:
+    - content: Institution
+edition:
+  content: '1'
+version:
+- content: draft (2018-08-01)
+note:
+- content: note
+- content: An note
+  type: annote
+language:
+- en
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+  content: This document is based on a report, originally submitted to and agreed
+    by, the CIPM in October 2004. It clarifies and interprets those original clauses
+    in the CIPM MRA which require updating or interpreting in the light of experience
+    and of developments since the CIPM MRA was originally signed. It does not replace
+    the original CIPM MRA and should be read in conjunction with it. Page references
+    are to the English version.
+status:
+  stage:
+    content: in-force
+copyright:
+- from: '2014'
+  to: '2020'
+  owner:
+  - organization:
+      uri:
+      - content: www.iso.org
+      name:
+      - content: International Organization for Standardization
+      abbreviation:
+        content: ISO
+  scope: Scope
+relation:
+- type: supersedes
+  bibitem:
+    formattedref:
+      content: ISO 19115:2003
+  locality_stack:
+  - locality:
+    - type: section
+      reference_from: Reference from
+  - locality:
+    - type: chapter
+      reference_from: '1'
+    - type: page
+      reference_from: '2'
+  source_locality_stack:
+  - source_locality:
+    - type: volume
+      reference_from: '2'
+    - type: chapter
+      reference_from: '3'
+- type: supersededBy
+  description:
+    content: supersedes
+  bibitem:
+    type: standard
+    formattedref:
+      content: ISO 19115:2003/Cor 1:2006
+series:
+- type: main
+  title:
+  - language: en
+    script: Latn
+    content: ISO/IEC FDIS 10118-3
+    type: original
+  place:
+    formatted_place: Serie's place
+  organization: Serie's organization
+  abbreviation:
+    content: ABVR
+  from: '2009-02-01'
+  to: '2010-12-20'
+  number: serie1234
+  partnumber: part5678
+- type: alt
+  formattedref:
+    content: serieref
+  title:
+  - content: serieref
+- type: alt
+  title:
+  - content: Journal
+  number: '7'
+- title:
+  - language: en
+    script: Latn
+    content: Series
+  - language: fr
+    script: Latn
+    content: Séries
+medium:
+  form: medium form
+  size: medium size
+  scale: medium scale
+place:
+- formatted_place: bib place
+- city: Geneva
+  region:
+  - content: Switzelznd
+extent:
+- locality:
+  - type: section
+    reference_from: Reference from
+    reference_to: Reference to
+- locality:
+  - type: chapter
+    reference_from: '4'
+- locality:
+  - type: page
+    reference_from: '10'
+    reference_to: '20'
+- locality:
+  - type: volume
+    reference_from: '1'
+accesslocation:
+- accesslocation1
+- accesslocation2
+license:
+- License
+classification:
+- content: value
+  type: type
+- content: Keywords
+  type: keyword
+- content: Mendeley Tags
+  type: mendeley
+keyword:
+- vocab:
+  - content: Keyword
+- vocab:
+  - content: Key Word
+validity:
+  begins: '2010-10-10'
+  ends: '2011-02-03'
+  revision: '2011-03-04'
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: brochure
+  flavor: bipm
+  ics:
+  - code: '01'
+    text: First
+  structuredidentifier:
+    docnumber: '123'
+    part: '4'
+  comment_period:
+    from: '2011-01-01'
+    to: '2011-12-31'

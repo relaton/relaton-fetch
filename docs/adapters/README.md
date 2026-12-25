@@ -53,13 +53,14 @@ An adapter page records:
 | `Adapters::Eu` | `eu` | `:passthrough` | [eu.md](eu.md) |
 | `Adapters::Ieee` | `ieee` | `:passthrough` | [ieee.md](ieee.md) |
 | `Adapters::Itu` | `itu` | `:passthrough` (instance API, no `sources`) | [itu.md](itu.md) |
+| `Adapters::Bipm` | `bipm` | `:passthrough` (instance API, no `sources`) | [bipm.md](bipm.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The thirty-eight real adapters so far cover the three ways a dataset publishes its
+The thirty-nine real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs, 3gpp, iana, ietf — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c, plateau), **built by a pubid-v1 child process**
@@ -201,6 +202,20 @@ a pre-#110 or pre-#402 dataset before anything is touched; and three verdicts
 refuse to publish a collapsed ITU-T harvest, a collapsed ITU-R family, or a
 metadata-thin corpus — plus the one addition: an empty harvest is refused
 whatever the baseline.
+
+`bipm` is the heaviest dataset of the fleet and the second instance-API one
+(itu's): ONE flavor fetcher instance reads **three sibling checkouts** — the
+committee outcomes, the SI Brochure (built into RXLs by its own metanorma site,
+in `prepare`) and the **private** Metrologia data (cloned with the shaped,
+`secret:` `RELATON_CI_PAT` positional, branch-pinned) — into one nested `data/`
+tree kept between crawls. It is the first dataset that answers
+`Adapter#written_paths`: the core fetcher skips a byte-identical write and keeps
+the old mtime, so `prune_unwritten` prunes against the fetcher's own ledger of
+processed paths instead of file ages, once after all three sources. Its
+`index-v2` keys a record on its `docnumber` when the grammar reads it and adds
+the SI Brochure's second language row as an alias; its `index-v1` is the legacy
+bespoke `Relaton::Bipm::Id` hash index; and its curated `static/**` record is
+merged by `index_paths`.
 
 Datasets that are **index-only** — the crawl tool stays in the repository —
 are stated in [../data-repo-contract.md](../data-repo-contract.md)
