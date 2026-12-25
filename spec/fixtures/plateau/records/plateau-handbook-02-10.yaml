@@ -1,0 +1,60 @@
+---
+id: PLATEAUHandbook0210
+schema_version: v1.5.6
+type: standard
+title:
+- language: ja
+  script: Jpan
+  content: 3D都市モデル標準作業手順書
+  type: main
+source:
+- type: pdf
+  content: https://www.mlit.go.jp/plateau/file/libraries/doc/plateau_doc_0002_ver01.pdf
+docidentifier:
+- content: 'PLATEAU Handbook #02 第1.0版'
+  type: PLATEAU
+  primary: true
+docnumber: 'Handbook #02 第1.0版'
+date:
+- type: published
+  at: '2021-03-26'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: ja
+      script: Jpan
+      content: 国土交通省
+    - language: en
+      script: Latn
+      content: Japanese Ministry of Land, Infrastructure, Transport and Tourism
+    abbreviation:
+      content: MLIT
+edition:
+  number: '1.0'
+  content: '1.0'
+abstract:
+- language: en
+  script: Latn
+  content: Standard Implementation Procedures for 3D City Model
+- language: ja
+  script: Jpan
+  content: 国際標準規格であるCityGMLによる3D都市モデル整備のための標準作業手順
+depiction:
+- scope: cover
+  image:
+  - src: https://www.mlit.go.jp//plateau/uploads/2022/09/3@2x.jpg
+    mimetype: image/jpeg
+ext:
+  schema_version: v0.1.0
+  doctype:
+    content: handbook
+  flavor: plateau
+  structuredidentifier:
+  - type: Handbook
+    agency:
+    - PLATEAU
+    docnumber: '02'
+    edition: '1.0'
+  filesize: 2936749

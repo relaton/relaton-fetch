@@ -25,6 +25,11 @@
 module PassthroughSource
   # One call the adapter made to the flavor's fetcher.
   Call = Struct.new(:source, :opts, keyword_init: true) do
+    # How many records this call wrote into the directory it named — what the
+    # run's `files_written` counter has to account for, source by source.
+    # @return [Integer]
+    attr_accessor :records_written
+
     # @return [String] the directory the fetcher was told to write into
     def output
       opts[:output].to_s
@@ -74,7 +79,7 @@ RSpec.shared_context "a passthrough source" do
         File.write(File.join(output, File.basename(path)),
                    File.read(path, encoding: "UTF-8"), encoding: "UTF-8")
       end
-      records.size
+      calls.last.records_written = records.size
     end
     calls
   end

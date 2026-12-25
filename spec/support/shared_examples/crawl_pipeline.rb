@@ -469,7 +469,11 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
       expect(report["counts"]).to include(
         "records_seen" => sources.size,
         "sources_fetched" => sources.size,
-        "files_written" => written_ids.size,
+        # What the sources wrote, which for a dataset whose sources write
+        # disjoint halves of one tree (plateau) or the same records twice is not
+        # the corpus size: the counter accounts for writes, and the corpus is
+        # asserted above, file for file.
+        "files_written" => source_calls.sum(&:records_written),
         "records_failed" => 0,
         "records_unindexed" => unparseable_id ? 1 : 0,
       )

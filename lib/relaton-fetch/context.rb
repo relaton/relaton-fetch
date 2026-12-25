@@ -349,7 +349,8 @@ module Relaton
       #
       #   prune    whether the fetcher keeps the existing tree and deletes what
       #            this run did not write, behind its own 90% ratio guard — what
-      #            a data repository's `fetch(prune: true)` does today
+      #            a data repository's `fetch(prune: true)` does today. Off for a
+      #            dataset that declares `prune_unwritten` ({#source_prune})
       #   output   the directory the records go into: `<root>/data`, never the
       #            repository root (the fetcher writes `<output>/<file>.yaml`)
       #   format   "yaml" — one Relaton record per file
@@ -366,8 +367,20 @@ module Relaton
       #
       def fetch_opts(output_subdir = nil)
         output = output_subdir ? File.join(output_dir, output_subdir) : store.dir
-        { prune: options.prune, output: output, format: RECORD_FORMAT }
+        { prune: source_prune, output: output, format: RECORD_FORMAT }
           .merge((options.extra || {}).transform_keys(&:to_sym))
+      end
+
+      # Whether ONE source's fetcher is told to prune. Today's `--prune`, except on
+      # a dataset that declares `prune_unwritten`: there the pipeline deletes what
+      # the run did not write, once, after the last source, and a fetcher told to
+      # prune per source would delete every record the sources after it have not
+      # written yet (plateau's two sources write into one tree, which is why its
+      # `crawler.rb` drives one fetcher instance and calls `prune_unwritten` once).
+      #
+      # @return [Boolean]
+      def source_prune
+        options.prune && !adapter.class.settings[:prune_unwritten]
       end
 
       # The index name this run publishes: the adapter's declaration, unless

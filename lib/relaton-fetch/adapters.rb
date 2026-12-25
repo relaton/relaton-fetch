@@ -89,6 +89,12 @@ module Relaton
       # never had a v1/v2 split) with a curated static tree merged into it.
       autoload :Ccsds, "relaton-fetch/adapters/ccsds"
       autoload :Jcgm, "relaton-fetch/adapters/jcgm"
+
+      # W4, batch 3 — the two datasets whose record sets need the pipeline to
+      # prune once after the last source, and the one whose legacy index carries
+      # the registries the fetcher aliased onto another document's file.
+      autoload :Iana, "relaton-fetch/adapters/iana"
+      autoload :Plateau, "relaton-fetch/adapters/plateau"
     end
   end
 end
