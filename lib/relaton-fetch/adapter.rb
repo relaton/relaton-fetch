@@ -3,6 +3,7 @@
 require "date"
 require "digest"
 require "yaml"
+require "relaton/shareable"
 
 module Relaton
   module Fetch
@@ -167,6 +168,15 @@ module Relaton
       }.freeze
 
       class << self
+        # This adapter's declarations, frozen and shareable. The memo is a
+        # class instance variable the DSL writes while the main Ractor loads
+        # the adapter's file; a worker can read it only when the value it
+        # holds is shareable, which is why every declaration goes through
+        # {Relaton::Shareable.deep_freeze} and not plain `freeze` — a
+        # `dataset "cen"` puts a mutable String in the hash otherwise, and
+        # the first worker to ask an adapter what it declares raises
+        # `Ractor::IsolationError` (relaton/relaton#902).
+        #
         # @return [Hash] this adapter's declarations, frozen
         def settings
           @settings || DEFAULT_SETTINGS
@@ -426,14 +436,14 @@ module Relaton
 
         private
 
-        # Read a declaration when no value is given; replace the frozen settings
-        # hash with a new frozen one when a value is. Nothing is mutated in
+        # Read a declaration when no value is given; replace the settings hash
+        # with a new deep-frozen one when a value is. Nothing is mutated in
         # place, so a reader (the CLI's help, the registry's validation) can
         # never observe a half-declared adapter.
         def declare(name, value)
           return settings[name] if value.nil?
 
-          @settings = settings.merge(name => yield(value)).freeze
+          @settings = Relaton::Shareable.deep_freeze(settings.merge(name => yield(value)))
           settings[name]
         end
 
