@@ -1,0 +1,31 @@
+# Winterbetonnung der deutschen Küstengewässer (BSH-Nr. 2010), 2026/2027
+#
+# schema: relaton record (bsh extension: bsh_nr series number)
+# source: BSH Winterbetonnung PDF (linchart60.bsh.de chart server, public),
+# fetched 2026-12-16; no bsh.de catalogue HTML page located
+id: BSH 2010
+bsh_nr: "2010"
+title:
+  - language: de
+    content: "Winterbetonnung der deutschen Küstengewässer"
+edition: "2026/2027"
+docidentifier:
+  - content: "BSH 2010"
+    type: BSH
+    primary: true
+  - content: "0945-9324"
+    type: ISSN
+date:
+  - type: published
+    note: "2026/2027; Abgeschlossen mit „Nachrichten für Seefahrer“ 47/2026 vom 20. November 2026"
+ext:
+  format: "PDF"
+  note: "Laufend aktuelle Ausgabe"
+provenance:
+  source_url: "https://linchart60.bsh.de/chartserver/pdf_version/2010.pdf"
+  fetched: "2026-12-16"
+  fields_from_page_meta:
+    - "Winterbetonnung der deutschen Küstengewässer 2026/2027"
+    - "Abgeschlossen mit „Nachrichten für Seefahrer“ 47/2026 vom 20. November 2026"
+    - "Laufend aktuelle Ausgabe"
+  cross_checked_against: "BSH catalogue series listing (BSH-Nr. 2010, ISSN 0945-9324)"

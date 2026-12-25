@@ -25,19 +25,6 @@ RSpec.shared_examples "a relaton-fetch adapter" do
     expect(adapter_class.settings[:dataset]).to match(/\A[a-z0-9-]+\z/)
   end
 
-  it "declares a resolvable pubid flavor" do
-    expect(adapter_class.pubid_class).to be <= ::Pubid::Identifier
-  end
-
-  it "declares the flavor model its records round-trip through" do
-    expect(adapter_class.resolved_item_class).to respond_to(:from_yaml)
-    expect(adapter_class.resolved_item_class).to respond_to(:to_yaml)
-  end
-
-  it "declares an index name" do
-    expect(adapter_class.settings[:index_name]).to match(/\Aindex-v\d+\z/)
-  end
-
   it "declares a valid prune policy" do
     expect(Relaton::Fetch::Adapter::PRUNE_POLICIES)
       .to include(adapter_class.settings[:prune])
@@ -51,25 +38,47 @@ RSpec.shared_examples "a relaton-fetch adapter" do
     expect(Relaton::Fetch::Registry[adapter_class.settings[:dataset]]).to be(adapter_class)
   end
 
-  # A passthrough adapter has no per-record `fetch` to round-trip and names no
-  # file of its own (the flavor's fetcher does both), so its step contract is
-  # the passthrough one: the source it hands over, the options it passes, and
-  # what lands in the output repository. One that declares no `sources` drives
-  # its flavor fetcher through its instance API instead, and its step contract
-  # is the harvest sequence. An index-only adapter has no steps at all beyond
-  # the enumeration it declines by design.
+  # A **raw-data** adapter is not a Relaton dataset at all — no pubid flavor,
+  # no model, no index (rawdata-bipm-metrologia): its declarations and step
+  # contract are the raw-data ones. Everything else declares a flavor to parse
+  # with, a model to round-trip through and an index to publish.
   if described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
-     described_class.passthrough?
-    if described_class.settings[:sources].empty?
-      it_behaves_like "a relaton-fetch instance-API adapter"
-    else
-      it_behaves_like "a relaton-fetch passthrough adapter"
-    end
-  elsif described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
-        described_class.mode == :index_only
-    it_behaves_like "a relaton-fetch index-only adapter"
+     !described_class.pubid? && described_class.settings[:index_name].nil?
+    it_behaves_like "a relaton-fetch raw-data adapter"
   else
-    it_behaves_like "a relaton-fetch enumerable adapter"
+    it "declares a resolvable pubid flavor" do
+      expect(adapter_class.pubid_class).to be <= ::Pubid::Identifier
+    end
+
+    it "declares the flavor model its records round-trip through" do
+      expect(adapter_class.resolved_item_class).to respond_to(:from_yaml)
+      expect(adapter_class.resolved_item_class).to respond_to(:to_yaml)
+    end
+
+    it "declares an index name" do
+      expect(adapter_class.settings[:index_name]).to match(/\Aindex-v\d+\z/)
+    end
+
+    # A passthrough adapter has no per-record `fetch` to round-trip and names no
+    # file of its own (the flavor's fetcher does both), so its step contract is
+    # the passthrough one: the source it hands over, the options it passes, and
+    # what lands in the output repository. One that declares no `sources` drives
+    # its flavor fetcher through its instance API instead, and its step contract
+    # is the harvest sequence. An index-only adapter has no steps at all beyond
+    # the enumeration it declines by design.
+    if described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
+       described_class.passthrough?
+      if described_class.settings[:sources].empty?
+        it_behaves_like "a relaton-fetch instance-API adapter"
+      else
+        it_behaves_like "a relaton-fetch passthrough adapter"
+      end
+    elsif described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
+          described_class.mode == :index_only
+      it_behaves_like "a relaton-fetch index-only adapter"
+    else
+      it_behaves_like "a relaton-fetch enumerable adapter"
+    end
   end
 end
 

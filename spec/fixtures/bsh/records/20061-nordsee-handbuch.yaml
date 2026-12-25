@@ -1,0 +1,42 @@
+# Nordsee-Handbuch, südöstlicher Teil (BSH-Nr. 20061), 9. Auflage 2026
+#
+# schema: relaton record (bsh extension: bsh_nr series number)
+# source: bsh.de per-book catalogue page (public), fetched 2026-12-13
+id: BSH 20061
+bsh_nr: "20061"
+title:
+  - language: de
+    content: "Nordsee-Handbuch, südöstlicher Teil"
+  - language: de
+    content: "Lister Tief bis Ems"
+    type: subtitle
+edition: "9"
+docidentifier:
+  - content: "BSH 20061"
+    type: BSH
+    primary: true
+  - content: "978-3-96490-378-5"
+    type: ISBN
+  - content: "2190-037X"
+    type: ISSN
+date:
+  - type: published
+    at: "2026-09-04"   # catalogue issue date of the current listing entry
+    note: "9. Auflage, Erscheinungsjahr 2026"
+ext:
+  format: "Ringbuch - 400 Seiten - DIN A4"
+  price: "60,00 EUR"
+  completed_with: '"Nachrichten für Seefahrer" No. 28 of 10 July 2026'
+  publisher_ref: "Referat N23, Hamburg und Rostock"
+provenance:
+  source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Seehandbuecher_regional/20061-Nordsee-Handbuch.html"
+  fetched: "2026-12-13"
+  fields_from_page_meta:
+    - "Auflage: 9. Auflage"
+    - "Erscheinungsjahr: 2026"
+    - "ISBN: 978-3-96490-378-5"
+    - "ISSN: 2190-037X"
+    - "Format: Ringbuch - 400 Seiten - DIN A4"
+    - "BSH-Nr.: 20061"
+    - "Preis: 60,00 €"
+  cross_checked_against: "the printed 9. Auflage edition (title page: Abgeschlossen mit NfS Heft 28 vom 10. Juli 2026)"

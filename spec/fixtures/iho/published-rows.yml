@@ -1,0 +1,73 @@
+---
+v1:
+- id: B-10 5.0.0
+  file: data/b-10_5-0-0.yaml
+- id: S-100 5.2.0
+  file: data/s-100_5-2-0.yaml
+- id: S-100 Annex A 5.2.0
+  file: data/s-100annexa_5-2-0.yaml
+- id: S-100 Part 0 5.2.0
+  file: data/s-100part0_5-2-0.yaml
+- id: S-4 4.10.0
+  file: data/s-4_4-10-0.yaml
+v2:
+- id:
+    publisher: IHO
+    number: '10'
+    type: B
+    version: 5.0.0
+  file: data/b-10_5-0-0.yaml
+- id:
+    publisher: IHO
+    number: '100'
+    type: S
+    version: 5.2.0
+  file: data/s-100_5-2-0.yaml
+- id:
+    publisher: IHO
+    number: '100'
+    annex: A
+    type: S
+    version: 5.2.0
+  file: data/s-100annexa_5-2-0.yaml
+- id:
+    publisher: IHO
+    number: '100'
+    part: '0'
+    type: S
+    version: 5.2.0
+  file: data/s-100part0_5-2-0.yaml
+- id:
+    publisher: IHO
+    number: '4'
+    type: S
+    version: 4.10.0
+  file: data/s-4_4-10-0.yaml
+v3:
+- id:
+    _type: pubid:iho:bathymetric
+    number: '10'
+    edition: 5.0.0
+  file: data/b-10_5-0-0.yaml
+- id:
+    _type: pubid:iho:standard
+    number: '100'
+    edition: 5.2.0
+  file: data/s-100_5-2-0.yaml
+- id:
+    _type: pubid:iho:standard
+    number: '100'
+    annex: A
+    annex_edition: 5.2.0
+  file: data/s-100annexa_5-2-0.yaml
+- id:
+    _type: pubid:iho:standard
+    number: '100'
+    part: '0'
+    part_edition: 5.2.0
+  file: data/s-100part0_5-2-0.yaml
+- id:
+    _type: pubid:iho:standard
+    number: '4'
+    edition: 4.10.0
+  file: data/s-4_4-10-0.yaml

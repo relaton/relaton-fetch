@@ -1,0 +1,35 @@
+# Seeschifffahrtsstraßen-Ordnung (SeeSchStrO) (BSH-Nr. 20005), 2025
+#
+# schema: relaton record (bsh extension: bsh_nr series number)
+# source: bsh.de per-book catalogue page (public), fetched 2026-12-16
+id: BSH 20005
+bsh_nr: "20005"
+title:
+  - language: de
+    content: "Seeschifffahrtsstraßen-Ordnung (SeeSchStrO)"
+    type: main
+  - language: de
+    content: "mit den Bekanntmachungen der Generaldirektion Wasserstraßen und Schifffahrt, Außenstellen Nordwest und Nord"
+    type: subtitle
+docidentifier:
+  - content: "BSH 20005"
+    type: BSH
+    primary: true
+  - content: "978-3-96490-356-3"
+    type: ISBN
+date:
+  - type: published
+    at: "2025-10-24"   # catalogue issue date of the current listing entry
+    note: "Erscheinungsjahr 2025"
+ext:
+  format: "Ringbuch - 159 Seiten - DIN A4"
+  price: "34,00 EUR"
+provenance:
+  source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Seehandbuecher_ueberregional/20005-SeeSchStrO.html"
+  fetched: "2026-12-16"
+  fields_from_page_meta:
+    - "Erscheinungsjahr: 2025"
+    - "ISBN: 978-3-96490-356-3"
+    - "Format: Ringbuch - 159 Seiten - DIN A4"
+    - "BSH-Nr.: 20005"
+    - "Preis: 34,00 €"

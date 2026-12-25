@@ -129,6 +129,22 @@ module Relaton
       # tree that is pruned once from the fetcher's own ledger, with a curated
       # `static/` record merged into both indexes.
       autoload :Bipm, "relaton-fetch/adapters/bipm"
+
+      # W6, batch 2 — the tri-index dataset: no crawl at all (`crawl false`),
+      # the pubid v2 `index-v3` built in-process from data/, and the legacy
+      # pair — string `index-v1` and pubid-v1-hash `index-v2` — written by the
+      # repository's own child process under a second Gemfile.
+      autoload :Iho, "relaton-fetch/adapters/iho"
+
+      # W7 — the dataset with no crawl at all: ten hand-curated records and one
+      # index (`crawl false`), and the series inventory excluded from the index
+      # it is not a row of.
+      autoload :Bsh, "relaton-fetch/adapters/bsh"
+
+      # W6/W7 — the raw-data extractor: not a Relaton dataset at all (no pubid,
+      # no model, no index) — a tarball, an MD5 and nested zips unpacked into
+      # `data/`, hosted for the pipeline's provenance, report and HTTP agent.
+      autoload :BipmMetrologia, "relaton-fetch/adapters/bipm_metrologia"
     end
   end
 end

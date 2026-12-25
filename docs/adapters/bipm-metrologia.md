@@ -1,0 +1,85 @@
+# BIPM Metrologia raw data (dataset `bipm-metrologia`)
+
+`Relaton::Fetch::Adapters::BipmMetrologia` populates
+`relaton/rawdata-bipm-metrologia` — the **private** repository carrying the raw
+JATS XML of the Metrologia journal (the raw bibliographic input the `bipm`
+dataset's Metrologia parser reads).
+
+It is **not a Relaton dataset**: no pubid flavor, no flavor model, no index, no
+record. The repository is an extractor: it downloads `iopp.tgz` from
+metrologia.bipm.org, checks it against `iopp.md5`, wipes `data/` and unpacks the
+per-content archive of **nested zips** into `data/<content>/…` (raw XML, not
+YAML). `Relaton::Fetch` hosts it for the pipeline's provenance, run report,
+stage file and HTTP agent (pacing, retries, redirects), and declares the
+contract's raw-data shape.
+
+## Declarations
+
+| declaration | value | why |
+|---|---|---|
+| `dataset` | `"bipm-metrologia"` | **not** `relaton-data-*`: see below |
+| `mode` | `:passthrough`, **no `sources`** | the instance-API shape: one bulk unit, the whole download and extract |
+| `pubid_flavor` | *(none)* | nothing to parse |
+| `item_class` | *(none)* | no model: `Relaton::BipmMetrologia` does not exist |
+| `index_name` | *(none)* | no index is published |
+| `derives_v1` | `false` | no legacy index |
+| `prune` | `:none` | the extractor replaces `data/` itself |
+
+## The dataset name and the shared workflow
+
+The repository is `relaton/rawdata-bipm-metrologia`, which does not follow the
+`relaton-data-<slug>` pattern the shared crawler workflow (`relaton/support`)
+derives its dataset from: `${GITHUB_REPOSITORY#*/relaton-data-}` yields the
+whole repo name unchanged. The workflow therefore needs the **explicit
+`dataset` input** (`relaton/support#128`) — the dataset this adapter declares is
+`bipm-metrologia`, and that is what the repository's crawl step must pass:
+`relaton-fetch bipm-metrologia`.
+
+`NIST-Tech-Pubs` is the other oddly named repo; it is not hosted here at all
+(see [../data-repo-contract.md](../data-repo-contract.md), "Not hosted here").
+
+## What `crawler.rb` does today, kept exactly
+
+```ruby
+expected = URI('…/iopp.md5').read.split(' ').first
+# keep a local iopp.tgz whose MD5 matches; delete one that does not
+# else download iopp.tgz; exit(-1) unless its MD5 matches
+data.rmtree ; data.mkpath
+TarReader(GzipReader(iopp.tgz)) → each *.zip member → unzip into data/<zip basename>/…
+```
+
+## The crawl
+
+* **Download and MD5 check first, `data/` wiped after**: a failed download or a
+  checksum mismatch never leaves the tree wiped. A cached `iopp.tgz` in the
+  output root (gitignored there, as in the repository) is reused when its MD5
+  still matches; a stale one is deleted and downloaded again; a download whose
+  MD5 does not match fails the crawl (`UpstreamChanged`) and leaves no archive
+  behind.
+* **Extraction**: every `*.zip` member of the tar is one content snapshot,
+  unpacked into `data/<zip basename>/…`; a zip entry whose name would land
+  outside `data/` is skipped (the pipeline's promise that nothing is written
+  outside the output directory).
+* **The run report counts the extracted files** (`files_written`): the
+  pipeline's own `data/` snapshot counts YAML records and there are none, so
+  the adapter records the count it unpacked.
+* **`validate_corpus`** refuses an extraction that yielded no file: a wiped
+  `data/` committed empty is never publishable. (The repository's crawler has no
+  such check — the one deliberate addition.)
+* **No `data/` file is staged individually**: the shared workflow stages
+  `data/` its own way; the stage list carries the run's artifacts.
+
+## Quirks
+
+* **The archive is not committed.** `iopp.tgz` is gitignored in the repository
+  and nothing stages it.
+* **A dry run touches nothing**: no checksum request, no download, no wipe, no
+  extraction.
+* **No index artifacts**: no `index-v*`, no release manifest, no tombstones.
+
+## Running it
+
+```sh
+bundle exec relaton-fetch bipm-metrologia --output /tmp/rawdata-bipm-metrologia --dry-run
+bundle exec relaton-fetch bipm-metrologia --output /tmp/rawdata-bipm-metrologia
+```

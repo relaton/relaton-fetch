@@ -1,0 +1,31 @@
+# Leuchtfeuerverzeichnis Südwestliche Ostsee (BSH-Nr. 4001), 2026
+#
+# schema: relaton record (bsh extension: bsh_nr series number)
+# source: bsh.de per-book catalogue page (public), fetched 2026-12-16
+id: BSH 4001
+bsh_nr: "4001"
+title:
+  - language: de
+    content: "Leuchtfeuerverzeichnis Südwestliche Ostsee"
+docidentifier:
+  - content: "BSH 4001"
+    type: BSH
+    primary: true
+  - content: "978-3-96490-375-4"
+    type: ISBN
+date:
+  - type: published
+    at: "2026-03-27"   # catalogue issue date of the current listing entry
+    note: "Erscheinungsjahr 2026"
+ext:
+  format: "Ringbuch - 106 Seiten - DIN A4"
+  price: "67,00 EUR"
+provenance:
+  source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Leuchtfeuerverzeichnisse/4001-Leuchtfeuerverzeichnis-SW-Ostsee.html"
+  fetched: "2026-12-16"
+  fields_from_page_meta:
+    - "Erscheinungsjahr: 2026"
+    - "ISBN: 978-3-96490-375-4"
+    - "Format: Ringbuch - 106 Seiten - DIN A4"
+    - "BSH-Nr.: 4001"
+    - "Preis: 67,00 €"

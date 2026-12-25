@@ -1,0 +1,40 @@
+# VTS Guide Germany (BSH-Nr. 2011), 16. Edition 2026
+#
+# schema: relaton record (bsh extension: bsh_nr series number)
+# source: bsh.de per-book catalogue page (public), fetched 2026-12-16
+id: BSH 2011
+bsh_nr: "2011"
+title:
+  - language: en
+    content: "VTS Guide Germany"
+  - language: en
+    content: "Vessel Traffic Services (VTS) Guide Germany"
+    type: subtitle
+edition: "16"
+docidentifier:
+  - content: "BSH 2011"
+    type: BSH
+    primary: true
+  - content: "978-3-96490-374-7"
+    type: ISBN
+  - content: "2190-0019"
+    type: ISSN
+date:
+  - type: published
+    at: "2026-09-04"   # catalogue issue date of the current listing entry
+    note: "16. Edition, Year 2026"
+ext:
+  format: "ring binder - 144 pages - DIN A4"
+  price: "60,00 EUR"
+  note: "Amended to Nachrichten für Seefahrer Weekly Edition 30, dated 24 July 2026"
+provenance:
+  source_url: "https://www.bsh.de/DE/PUBLIKATIONEN/_Anlagen/Downloads/Nautik_und_Schifffahrt/Sonstige_mitzufuehrende_Publikationen/2011-VTS-Guide-Germany.html"
+  fetched: "2026-12-16"
+  fields_from_page_meta:
+    - "Edition: 16. Edition"
+    - "Year: 2026"
+    - "ISSN: 2190-0019"
+    - "ISBN: 978-3-96490-374-7"
+    - "Format: ring binder - 144 pages - DIN A4"
+    - "BSH-No.: 2011"
+    - "Price: 60,00 €"

@@ -163,17 +163,7 @@ module Relaton
       # @return [Hash] the manifest as it was written
       #
       def manifest
-        {
-          "version" => MANIFEST_VERSION,
-          "index" => ctx.index_name,
-          "sha256" => Digest::SHA256.file(ctx.index_zip_path).hexdigest,
-          "bytes" => File.size(ctx.index_zip_path),
-          "count" => @count,
-          "generated" => Time.now.utc.iso8601,
-          "source_revision" => ctx.source_revision,
-          "run_id" => ctx.run_id,
-          "repository" => ctx.repository,
-        }
+        manifest_for(ctx.index_name, ctx.index_zip_path, @count)
       end
 
       # @return [String] the manifest path written
@@ -181,7 +171,49 @@ module Relaton
         ctx.store.write_file(ctx.release_manifest_path, JSON.pretty_generate(manifest) + "\n")
       end
 
+      #
+      # Publish an index file the run produced some other way: the sibling
+      # `.zip` and the release manifest, in the shape {#build} publishes the
+      # adapter's own index, so a consumer sees the same three artifacts
+      # whichever process wrote the rows.
+      #
+      # This is for a legacy index a **child process** writes in a shape this
+      # process cannot even deserialize (iho's `index-v2`, whose rows are pubid
+      # **v1** hashes): the rows are the child's, the artifacts are the
+      # pipeline's. The caller stages the three paths.
+      #
+      # @param yaml_path [String] the index yaml, already written
+      # @param count [Integer] the rows it holds
+      # @return [Array<String>] the yaml, its zip and its release manifest
+      #
+      def publish(yaml_path, count:)
+        zip_path = zip(yaml_path)
+        manifest_path = zip_path.sub(/\.zip\z/, ".release.json")
+        ctx.store.write_file(manifest_path,
+                             JSON.pretty_generate(manifest_for(File.basename(yaml_path, ".yaml"),
+                                                               zip_path, count)) + "\n")
+        [yaml_path, zip_path, manifest_path]
+      end
+
       private
+
+      # @param index [String] the index's base name
+      # @param zip_path [String] the artifact the manifest describes
+      # @param count [Integer] the rows it holds
+      # @return [Hash] the manifest
+      def manifest_for(index, zip_path, count)
+        {
+          "version" => MANIFEST_VERSION,
+          "index" => index,
+          "sha256" => Digest::SHA256.file(zip_path).hexdigest,
+          "bytes" => File.size(zip_path),
+          "count" => count,
+          "generated" => Time.now.utc.iso8601,
+          "source_revision" => ctx.source_revision,
+          "run_id" => ctx.run_id,
+          "repository" => ctx.repository,
+        }
+      end
 
       def add_record(index, path)
         item = adapter.class.resolved_item_class.from_yaml(File.read(path, encoding: "UTF-8"))

@@ -54,13 +54,16 @@ An adapter page records:
 | `Adapters::Ieee` | `ieee` | `:passthrough` | [ieee.md](ieee.md) |
 | `Adapters::Itu` | `itu` | `:passthrough` (instance API, no `sources`) | [itu.md](itu.md) |
 | `Adapters::Bipm` | `bipm` | `:passthrough` (instance API, no `sources`) | [bipm.md](bipm.md) |
+| `Adapters::Iho` | `iho` | `:index_only` (`crawl false`) | [iho.md](iho.md) |
+| `Adapters::Bsh` | `bsh` | `:index_only` (`crawl false`) | [bsh.md](bsh.md) |
+| `Adapters::BipmMetrologia` | `bipm-metrologia` (raw data) | `:passthrough` (instance API, no `sources`; no pubid, model or index) | [bipm-metrologia.md](bipm-metrologia.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The thirty-nine real adapters so far cover the three ways a dataset publishes its
+The forty-two real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs, 3gpp, iana, ietf — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c, plateau), **built by a pubid-v1 child process**
@@ -71,7 +74,7 @@ postdates the pubid migration and no released consumer reads one (nema, niso,
 sae, cen) or because it keeps co-published rows that only the string index can carry
 (bsi).
 
-The four **index-only** adapters are `easc`, `gost`, `iala` and `oiml`: their
+The **index-only** adapters are `easc`, `gost`, `iala` and `oiml` — their
 repositories' `crawler.rb` was an index build and nothing else, the record crawl
 being their own `exe/*-fetch` tools (which stay in the repositories for now), so
 the adapter is the index half — `enumerate` yields nothing by design, `data/` is
@@ -80,7 +83,12 @@ repository publishes (none is frozen), and each pins its fixture rows against th
 repository's own published indexes; `gost` is the one with a deliberate
 difference — it parses the printed designation where the repository parsed a
 lossy transform of `item.id`, so the tenth of the corpus that transform lost is
-indexed again.
+indexed again. `iho` and `bsh` are the two with **no crawl at all**
+(`crawl false`): `iho`'s tri-index (pubid v2 `index-v3` in-process, the legacy
+string `index-v1` and pubid-v1-hash `index-v2` from the repository's own child
+process under `Gemfile.legacy`) and `bsh`'s single `index-v2` over ten
+hand-curated records (the series inventory excluded from the index it is not a
+row of).
 
 The seven **ports** are `adobe`, `omg`, `wmo`, `evs`, `gb`, `cen` and `bsi`: a repository's own
 self-contained fetcher becomes the adapter, so the crawl runs under the shared
@@ -216,6 +224,29 @@ processed paths instead of file ages, once after all three sources. Its
 the SI Brochure's second language row as an alias; its `index-v1` is the legacy
 bespoke `Relaton::Bipm::Id` hash index; and its curated `static/**` record is
 merged by `index_paths`.
+
+`iho` is the **tri-index** dataset and the second with no crawl at all
+(`crawl false`): the pubid v2 `index-v3` the flavor reads is built in-process
+with the record's edition placed on its component's own edition slot
+(`Adapter#index_pubid`), and the legacy pair — string `index-v1` and the flat
+pubid-v1 hash `index-v2` — is written by the repository's `crawler_legacy.rb`
+as a child process under `Gemfile.legacy` (pubid v1 cannot load beside v2). The
+pipeline rewrites `index-v1` from the child's rows (byte-identical) and
+publishes `index-v2`'s zip and release manifest from the child's file
+(`IndexBuilder#publish`) — its hashes cannot be deserialized here. `bsh` is the
+dataset with ten hand-curated records and **no crawler at all**: `crawl false`,
+one `index-v2`, the BSH-Nr. series inventory kept out of the index by
+`index_paths`.
+
+`bipm-metrologia` (`Adapters::BipmMetrologia`) is the one **raw-data** adapter
+and not a Relaton dataset at all — no pubid flavor, no model, no index: a
+tarball (`iopp.tgz`), a published MD5 and nested zips unpacked into `data/`
+(the private `rawdata-bipm-metrologia` repository). It is `:passthrough` with
+no `sources` (one bulk unit in `fetch`), declares prune `:none`, refuses an
+extraction that yielded no file, and is the reason `pubid_flavor`, `index_name`
+and `item_class` are optional. Its repository does not follow the
+`relaton-data-<slug>` pattern, so the shared crawler workflow must be given the
+explicit `dataset` input (`bipm-metrologia`, relaton/support#128).
 
 Datasets that are **index-only** — the crawl tool stays in the repository —
 are stated in [../data-repo-contract.md](../data-repo-contract.md)

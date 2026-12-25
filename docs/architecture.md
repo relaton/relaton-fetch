@@ -131,6 +131,7 @@ provenance.json, crawl-report.json, .relaton-fetch-stage.txt
 | `:enumerable` (default) | the adapter's catalogue rows | builds one `Document` | per record: validate, store write, prune by name |
 | `:passthrough` | one synthetic `Record` per declared `sources` entry — or ONE for the whole bulk crawl when it declares none (the instance-API shape, itu) | calls the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`; the fetcher writes `data/` itself — or, with no sources, drives one fetcher instance through its harvest from `fetch` | from the filesystem: the `data/` snapshot before and after each source (or around the one bulk unit); `validate_corpus(ctx)` afterwards |
 | `:index_only` | nothing, by design | never called | the index build over what `data/` already holds; `data/` is never touched, and the prune step never runs |
+| raw-data (`:passthrough`, no `sources`, no pubid / model / index) | ONE synthetic record for the bulk crawl | the adapter's own bulk unit; it writes `data/` itself | `files_written` is the adapter's own count (`validate_corpus` refuses an empty extraction); no index artifact is built |
 
 `ctx.fetch_opts` is exactly what `Relaton::Core::DataFetcher.fetch` takes —
 `{ prune:, output:, format: "yaml" }`, with `output:` the `data/` directory —
@@ -146,6 +147,12 @@ owns (docs/data-repo-contract.md, "Index-only datasets").
 `crawl false` goes further: neither `prepare`, `enumerate` nor `after_crawl`
 runs — the run is only an index build (or nothing at all when the adapter also
 declares no `index_name`).
+
+`IndexBuilder#publish(yaml_path, count:)` writes the `.zip` and the release
+manifest for an index file the run produced some other way — a legacy index a
+child process wrote in a shape this process cannot deserialize (iho's pubid-v1
+`index-v2`) — in the same shape {IndexBuilder#build} publishes the adapter's
+own index.
 
 A passthrough source that raises is counted and listed; the next source still
 runs. `prune_unwritten true` deletes the `data/` files this run did not write,

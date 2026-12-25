@@ -1,0 +1,37 @@
+---
+- :id:
+    _type: pubid:bsh:publication
+    number: '20001'
+  :file: data/20001-handbuch-bruecke-kartenhaus.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '20005'
+  :file: data/20005-seeschifffahrtsstrassen-ordnung.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '20061'
+  :file: data/20061-nordsee-handbuch.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '2010'
+  :file: data/2010-winterbetonnung.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '2011'
+  :file: data/2011-vts-guide-germany.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '2155'
+  :file: data/2155-funkdienst-klein-sportschifffahrt.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '4001'
+  :file: data/4001-leuchtfeuerverzeichnis-suedwestliche-ostsee.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '4003'
+  :file: data/4003-leuchtfeuerverzeichnis-suedoestliche-nordsee.yaml
+- :id:
+    _type: pubid:bsh:publication
+    number: '5000'
+  :file: data/5000-handbuch-nautischer-funkdienst.yaml
