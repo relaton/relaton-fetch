@@ -59,6 +59,51 @@ module Relaton
 
           Relaton::Sae::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
         end
+
+        #
+        # The index key of a record, carrying the year its printed id leaves
+        # unsaid.
+        #
+        # A DOI either spells an edition date (`10.4271/j3016_202104`) or it does
+        # not, and the flavor's fetcher keys the row on `DoiCode#reference`: the
+        # native code when the date is in the DOI, and `SAE <code>:<year>` — the
+        # record's approval year appended — when it is not. The printed
+        # docidentifier is `DoiCode#printed` in both cases, so for the second one
+        # it says nothing about the year and a rebuild from it alone drops the
+        # component from 36,859 of the 46,878 published rows.
+        #
+        # So the row is keyed on a second parse, of the printed designation plus
+        # the record's own year — the same string the fetcher parses, arrived at
+        # from the record instead of from the Crossref work. A designation that
+        # will not parse with its year raises here, and the IndexBuilder lists the
+        # record as unindexed and keeps it: which is what the fetcher does with an
+        # id pubid cannot read.
+        #
+        # @param pubid [Pubid::Sae::Identifier] the printed designation, parsed
+        # @param item [Relaton::Sae::ItemData] the stored record
+        # @return [Pubid::Sae::Identifier] the index key of the record
+        #
+        def index_pubid(pubid, item)
+          year = approved_year(item)
+          return pubid unless year && pubid.year.nil?
+
+          self.class.pubid_class.parse("#{pubid}:#{year}")
+        end
+
+        #
+        # The record's approval year, the way `DoiCode` reads it off a Crossref
+        # work: the `approved` date's year, else the `issued` date's.
+        #
+        # @param item [Relaton::Sae::ItemData] the stored record
+        # @return [String, nil] the four-digit year, nil when the record has none
+        #
+        def approved_year(item)
+          %w[approved issued].each do |type|
+            at = item.date.find { |date| date.type == type }&.at
+            return at.to_s[0, 4] if at
+          end
+          nil
+        end
       end
     end
   end

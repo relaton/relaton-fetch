@@ -177,14 +177,16 @@ through `Adapter#parse_pubid`, and then hands the parsed identifier to
 whose printed designation says everything the record says.
 
 That is not every dataset. **Where the printed id omits a component the record
-carries, the parse is only half the key** and the adapter copies the rest from
-the record: ECMA prints a bare `ECMA-100` on every edition of a standard and a
-bare `ECMA-269` on every volume of it, keeping the edition in the record's
-`edition` field and the volume in an `extent` locality. Keying on the bare parse
-files every edition of one number under a single row — a crawl republished 809
-rows as 423, with `data/` intact. In `:passthrough` the flavor's own fetcher
-writes the index too, so the hook's job is to mirror the key that fetcher builds,
-field for field.
+carries, the parse is only half the key** and the adapter rebuilds the rest from
+the record. Two of the fleet's datasets do: ECMA prints a bare `ECMA-100` on
+every edition of a standard and a bare `ECMA-269` on every volume of it, keeping
+the edition in the record's `edition` field and the volume in an `extent`
+locality — keying on the bare parse files every edition of one number under a
+single row, and a crawl republished 809 rows as 423 with `data/` intact. SAE
+prints a designation that names no year and keys the row on the record's approval
+year instead. In `:passthrough` the flavor's own fetcher writes the index too, so
+the hook's job is to arrive at the key that fetcher builds — by copying the
+components on, or by a second parse of the designation plus what the record adds.
 
 ## The error taxonomy
 
