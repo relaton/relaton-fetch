@@ -646,6 +646,24 @@ module Relaton
       end
 
       #
+      # The extra identifier keys a stored record is indexed under, besides the
+      # one its primary docidentifier parses to.
+      #
+      # Most datasets are one row per record. A dataset whose records carry an
+      # alias designation overrides it: WMO indexes a GAW report under its
+      # `WMO/TD-No.` alias as well, so either series spelling resolves to the
+      # same file. Each alias is already a parsed Pubid identifier — an alias
+      # that will not parse is dropped by the adapter, exactly as the dataset's
+      # own producer drops it, and never fails the build.
+      #
+      # @param item [Object] the stored record, read through the flavor model
+      # @return [Array<Object>] parsed Pubid identifiers, empty by default
+      #
+      def index_aliases(item)
+        []
+      end
+
+      #
       # The `index-v1` row id a record's printed designation derives to.
       #
       # The designation itself for every dataset whose legacy rows key on the

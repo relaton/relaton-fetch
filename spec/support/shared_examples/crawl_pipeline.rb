@@ -112,27 +112,34 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
 
       provenance = read_json(File.join(output_root, "provenance.json"))
       expect(provenance).to include(
-        "repository" => "relaton/relaton-data-reference",
+        "repository" => "relaton/relaton-data-#{adapter.dataset}",
         "workflow" => "Crawl",
         "run_id" => "424242",
         "run_attempt" => "1",
         "source_revision" => "cafebabe",
       )
       expect(provenance["crawled_at"]).to match(/\A\d{4}-\d{2}-\d{2}T/)
-      expect(provenance["crawler"]).to include("relaton-fetch reference")
+      expect(provenance["crawler"]).to include("relaton-fetch #{adapter.dataset}")
     end
 
     it "writes crawl-report.json with the run's counts" do
       crawl
 
       expect(report["counts"]).to include(
-        "records_seen" => written_ids.size + 1,
+        "records_seen" => written_ids.size + (failing_id ? 1 : 0),
         "records_written" => written_ids.size,
-        "records_failed" => 1,
-        "records_unindexed" => 1,
+        "records_failed" => failing_id ? 1 : 0,
+        "records_unindexed" => unparseable_id ? 1 : 0,
       )
-      expect(report["lists"]["failed"].first).to include("phase" => "fetch")
-      expect(report["upstream_errors"]).to include("UpstreamChanged" => 1)
+      if failing_id
+        expect(report["lists"]["failed"].first).to include("phase" => "fetch")
+        expect(report["upstream_errors"]).to include("UpstreamChanged" => 1)
+      else
+        # A corpus with no failing record must report none: an error that was
+        # swallowed would show up here as a count the fixture cannot explain.
+        expect(report["lists"]["failed"]).to be_empty
+        expect(report["upstream_errors"]).to be_empty
+      end
     end
 
     it "writes nothing outside the output directory" do
@@ -158,11 +165,11 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
       rows = YAML.safe_load_file(File.join(output_root, "#{adapter.index_name}.yaml"),
                                  permitted_classes: [Date, Symbol])
       expect(rows).to be_a(Array)
-      expect(rows.size).to eq(written_ids.size - 1)
+      expect(rows.size).to eq(written_ids.size - (unparseable_id ? 1 : 0))
       rows.each do |row|
         expect(row.keys.sort).to eq(%i[file id])
         expect(row[:id]).to be_a(Hash)
-        expect(row[:id]["_type"].to_s).to start_with("pubid:iso")
+        expect(row[:id]["_type"].to_s).to start_with("pubid:")
         expect(row[:file]).to start_with("data/")
       end
     end
@@ -176,6 +183,8 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
     end
 
     it "lists a document whose id the pubid class cannot parse, and keeps it" do
+      skip "the fixture corpus has no unparseable id" unless unparseable_id
+
       crawl
 
       slug = Relaton::Fetch::Adapter.slug_for(unparseable_id)
@@ -250,7 +259,7 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
 
       expect(output_files).to be_empty
       # …and the crawl really ran: it enumerated and counted every record.
-      expect(ctx.telemetry.count(:records_seen)).to eq(written_ids.size + 1)
+      expect(ctx.telemetry.count(:records_seen)).to eq(written_ids.size + (failing_id ? 1 : 0))
     end
   end
 
@@ -273,6 +282,8 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
 
   describe "a failing record" do
     it "is counted and reported, and the crawl finishes" do
+      skip "the fixture corpus has no failing record" unless failing_id
+
       ctx = crawl
 
       expect(ctx.telemetry.count(:records_failed)).to eq(1)
@@ -284,7 +295,32 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
     end
   end
 
-  describe "pruning" do
+  # Exactly one of these two applies, and which one is a declaration — read
+  # from the class under spec, the same way `derives_v1` is: a dataset whose own
+  # producer never deletes (omg, evs, wmo, adobe — their crawlers write and
+  # re-index, and a missing document is a source's silence, not a deletion)
+  # declares `prune :none`, and the run must then leave `data/` alone whatever it
+  # saw.
+  prunes = described_class.is_a?(Class) &&
+           described_class < Relaton::Fetch::Adapter &&
+           described_class.settings[:prune] != :none
+  unless prunes
+    describe "pruning" do
+      it "never deletes, whatever the crawl saw" do
+        crawl
+        seed_record("vanished-standard")
+        seed_record("orphan-1")
+
+        crawl
+
+        expect(File.exist?(File.join(output_root, "data", "vanished-standard.yaml"))).to be(true)
+        expect(File.exist?(File.join(output_root, "data", "orphan-1.yaml"))).to be(true)
+        expect(report["counts"]["records_pruned"]).to eq(0)
+        expect(File.exist?(File.join(output_root, "tombstones.yaml"))).to be(false)
+      end
+    end
+  else
+    describe "pruning" do
     it "refuses to delete more than a tenth of the corpus without --force" do
       written_ids.each { |printed| seed_record(Relaton::Fetch::Adapter.slug_for(printed)) }
       seed_record("orphan-1")
@@ -335,6 +371,7 @@ RSpec.shared_examples "a relaton-fetch enumerable crawl pipeline" do
       crawl(limit: 3)
 
       expect(File.exist?(File.join(output_root, "data", "vanished-standard.yaml"))).to be(true)
+    end
     end
   end
 end

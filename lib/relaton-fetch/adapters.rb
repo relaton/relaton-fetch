@@ -48,6 +48,13 @@ module Relaton
       autoload :Calconnect, "relaton-fetch/adapters/calconnect"
       autoload :W3c, "relaton-fetch/adapters/w3c"
       autoload :Sae, "relaton-fetch/adapters/sae"
+
+      # W2, batch 2 — the first ports: the repository's own self-contained
+      # fetcher becomes the adapter, so the crawl runs under the shared
+      # pipeline (its pacing, its store, its index) instead of a private one.
+      autoload :Adobe, "relaton-fetch/adapters/adobe"
+      autoload :Omg, "relaton-fetch/adapters/omg"
+      autoload :Wmo, "relaton-fetch/adapters/wmo"
     end
   end
 end

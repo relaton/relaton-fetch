@@ -12,8 +12,10 @@ and the CLI that populate the `relaton-data-*` repositories. It depends on
 
 This gem is unreleased: `VERSION = "0.0.0"`. The porting wave is under way — the
 spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`), the W1 pure
-wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`) and the W2
-wraps (`Calconnect`, `W3c`, `Sae`), all `:passthrough`. The rest of the fleet
+wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`), the W2
+wraps (`Calconnect`, `W3c`, `Sae`) and the first W2 ports (`Adobe`, `Omg`,
+`Wmo`). The wraps are `:passthrough`; a port is `:enumerable` and carries its
+repository's own fetcher under the adapter's namespace. The rest of the fleet
 follows in the inventory's wave order.
 
 ## Commands
@@ -40,6 +42,7 @@ lib/relaton-fetch/
   pacing/  workers/  provenance.rb  record.rb  document.rb  errors.rb
   adapters.rb                   one autoload line per adapter
   adapters/<flavor>.rb          a dataset
+  adapters/<flavor>/*.rb        a PORTED dataset's own modules, autoloaded from its adapter file
   cli.rb                        Thor commands; bin/relaton-fetch
 spec/support/shared_examples/   adapter_contract.rb, crawl_pipeline.rb, passthrough_source.rb
 spec/support/spec_adapters.rb   adapters the specs declare for themselves
@@ -69,8 +72,9 @@ matches the adapter's **mode**, so a `:passthrough` adapter includes the same tw
 lines as an `:enumerable` one; its fixture corpus is the published corpus's own
 records under `spec/fixtures/<dataset>/records/`, and the upstream is stood in
 for at the flavor fetcher's boundary (`include_context "a passthrough source"`).
-`Registry.validate!` is called by the registry spec, which also fails when a file
-under `adapters/` has no autoload line.
+`Registry.validate!` is called by the registry spec, which also fails when an
+adapter file under `adapters/` has no autoload line (the `*.rb` files; a ported
+dataset's own modules load from the `autoload` lines inside its adapter file).
 
 ### No module-level state
 
