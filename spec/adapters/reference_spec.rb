@@ -73,8 +73,11 @@ RSpec.describe Relaton::Fetch::Adapters::Reference do
     # specs meaningful. If pubid ever learns to read that designation, the
     # fixture needs a different one — this is the failure that says so.
     it "keeps its unparseable fixture id unparseable" do
+      # The refusal is the contract; the wording is not. pubid's parse errors
+      # read "Failed to match …" on one Ruby and "Unexpected end of input …" on
+      # another, and a message match turned that difference into a red leg.
       expect { ::Pubid::Iso::Identifier.parse(unparseable_id) }
-        .to raise_error(StandardError, /Failed to match|parse/i)
+        .to raise_error(StandardError)
     end
   end
 
