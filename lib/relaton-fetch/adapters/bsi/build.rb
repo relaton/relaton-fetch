@@ -20,7 +20,7 @@ module Relaton
         module Build
           # Product rows whose product_type is one of these stay in the corpus
           # even when their designator defeats the pubid grammar (e.g. the
-          # catalogue's `BS 381C SET:1996 (R2002)` codes): a standard without a
+          # catalogue's `SAE AS 5652A:2025` rows): a standard without a
           # parseable id is a grammar gap to report, not a record to drop.
           # Anything else without a parseable designator (publications,
           # marketing kits) is not a standard and does not belong in the corpus.

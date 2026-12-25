@@ -87,11 +87,11 @@
     },
     {
       "objectID": "40360000000009", "id": 7000000000009,
-      "handle": "bs-381c-set-1996-r2002",
-      "title": "Specification for colours for identification, coding and special purposes",
+      "handle": "sae-as-5652a-2025",
+      "title": "Bolt, internal wrenching, close tolerance",
       "product_type": "standard", "updated_at": "2026-12-16T00:00:00.000Z",
-      "meta": { "global": { "primaryDesignator": ["BS 381C SET:1996 (R2002)"], "publishedDate": "1996-12-15",
-                            "publisher": "BSI", "status": "Confirmed", "icsCodesAlgoliaStringArray": [] } }
+      "meta": { "global": { "primaryDesignator": ["SAE AS 5652A:2025"], "publishedDate": "2025-06-15",
+                            "publisher": "BSI", "status": "Current", "icsCodesAlgoliaStringArray": [] } }
     },
     {
       "objectID": "40360000000010", "id": 7000000000010,
