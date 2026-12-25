@@ -31,6 +31,38 @@ module SpecAdapters
     end
   end
 
+  # Declares a shaped optional positional before a secret: the shape is what
+  # keeps a command line carrying the secret alone (iso's scheduled run) from
+  # reading it as the optional argument.
+  class Shaped < Relaton::Fetch::Adapter
+    dataset "shaped-fixture"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Shaped"
+    positional "SOURCE", desc: "the feed, or its forced renewal",
+               match: /\Aiso-open-data(?:-all)?\z/
+    positional "GITHUB_TOKEN", desc: "the reporting token", secret: true
+
+    def enumerate(ctx)
+      []
+    end
+  end
+
+  # A shaped required secret: a word that is not a token is nobody's, so the
+  # argument stays missing and the command refuses to start.
+  class TokenOnly < Relaton::Fetch::Adapter
+    dataset "token-only-fixture"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Token only"
+    positional "TOKEN", desc: "the access token", secret: true, required: true,
+               match: /\A(?:gh[pousr]_|github_pat_)\w+\z/
+
+    def enumerate(ctx)
+      []
+    end
+  end
+
   # Passthrough: one synthetic record per source; the "flavor fetcher" writes
   # data/ itself, as a wrapped flavor's DataFetcher does.
   class Bulk < Relaton::Fetch::Adapter

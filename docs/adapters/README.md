@@ -48,17 +48,19 @@ An adapter page records:
 | `Adapters::Nist` | `nist` | `:passthrough` | [nist.md](nist.md) |
 | `Adapters::Ietf` | `ietf` | `:passthrough` | [ietf.md](ietf.md) |
 | `Adapters::Ids` | `ids` | `:passthrough` | [ids.md](ids.md) |
+| `Adapters::Iso` | `iso` | `:passthrough` | [iso.md](iso.md) |
+| `Adapters::Iec` | `iec` | `:passthrough` | [iec.md](iec.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The thirty-three real adapters so far cover the three ways a dataset publishes its
+The thirty-five real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs, 3gpp, iana, ietf — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c, plateau), **built by a pubid-v1 child process**
-(ccsds — its legacy rows are pubid-v1 hashes, which cannot be derived beside the v2
+(ccsds, iso, iec — their legacy rows are pubid-v1 hashes, which cannot be derived beside the v2
 this gem runs on), and **not published at all**, either
 because the committed file is frozen (cie, itu-r, nist, ids) or because the repository
 postdates the pubid migration and no released consumer reads one (nema, niso,
@@ -151,6 +153,22 @@ tree**: the guides the repository keeps under `static/` are indexed beside the
 crawled meetings, which is what `Adapter#index_paths` names (the index is rebuilt
 from scratch after `after_crawl`, so merging them into a pooled index would be
 undone by the rebuild).
+
+`iso` and `iec` are the first two datasets that read **positional argv and
+secrets**. `iso` takes an optional source name then the `GITHUB_TOKEN` its error
+reporter opens an issue with: the source is *shaped* (`positional …, match:`),
+so the token alone — the scheduled run's command line, whose `args` is empty — is
+never read as the source; `prepare` runs the repository's pubid smoke test
+*before* the fetcher's full replace can wipe anything; `after_crawl` re-applies
+the `joint-identifiers.yaml` overlay after every crawl, skipped or not, and puts
+the token back; and its pubid-v1 child process runs only when the fetch rebuilt
+the data (`derive_v1_rows` declines on a skipped run). `iec` takes a mode then
+**two** secrets out of one `secrets.args` string, applies them to the environment
+its fetcher reads in `prepare`, drives two fetcher classes in order
+(publications, then the projects subclass into `data/projects`), indexes the
+publications and `static/` but never the projects subtree (`index_paths`), and
+runs its pubid-v1 child under the repository's own `Gemfile.legacy`. Both keep a
+cursor the shared workflow never staged: `commit_paths`.
 
 Datasets that are **index-only** — the crawl tool stays in the repository —
 are stated in [../data-repo-contract.md](../data-repo-contract.md)

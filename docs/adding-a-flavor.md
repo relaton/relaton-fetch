@@ -60,7 +60,7 @@ end
 | `prune_unwritten false` | `false` | passthrough's prune: delete `data/` files this run did not write |
 | `tombstones true` | `true` | write a `tombstones.yaml` entry for a pruned document |
 | `sources "a", "b"` | `[]` | a passthrough dataset's sources; a Hash entry gives one its own output subdirectory |
-| `positional "TOKEN", secret: true` | — | a positional argv argument, in order; `secret: true` masks it everywhere; `required: true` refuses to start without it |
+| `positional "TOKEN", secret: true` | — | a positional argv argument, in order; `secret: true` masks it everywhere; `required: true` refuses to start without it; `match:` declares the value's shape — a word that does not match is passed over to the next declared argument (an optional one the workflow may omit), and is never mapped (a `required` one then stays missing) |
 | `commit_paths "last_modified.txt"` | `[]` | extra files to list in `.relaton-fetch-stage.txt` |
 | `extra_options({ "committee" => "…" })` | `{}` | the adapter's own CLI flags (a description, or `{ type:, desc:, default: }`) |
 | `spec_only true` | `false` | hidden from `relaton-fetch list` unless `--all` |
@@ -241,19 +241,40 @@ Four datasets read positional argv (ieee and bipm take a PAT, iso a source
 name then a token, iec a mode then two secrets). Declare them, in order:
 
 ```ruby
-positional "MODE", desc: "top_up or full"
-positional "PROJECTS_KEY", secret: true
-positional "PROJECTS_SECRET", secret: true
+positional "MODE", desc: "latest (query from the change cursor) or all (rebuild)"
+positional "HAPI_KEY", desc: "…", secret: true, required: true
+positional "HAPI_SECRET", desc: "…", secret: true, required: true
 ```
 
 `ctx.positional("MODE")` reads the value. A `secret: true` value is replaced
 by `***` in every log line, annotation and report the context writes
-(`ctx.mask`); it never appears in `crawl-report.json`.
+(`ctx.mask`); it never appears in `crawl-report.json`. A `required: true`
+argument the crawl was started without fails the command before anything runs.
 
 The shared workflow passes `secrets.args` as **one** space-separated string, so
-the CLI splits each trailing word on whitespace before mapping it to the next
-declared positional: `relaton-fetch iec "top_up KEY SECRET"` and
-`relaton-fetch iec top_up KEY SECRET` are the same crawl.
+the CLI splits each trailing word on whitespace before dealing it to the
+declared positionals in order: `relaton-fetch iec "latest KEY SECRET"` and
+`relaton-fetch iec latest KEY SECRET` are the same crawl.
+
+`match:` declares the **shape** of a value, and the words are dealt out in
+order to the first declared argument that accepts one:
+
+```ruby
+positional "SOURCE", match: /\Aiso-open-data(?:-all)?\z/   # optional: the workflow omits it
+positional "GITHUB_TOKEN", secret: true
+```
+
+A word that does not match a shaped argument is passed over to the next one, so
+iso's scheduled run — `args` empty, the token the only word — never reads the
+token as its source name. A word that matches nobody is never mapped, so a
+`required` shaped argument stays missing: ieee's `abort unless
+token.match?(TOKEN)` is a declaration, not an adapter's `ARGV` soup. Give a
+mode you validate yourself (itu's `full|top_up`, eu's `full|updates`) **no**
+shape — a typo must be refused by name, not silently dropped into a default.
+
+Where the flavor's fetcher reads a secret from the environment (iec's OAuth
+credential, iso's error-reporting token), the adapter applies it in `prepare`
+and puts the previous value back in `after_crawl`.
 
 ### A pubid-v1 derivation
 

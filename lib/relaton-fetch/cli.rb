@@ -114,7 +114,8 @@ module Relaton
             adapter.settings[:positionals].each do |entry|
               secret = entry[:secret] ? " [secret]" : ""
               required = entry[:required] ? " (required)" : ""
-              lines << "  #{entry[:name]}#{secret}#{required}  #{entry[:desc]}"
+              shape = entry[:match] ? " (matching #{entry[:match].source})" : ""
+              lines << "  #{entry[:name]}#{secret}#{required}#{shape}  #{entry[:desc]}"
             end
             lines << ""
           end
@@ -241,14 +242,31 @@ module Relaton
           }
         end
 
+        #
         # The adapter's declared positionals, in declaration order, from the
         # command line's trailing arguments.
+        #
+        # The words are dealt out in order: each goes to the first declared
+        # argument that **accepts** it. An argument that declares no shape
+        # accepts anything; one that declares `match:` is passed over by a word
+        # that does not match, and the word goes to the next argument instead —
+        # so iso's scheduled run, whose `args` is empty and whose only word is
+        # the token, does not read the token as its optional source name, and
+        # ieee's PAT check is a declaration: a word that is not a token is
+        # nobody's, and the `required:` argument stays missing.
+        #
         def positionals_for(klass, argv)
           declared = klass.settings[:positionals]
           words = argv.flatten.compact.flat_map { |word| word.to_s.split(/\s+/) }.reject(&:empty?)
-          declared.each_with_index.with_object({}) do |(entry, index), out|
-            out[entry[:name]] = words[index] if words[index]
+          queue = declared.dup
+          values = {}
+          words.each do |word|
+            queue.shift while queue.first && queue.first[:match] && !word.match?(queue.first[:match])
+            break if queue.empty?
+
+            values[queue.shift[:name]] = word
           end
+          values
         end
 
         # A required argument the crawl was started without is a hard failure:

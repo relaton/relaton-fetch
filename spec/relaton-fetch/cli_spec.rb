@@ -146,6 +146,24 @@ RSpec.describe Relaton::Fetch::CLI do
       expect(values.keys).to eq(%w[MODE TOKEN])
       expect(values.values).to eq(["full", "ghp_x"])
     end
+
+    it "passes a shaped optional positional over to the next argument when a word does not match" do
+      # iso's scheduled run: its `args` is empty, so the token is the only word
+      # and must not be read as the optional source name.
+      cli = described_class.new
+      values = cli.positionals_for(SpecAdapters::Shaped, ["ghp_x"])
+      expect(values).to eq("GITHUB_TOKEN" => "ghp_x")
+
+      values = cli.positionals_for(SpecAdapters::Shaped, ["iso-open-data-all", "ghp_x"])
+      expect(values).to eq("SOURCE" => "iso-open-data-all", "GITHUB_TOKEN" => "ghp_x")
+    end
+
+    it "never maps a word that matches nobody, so a shaped required argument stays missing" do
+      cli = described_class.new
+      expect(cli.positionals_for(SpecAdapters::TokenOnly, ["not-a-token"])).to be_empty
+      expect(cli.positionals_for(SpecAdapters::TokenOnly, ["ghp_abc123"]))
+        .to eq("TOKEN" => "ghp_abc123")
+    end
   end
 
   describe "index" do

@@ -194,6 +194,7 @@ module Relaton
         inside(path)
         FileUtils.mkdir_p(File.dirname(path))
         atomic_write(path, content)
+        path
       end
 
       #

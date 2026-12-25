@@ -1,0 +1,142 @@
+---
+id: ISO105262007
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: CIE standard illuminants for colorimetry
+  type: title-main
+- language: en
+  script: Latn
+  content: CIE standard illuminants for colorimetry
+  type: main
+- language: fr
+  script: Latn
+  content: Illuminants colorimétriques normalisés CIE
+  type: title-main
+- language: fr
+  script: Latn
+  content: Illuminants colorimétriques normalisés CIE
+  type: main
+source:
+- type: src
+  content: https://www.iso.org/standard/41640.html
+- type: obp
+  content: https://www.iso.org/obp/ui/en/#!iso:std:41640:en
+- type: rss
+  content: https://www.iso.org/contents/data/standard/04/16/41640.detail.rss
+docidentifier:
+- content: ISO 10526:2007
+  type: ISO
+  primary: true
+- content: ISO 10526
+  type: iso-undated
+- content: ISO 10526:2007(E)
+  type: iso-reference
+- content: urn:iso:std:iso:10526:stage-95.99
+  type: URN
+docnumber: '10526'
+date:
+- type: published
+  at: '2007-10-15'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    uri:
+    - content: www.iso.org
+    name:
+    - content: International Organization for Standardization
+    abbreviation:
+      content: ISO
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: " International Commission on Illumination"
+    subdivision:
+    - name:
+      - content: CIE
+      identifier:
+      - content: CIE
+      type: technical-committee
+      subtype: TC
+    abbreviation:
+      content: CIE
+edition:
+  content: '1'
+language:
+- en
+- fr
+script:
+- Latn
+abstract:
+- language: en
+  script: Latn
+  content: ISO 11664-2:2007 comprises ISO 10526:2007 and ISO 10526:2007/Cor.1:2008.
+    Its technical content is identical to that of ISO 10526:2007. ISO 10526:2007/Cor.1:2008
+    changes the reference number of the standard from 10526 to 11664-2. ISO 11664-2:2007
+    specifies two illuminants for use in colorimetry. The illuminants are the CIE
+    standard illuminant A and the CIE standard illuminant D65.
+status:
+  stage:
+    content: '95'
+  substage:
+    content: '99'
+copyright:
+- from: '2007'
+  owner:
+  - organization:
+      name:
+      - content: ISO
+relation:
+- type: obsoletes
+  bibitem:
+    formattedref:
+      content: ISO/CIE 10526:1999
+    docidentifier:
+    - content: ISO/CIE 10526:1999
+      type: ISO
+      primary: true
+    date:
+    - type: published
+      at: '1999-06-03'
+- type: obsoletedBy
+  bibitem:
+    formattedref:
+      content: ISO 11664-2:2007
+    docidentifier:
+    - content: ISO 11664-2:2007
+      type: ISO
+      primary: true
+    date:
+    - type: published
+      at: '2007-10-15'
+- type: updatedBy
+  bibitem:
+    formattedref:
+      content: ISO 10526:2007/Cor 1:2008
+    docidentifier:
+    - content: ISO 10526:2007/Cor 1:2008
+      type: ISO
+      primary: true
+    date:
+    - type: published
+      at: '2008-11-07'
+place:
+- city: Geneva
+ext:
+  schema_version: v1.1.2
+  doctype:
+    content: international-standard
+  flavor: iso
+  ics:
+  - code: 17.180.20
+    text: Colours and measurement of light
+  structuredidentifier:
+    type: ISO
+    project_number:
+      content: '41640'

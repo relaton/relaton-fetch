@@ -40,6 +40,13 @@ RSpec.describe Relaton::Fetch::Store do
       expect { store.write_file(File.join(output_root, "..", "escape.txt"), "x") }
         .to raise_error(ArgumentError, /outside the output directory/)
     end
+
+    it "answers the path it wrote, so a caller can stage it" do
+      path = File.join(output_root, "data", "iso-10526-2007.yaml")
+
+      expect(store.write_file(path, yaml)).to eq(path)
+      expect(File.read(path)).to eq(yaml)
+    end
   end
 
   describe "#read and #load" do
