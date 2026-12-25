@@ -1,0 +1,270 @@
+---
+id: EURegulation20222554
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Regulation (EU) 2022/2554 of the European Parliament and of the Council
+    of 14 December 2022 on digital operational resilience for the financial sector
+    and amending Regulations (EC) No 1060/2009, (EU) No 648/2012, (EU) No 600/2014,
+    (EU) No 909/2014 and (EU) 2016/1011
+  type: main
+- language: fr
+  script: Latn
+  content: Règlement (UE) 2022/2554 du Parlement européen et du Conseil du 14 décembre
+    2022 sur la résilience opérationnelle numérique du secteur financier et modifiant
+    les règlements (CE) no 1060/2009, (UE) no 648/2012, (UE) no 600/2014, (UE) no
+    909/2014 et (UE) 2016/1011
+  type: main
+- language: de
+  script: Latn
+  content: Verordnung (EU) 2022/2554 des Europäischen Parlaments und des Rates vom
+    14. Dezember 2022 über die digitale operationale Resilienz im Finanzsektor und
+    zur Änderung der Verordnungen (EG) Nr. 1060/2009, (EU) Nr. 648/2012, (EU) Nr.
+    600/2014, (EU) Nr. 909/2014 und (EU) 2016/1011
+  type: main
+- language: bg
+  script: Cyrl
+  content: Регламент (ЕС) 2022/2554 на Европейския парламент и на Съвета от 14 декември
+    2022 година относно оперативната устойчивост на цифровите технологии във финансовия
+    сектор и за изменение на регламенти (ЕО) № 1060/2009, (ЕС) № 648/2012, (ЕС) №
+    600/2014, (ЕС) № 909/2014 и (ЕС) 2016/1011
+  type: main
+- language: cs
+  script: Latn
+  content: Nařízení Evropského parlamentu a Rady (EU) 2022/2554 ze dne 14. prosince
+    2022 o digitální provozní odolnosti finančního sektoru a o změně nařízení (ES)
+    č. 1060/2009, (EU) č. 648/2012, (EU) č. 600/2014, (EU) č. 909/2014 a (EU) 2016/1011
+  type: main
+- language: da
+  script: Latn
+  content: Europa-Parlamentets og Rådets forordning (EU) 2022/2554 af 14. december
+    2022 om digital operationel modstandsdygtighed i den finansielle sektor og om
+    ændring af forordning (EF) nr. 1060/2009, (EU) nr. 648/2012, (EU) nr. 600/2014,
+    (EU) nr. 909/2014 og (EU) 2016/1011
+  type: main
+- language: el
+  script: Grek
+  content: Κανονισμός (ΕΕ) 2022/2554 του Ευρωπαϊκού Κοινοβουλίου και του Συμβουλίου
+    της 14ης Δεκεμβρίου 2022 σχετικά με την ψηφιακή επιχειρησιακή ανθεκτικότητα του
+    χρηματοοικονομικού τομέα και την τροποποίηση των κανονισμών (ΕΚ) αριθ. 1060/2009,
+    (ΕΕ) αριθ. 648/2012, (ΕΕ) αριθ. 600/2014, (ΕΕ) αριθ. 909/2014 και (ΕΕ) 2016/1011
+  type: main
+- language: et
+  script: Latn
+  content: Euroopa Parlamendi ja nõukogu määrus (EL) 2022/2554, 14. detsember 2022,
+    mis käsitleb finantssektori digitaalset tegevuskerksust ning millega muudetakse
+    määrusi (EÜ) nr 1060/2009, (EL) nr 648/2012, (EL) nr 600/2014, (EL) nr 909/2014
+    ja (EL) 2016/1011
+  type: main
+- language: fi
+  script: Latn
+  content: Euroopan parlamentin ja neuvoston asetus (EU) 2022/2554, annettu 14 päivänä
+    joulukuuta 2022, finanssialan digitaalisesta häiriönsietokyvystä ja asetusten
+    (EY) N:o 1060/2009, (EU) N:o 648/2012, (EU) N:o 600/2014, (EU) N:o 909/2014 ja
+    (EU) 2016/1011 muuttamisesta
+  type: main
+- language: ga
+  script: Latn
+  content: Rialachán (AE) 2022/2554 ó Pharlaimint na hEorpa agus ón gComhairle an
+    14 Nollaig 2022 maidir le hathléimneacht dhigiteach oibríochtúil don earnáil airgeadais
+    agus lena leasaítear Rialacháin (CE) Uimh. 1060/2009, (AE) Uimh. 648/2012, (AE)
+    Uimh. 600/2014, (AE) Uimh. 909/2014 agus (AE) 2016/1011
+  type: main
+- language: hr
+  script: Latn
+  content: Uredba (EU) 2022/2554 Europskog parlamenta i Vijeća od 14. prosinca 2022.
+    o digitalnoj operativnoj otpornosti za financijski sektor i izmjeni uredbi (EZ)
+    br. 1060/2009, (EU) br. 648/2012, (EU) br. 600/2014, (EU) br. 909/2014 i (EU)
+    2016/1011
+  type: main
+- language: hu
+  script: Latn
+  content: Az Európai Parlament és a Tanács (EU) 2022/2554 rendelete (2022. december
+    14.) a pénzügyi ágazat digitális működési rezilienciájáról, valamint az 1060/2009/EK,
+    a 648/2012/EU, a 600/2014/EU, a 909/2014/EU és az (EU) 2016/1011 rendelet módosításáról
+  type: main
+- language: it
+  script: Latn
+  content: Regolamento (UE) 2022/2554 del Parlamento europeo e del Consiglio del 14
+    dicembre 2022 relativo alla resilienza operativa digitale per il settore finanziario
+    e che modifica i regolamenti (CE) n. 1060/2009, (UE) n. 648/2012, (UE) n. 600/2014,
+    (UE) n. 909/2014 e (UE) 2016/1011
+  type: main
+- language: lv
+  script: Latn
+  content: Eiropas Parlamenta un Padomes Regula (ES) 2022/2554 (2022. gada 14. decembris)
+    par finanšu nozares digitālās darbības noturību un ar ko groza Regulas (EK) Nr.
+    1060/2009, (ES) Nr. 648/2012, (ES) Nr. 600/2014, (ES) Nr. 909/2014 un (ES) 2016/1011
+  type: main
+- language: lt
+  script: Latn
+  content: Europos Parlamento ir Tarybos reglamentas (ES) 2022/2554 2022 m. gruodžio
+    14 d. dėl skaitmeninės veiklos atsparumo finansų sektoriuje, kuriuo iš dalies
+    keičiami reglamentai (EB) Nr. 1060/2009, (ES) Nr. 648/2012, (ES) Nr. 600/2014,
+    (ES) Nr. 909/2014 ir (ES) 2016/1011
+  type: main
+- language: mt
+  script: Latn
+  content: Regolament (UE) 2022/2554 tal-Parlament Ewropew u tal-Kunsill tal-14 ta’
+    Diċembru 2022 dwar ir-reżiljenza operazzjonali diġitali għas-settur finanzjarju
+    u li jemenda r-Regolamenti (KE) Nru 1060/2009, (UE) Nru 648/2012, (UE) Nru 600/2014,
+    (UE) Nru 909/2014 u (UE) 2016/1011
+  type: main
+- language: nl
+  script: Latn
+  content: Verordening (EU) 2022/2554 van het Europees Parlement en de Raad van 14
+    december 2022 betreffende digitale operationele weerbaarheid voor de financiële
+    sector en tot wijziging van Verordeningen (EG) nr. 1060/2009, (EU) nr. 648/2012,
+    (EU) nr. 600/2014, (EU) nr. 909/2014 en (EU) 2016/1011
+  type: main
+- language: pl
+  script: Latn
+  content: Rozporządzenie Parlamentu Europejskiego i Rady (UE) 2022/2554 z dnia 14
+    grudnia 2022 r. w sprawie operacyjnej odporności cyfrowej sektora finansowego
+    i zmieniające rozporządzenia (WE) nr 1060/2009, (UE) nr 648/2012, (UE) nr 600/2014,
+    (UE) nr 909/2014 oraz (UE) 2016/1011
+  type: main
+- language: pt
+  script: Latn
+  content: Regulamento (UE) 2022/2554 do Parlamento Europeu e do Conselho de 14 de
+    dezembro de 2022 relativo à resiliência operacional digital do setor financeiro
+    e que altera os Regulamentos (CE) n.o 1060/2009, (UE) n.o 648/2012, (UE) n.o 600/2014,
+    (UE) n.o 909/2014 e (UE) 2016/1011
+  type: main
+- language: ro
+  script: Latn
+  content: Regulamentul (UE) 2022/2554 al Parlamentului European și al Consiliului
+    din 14 decembrie 2022 privind reziliența operațională digitală a sectorului financiar
+    și de modificare a Regulamentelor (CE) nr. 1060/2009, (UE) nr. 648/2012, (UE)
+    nr. 600/2014, (UE) nr. 909/2014 și (UE) 2016/1011
+  type: main
+- language: sk
+  script: Latn
+  content: Nariadenie Európskeho parlamentu a Rady (EÚ) 2022/2554 zo 14. decembra
+    2022 o digitálnej prevádzkovej odolnosti finančného sektora a o zmene nariadení
+    (ES) č. 1060/2009, (EÚ) č. 648/2012, (EÚ) č. 600/2014, (EÚ) č. 909/2014 a (EÚ)
+    2016/1011
+  type: main
+- language: sl
+  script: Latn
+  content: Uredba (EU) 2022/2554 Evropskega parlamenta in Sveta z dne 14. decembra
+    2022 o digitalni operativni odpornosti za finančni sektor in spremembi uredb (ES)
+    št. 1060/2009, (EU) št. 648/2012, (EU) št. 600/2014, (EU) št. 909/2014 in (EU)
+    2016/1011
+  type: main
+- language: es
+  script: Latn
+  content: Reglamento (UE) 2022/2554 del Parlamento Europeo y del Consejo de 14 de
+    diciembre de 2022 sobre la resiliencia operativa digital del sector financiero
+    y por el que se modifican los Reglamentos (CE) n.o 1060/2009, (UE) n.o 648/2012,
+    (UE) n.o 600/2014, (UE) n.o 909/2014 y (UE) 2016/1011
+  type: main
+- language: sv
+  script: Latn
+  content: Europaparlamentets och rådets förordning (EU) 2022/2554 av den 14 december
+    2022 om digital operativ motståndskraft för finanssektorn och om ändring av förordningarna
+    (EG) nr 1060/2009, (EU) nr 648/2012, (EU) nr 600/2014, (EU) nr 909/2014 och (EU)
+    2016/1011
+  type: main
+source:
+- type: src
+  content: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554
+docidentifier:
+- content: EU Regulation 2022/2554
+  type: EU
+  primary: true
+- content: CELEX 32022R2554
+  type: CELEX
+- content: http://data.europa.eu/eli/reg/2022/2554/oj
+  type: ELI
+date:
+- type: issued
+  at: '2022-12-14'
+- type: implemented
+  at: '2023-01-16'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: Council of the European Union
+    abbreviation:
+      content: CONSIL
+- role:
+  - type: author
+  organization:
+    name:
+    - content: European Parliament
+    abbreviation:
+      content: EP
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Publications Office of the European Union
+    abbreviation:
+      content: OP
+language:
+- en
+- fr
+- de
+- bg
+- cs
+- da
+- el
+- et
+- fi
+- ga
+- hr
+- hu
+- it
+- lv
+- lt
+- mt
+- nl
+- pl
+- pt
+- ro
+- sk
+- sl
+- es
+- sv
+script:
+- Latn
+- Cyrl
+- Grek
+status:
+  stage:
+    content: in-force
+relation:
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32009R1060
+      type: CELEX
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32012R0648
+      type: CELEX
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32014R0600
+      type: CELEX
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32014R0909
+      type: CELEX
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32016R1011
+      type: CELEX
+ext:
+  doctype:
+    content: regulation
+  flavor: eu

@@ -1,0 +1,237 @@
+---
+id: EUDirective201453
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Directive 2014/53/EU of the European Parliament and of the Council of 16
+    April 2014 on the harmonisation of the laws of the Member States relating to the
+    making available on the market of radio equipment and repealing Directive 1999/5/EC
+  type: main
+- language: fr
+  script: Latn
+  content: Directive 2014/53/UE du Parlement européen et du Conseil du 16 avril 2014
+    relative à l'harmonisation des législations des États membres concernant la mise
+    à disposition sur le marché d'équipements radioélectriques et abrogeant la directive
+    1999/5/CE
+  type: main
+- language: de
+  script: Latn
+  content: Richtlinie 2014/53/EU des Europäischen Parlaments und des Rates vom 16.
+    April 2014 über die Harmonisierung der Rechtsvorschriften der Mitgliedstaaten
+    über die Bereitstellung von Funkanlagen auf dem Markt und zur Aufhebung der Richtlinie
+    1999/5/EG
+  type: main
+- language: bg
+  script: Cyrl
+  content: Директива 2014/53/ЕС на Европейския парламент и на Съвета от 16 април 2014
+    година за хармонизирането на законодателствата на държавите членки във връзка
+    с предоставянето на пазара на радиосъоръжения и за отмяна на Директива 1999/5/ЕО
+  type: main
+- language: cs
+  script: Latn
+  content: Směrnice 2014/53/EU Evropského parlamentu a Rady ze dne 16. dubna 2014
+    o harmonizaci právních předpisů členských států týkajících se dodávání rádiových
+    zařízení na trh a zrušení směrnice 1999/5/ES
+  type: main
+- language: da
+  script: Latn
+  content: Europa-Parlamentets og Rådets direktiv 2014/53/EU af 16. april 2014 om
+    harmonisering af medlemsstaternes love om tilgængeliggørelse af radioudstyr på
+    markedet og om ophævelse af direktiv 1999/5/EF
+  type: main
+- language: el
+  script: Grek
+  content: Οδηγία 2014/53/ΕΕ του Ευρωπαϊκού Κοινοβουλίου και του Συμβουλίου, της 16ης
+    Απριλίου 2014 , σχετικά με την εναρμόνιση των νομοθεσιών των κρατών μελών σχετικά
+    με τη διαθεσιμότητα ραδιοεξοπλισμού στην αγορά και την κατάργηση της οδηγίας 1999/5/ΕΚ
+  type: main
+- language: et
+  script: Latn
+  content: Euroopa Parlamendi ja nõukogu direktiiv 2014/53/EL, 16. aprill 2014 , raadioseadmete
+    turul kättesaadavaks tegemist käsitlevate liikmesriikide õigusaktide ühtlustamise
+    kohta ja millega tunnistatakse kehtetuks direktiiv 1999/5/EÜ
+  type: main
+- language: fi
+  script: Latn
+  content: Euroopan parlamentin ja neuvoston direktiivi 2014/53/EU, annettu 16 päivänä
+    huhtikuuta 2014 , radiolaitteiden asettamista saataville markkinoilla koskevan
+    jäsenvaltioiden lainsäädännön yhdenmukaistamisesta ja direktiivin 1999/5/EY kumoamisesta
+  type: main
+- language: hr
+  script: Latn
+  content: Direktiva 2014/53/EU Europskog parlamenta i Vijeća od 16. travnja 2014.
+    o usklađivanju zakonodavstava država članica o stavljanju na raspolaganje radijske
+    opreme na tržištu i stavljanju izvan snage Direktive 1999/5/EZ
+  type: main
+- language: hu
+  script: Latn
+  content: Az Európai Parlament és a Tanács 2014/53/EU irányelve ( 2014. április 16.
+    ) a rádióberendezések forgalmazására vonatkozó tagállami jogszabályok harmonizációjáról
+    és az 1999/5/EK irányelv hatályon kívül helyezéséről
+  type: main
+- language: it
+  script: Latn
+  content: Direttiva 2014/53/UE del Parlamento europeo e del Consiglio, del 16 aprile
+    2014 , concernente l'armonizzazione delle legislazioni degli Stati membri relative
+    alla messa a disposizione sul mercato di apparecchiature radio e che abroga la
+    direttiva 1999/5/CE
+  type: main
+- language: lv
+  script: Latn
+  content: Eiropas Parlamenta un Padomes Direktīva 2014/53/ES ( 2014. gada 16. aprīlis
+    ) par dalībvalstu tiesību aktu saskaņošanu attiecībā uz radioiekārtu pieejamību
+    tirgū un ar ko atceļ Direktīvu 1999/5/EK
+  type: main
+- language: lt
+  script: Latn
+  content: 2014 m. balandžio 16 d. Europos Parlamento ir Tarybos direktyva 2014/53/ES
+    dėl valstybių narių įstatymų, susijusių su radijo įrenginių tiekimu rinkai, suderinimo,
+    kuria panaikinama Direktyva 1999/5/EB
+  type: main
+- language: mt
+  script: Latn
+  content: Direttiva 2014/53/UE tal-Parlament Ewropew u tal-Kunsill tas- 16 ta' April
+    2014 dwar l-armonizzazzoni tal-liġijiet tal-Istati Membri marbuta mat-tqegħid
+    fis-suq ta' tagħmir tar-radju u li tħassar id-Direttiva 1999/5/KE
+  type: main
+- language: nl
+  script: Latn
+  content: Richtlijn 2014/53/EU van het Europees Parlement en de Raad van 16 april
+    2014 betreffende de harmonisatie van de wetgevingen van de lidstaten inzake het
+    op de markt aanbieden van radioapparatuur en tot intrekking van Richtlijn 1999/5/EG
+  type: main
+- language: pl
+  script: Latn
+  content: Dyrektywa Parlamentu Europejskiego i Rady 2014/53/UE z dnia 16 kwietnia
+    2014 r. w sprawie harmonizacji ustawodawstw państw członkowskich dotyczących udostępniania
+    na rynku urządzeń radiowych i uchylająca dyrektywę 1999/5/WE
+  type: main
+- language: pt
+  script: Latn
+  content: Diretiva 2014/53/UE do Parlamento Europeu e do Conselho, de 16 de abril
+    de 2014 , relativa à harmonização da legislação dos Estados-Membros respeitante
+    à disponibilização de equipamentos de rádio no mercado e que revoga a Diretiva
+    1999/5/CE
+  type: main
+- language: ro
+  script: Latn
+  content: Directiva 2014/53/UE a Parlamentului European și a Consiliului din 16 aprilie
+    2014 privind armonizarea legislației statelor membre referitoare la punerea la
+    dispoziție pe piață a echipamentelor radio și de abrogare a Directivei 1999/5/CE
+  type: main
+- language: sk
+  script: Latn
+  content: Smernica Európskeho parlamentu a Rady 2014/53/EÚ zo 16. apríla 2014 o harmonizácii
+    právnych predpisov členských štátov týkajúcich sa sprístupňovania rádiových zariadení
+    na trhu, ktorou sa zrušuje smernica 1999/5/ES
+  type: main
+- language: sl
+  script: Latn
+  content: Direktiva 2014/53/EU Evropskega parlamenta in Sveta z dne 16. aprila 2014
+    o harmonizaciji zakonodaj držav članic v zvezi z dostopnostjo radijske opreme
+    na trgu in razveljavitvi Direktive 1999/5/ES
+  type: main
+- language: es
+  script: Latn
+  content: Directiva 2014/53/UE del Parlamento Europeo y del Consejo, de 16 de abril
+    de 2014 , relativa a la armonización de las legislaciones de los Estados miembros
+    sobre la comercialización de equipos radioeléctricos, y por la que se deroga la
+    Directiva 1999/5/CE
+  type: main
+- language: sv
+  script: Latn
+  content: Europaparlamentets och rådets direktiv 2014/53/EU av den 16 april 2014
+    om harmonisering av medlemsstaternas lagstiftning om tillhandahållande på marknaden
+    av radioutrustning och om upphävande av direktiv 1999/5/EG
+  type: main
+source:
+- type: src
+  content: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014L0053
+docidentifier:
+- content: EU Directive 2014/53
+  type: EU
+  primary: true
+- content: CELEX 32014L0053
+  type: CELEX
+- content: http://data.europa.eu/eli/dir/2014/53/oj
+  type: ELI
+date:
+- type: issued
+  at: '2014-04-16'
+- type: implemented
+  at: '2014-06-11'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: Council of the European Union
+    abbreviation:
+      content: CONSIL
+- role:
+  - type: author
+  organization:
+    name:
+    - content: European Parliament
+    abbreviation:
+      content: EP
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Publications Office of the European Union
+    abbreviation:
+      content: OP
+language:
+- en
+- fr
+- de
+- bg
+- cs
+- da
+- el
+- et
+- fi
+- hr
+- hu
+- it
+- lv
+- lt
+- mt
+- nl
+- pl
+- pt
+- ro
+- sk
+- sl
+- es
+- sv
+script:
+- Latn
+- Cyrl
+- Grek
+status:
+  stage:
+    content: in-force
+relation:
+- type: obsoletes
+  bibitem:
+    docidentifier:
+    - content: CELEX 31999L0005
+      type: CELEX
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32003R1882
+      type: CELEX
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32009R0596
+      type: CELEX
+ext:
+  doctype:
+    content: directive
+  flavor: eu
