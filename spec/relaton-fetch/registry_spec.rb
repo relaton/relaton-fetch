@@ -52,7 +52,10 @@ RSpec.describe Relaton::Fetch::Registry do
     end
 
     it "rejects a malformed dataset slug" do
-      bad = Class.new(Relaton::Fetch::Adapters::Reference) { dataset "Not A Slug" }
+      bad = Class.new(Relaton::Fetch::Adapters::Reference) do
+        dataset "Not A Slug"
+        pubid_flavor :Iso
+      end
 
       with_registered(:BadSlugFixture, bad) do
         expect { described_class.validate! }
@@ -60,12 +63,16 @@ RSpec.describe Relaton::Fetch::Registry do
       end
     end
 
-    it "rejects a pubid flavor that does not resolve" do
-      bad = Class.new(Relaton::Fetch::Adapters::Reference) { pubid_flavor :NoSuchFlavor }
+    it "rejects a pubid flavor that does not exist" do
+      # Its own slug, so the duplicate-dataset check cannot fire first.
+      bad = Class.new(Relaton::Fetch::Adapters::Reference) do
+        dataset "bad-flavor-fixture"
+        pubid_flavor :NoSuchFlavor
+      end
 
       with_registered(:BadFlavorFixture, bad) do
         expect { described_class.validate! }
-          .to raise_error(Relaton::Fetch::Errors::Error, /pubid_flavor/)
+          .to raise_error(Relaton::Fetch::Errors::Error, /pubid_flavor :NoSuchFlavor/)
       end
     end
   end
