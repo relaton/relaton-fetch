@@ -23,7 +23,6 @@ RSpec.describe Relaton::Fetch::Adapters::Jis do
     ]
   end
   let(:unparseable_id) { nil }
-  let(:refuses_empty_corpus) { true }
   let(:crawl_options) { {} }
 
   it_behaves_like "a relaton-fetch adapter"

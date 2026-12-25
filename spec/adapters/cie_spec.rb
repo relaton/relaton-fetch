@@ -23,7 +23,6 @@ RSpec.describe Relaton::Fetch::Adapters::Cie do
     ]
   end
   let(:unparseable_id) { "CIE PO05 Pages 224-229" }
-  let(:refuses_empty_corpus) { false }
   let(:crawl_options) { {} }
 
   it_behaves_like "a relaton-fetch adapter"

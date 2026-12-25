@@ -1,0 +1,50 @@
+---
+id: ANSINISOZ391042022
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: ANSI/NISO Z39.104-2022, CRediT, Contributor Roles Taxonomy
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/ansi.niso.z39.104-2022
+- type: src
+  content: http://www.niso.org/publications/z39104-2022-credit
+docidentifier:
+- content: ANSI/NISO Z39.104-2022
+  type: ANSI/NISO
+  primary: true
+- content: 10.3789/ansi.niso.z39.104-2022
+  type: DOI
+date:
+- type: published
+  at: '2022'
+- type: approved
+  at: '2022-01-14'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: NISO CRediT Working Group
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso

@@ -1,0 +1,50 @@
+---
+id: NISORP382021
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: NISO Content Platform Migrations
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/niso-rp-38-2021
+- type: src
+  content: https://www.niso.org/publications/rp-38-2021-cpm
+docidentifier:
+- content: NISO RP-38-2021
+  type: NISO
+  primary: true
+- content: 10.3789/niso-rp-38-2021
+  type: DOI
+date:
+- type: published
+  at: '2021'
+- type: approved
+  at: '2021-11-18'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: NISO Content Platform Migrations Working Group
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso

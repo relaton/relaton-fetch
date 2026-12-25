@@ -133,10 +133,10 @@ module Relaton
 
       # The declarations an adapter may make, in the order the CLI and the docs
       # show them.
-      DECLARATIONS = %i[dataset mode crawl pubid_flavor item_class display
-                        source_url default_prefix index_name derives_v1 prune
-                        prune_unwritten tombstones spec_only sources positionals
-                        commit_paths extra_options].freeze
+      DECLARATIONS = %i[dataset mode crawl pubid_flavor pubid_class item_class
+                        display source_url default_prefix index_name derives_v1
+                        prune prune_unwritten tombstones spec_only sources
+                        positionals commit_paths extra_options].freeze
 
       # What an adapter gets when it declares nothing.
       DEFAULT_SETTINGS = {
@@ -347,11 +347,28 @@ module Relaton
           declare(:extra_options, hash) { hash&.freeze }
         end
 
-        # The Pubid Identifier class this adapter's ids parse with.
         #
-        # @return [Class, nil] nil when the adapter declares no pubid flavor
+        # `pubid_class ::Pubid::Identifier` — the Pubid Identifier class
+        # directly, for a dataset whose index rows mix flavors and therefore
+        # publish under the base class:
+        #
+        #   niso indexes both `Pubid::Niso` RP/TR ids and `Pubid::Ansi` joint
+        #   ANSI/NISO designations, so its producer builds the index with
+        #   `pubid_class: ::Pubid::Identifier` (which deserializes a hash across
+        #   flavors) and parses each designation with the grammar that reads it
+        #   — see {Adapter#parse_pubid}.
+        #
+        # With no argument this is the reader: the declared class, or the one
+        # `pubid_flavor` names.
+        #
+        # @param klass [Class, nil]
+        # @return [Class, nil] nil when the adapter declares neither
         # @raise [Errors::Error] the declared flavor does not resolve
-        def pubid_class
+        #
+        def pubid_class(klass = nil)
+          declared = declare(:pubid_class, klass) { klass }
+          return declared unless declared.nil?
+
           flavor = settings[:pubid_flavor]
           return nil unless flavor
 
@@ -683,6 +700,28 @@ module Relaton
 
       # ---- helpers an adapter may use ------------------------------------
 
+      #
+      # The Pubid identifier an index row carries, from a printed designation.
+      #
+      # The default is the adapter's declared class's own parse. A dataset whose
+      # designations span **grammars** overrides it: niso indexes both
+      # `Pubid::Niso` RP/TR ids and `Pubid::Ansi` joint ANSI/NISO designations,
+      # so it builds its index with the base class and parses each designation
+      # with the grammar that reads it. A caller that gets nil has a dataset with
+      # no identifiers to parse, and an id that will not parse raises here (the
+      # callers report it: {#parse_docid} warns, the IndexBuilder lists it).
+      #
+      # @param printed [String] a record's primary docidentifier
+      # @return [Pubid::Identifier, nil]
+      # @raise [Pubid::Errors::Error, ArgumentError] the designation does not parse
+      #
+      def parse_pubid(printed)
+        klass = self.class.pubid_class
+        return nil unless klass
+
+        klass.parse(printed.to_s)
+      end
+
       # @return [String] the dataset slug
       def dataset
         self.class.settings[:dataset]
@@ -986,10 +1025,8 @@ module Relaton
       # A docidentifier the declared pubid class cannot read stays out of the
       # index (the IndexBuilder lists it); the record itself is kept.
       def parse_docid(content, ctx)
-        pubid_class = self.class.pubid_class
-        return true unless pubid_class
+        return true unless parse_pubid(content)
 
-        pubid_class.parse(content.to_s)
         true
       rescue StandardError => e
         ctx.logger.warn("#{content} does not parse as a " \

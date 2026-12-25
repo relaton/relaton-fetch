@@ -24,7 +24,6 @@ RSpec.describe Relaton::Fetch::Adapters::Ecma do
     ]
   end
   let(:unparseable_id) { nil }
-  let(:refuses_empty_corpus) { false }
   let(:crawl_options) { {} }
 
   it_behaves_like "a relaton-fetch adapter"

@@ -22,17 +22,28 @@ An adapter page records:
 | `Adapters::Etsi` | `etsi` | `:passthrough` | [etsi.md](etsi.md) |
 | `Adapters::Ecma` | `ecma` | `:passthrough` | [ecma.md](ecma.md) |
 | `Adapters::Jis` | `jis` | `:passthrough` | [jis.md](jis.md) |
+| `Adapters::Xsf` | `xsf` | `:passthrough` | [xsf.md](xsf.md) |
+| `Adapters::ItuR` | `itu-r` | `:passthrough` | [itu-r.md](itu-r.md) |
+| `Adapters::Nema` | `nema` | `:passthrough` | [nema.md](nema.md) |
+| `Adapters::Niso` | `niso` | `:passthrough` | [niso.md](niso.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The seven real adapters so far cover the three ways a dataset publishes its
-legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, oasis — with the
+The eleven real adapters so far cover the three ways a dataset publishes its
+legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis — with the
 cross-checks their own crawlers apply), **derived from the `index-v2` the same run
-wrote** (ecma), and **not published at all** because the committed file is frozen
-(cie).
+wrote** (ecma), and **not published at all**, either because the committed file is
+frozen (cie, itu-r) or because the repository postdates the pubid migration and no
+released consumer reads one (nema, niso).
+
+Two of them record a fact about their data rather than their crawl: `itu-r` is the
+dataset whose slug is not its flavor name (the fetcher is the ITU flavor's, and the
+source string selects the sector), and `niso` is the dataset whose index rows mix
+two pubid grammars, so it builds with the base class and parses each designation
+with the grammar that reads it.
 
 Datasets that are **not** hosted here are stated in
 [../data-repo-contract.md](../data-repo-contract.md) ("Not hosted here"):

@@ -184,8 +184,14 @@ module Relaton
 
       # A docid pubid cannot read is warned about and left out of the index,
       # not fatal: the record stays in data/, unindexed, never lost.
+      #
+      # The parse goes through the adapter, because a dataset whose designations
+      # span grammars decides per designation which one reads it (niso) while
+      # everything here stays flavor-agnostic.
       def add_pubid(index, printed, path)
-        pubid = adapter.class.pubid_class.parse(printed)
+        pubid = adapter.parse_pubid(printed)
+        return skip(path, printed, "no pubid class is declared") unless pubid
+
         index.add_or_update pubid, path.delete_prefix("#{ctx.output_dir}/")
       rescue StandardError => e
         skip(path, printed, e.message)
