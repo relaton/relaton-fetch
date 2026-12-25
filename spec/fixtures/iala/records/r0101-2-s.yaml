@@ -1,0 +1,74 @@
+---
+id: R0101-2-S
+schema_version: v1.5.6
+type: standard
+title:
+- language: spa
+  content: R0101 Balizas de radar (Racones)-Revised in Dec 2025(see english)
+  type: main
+source:
+- type: website
+  content: https://www.iala.int/product/r0101_es/?download=true
+docidentifier:
+- content: IALA R0101 Ed 2 (S)
+  type: IALA
+  primary: true
+docnumber: '0101'
+date:
+- type: published
+  from: '1994-12-09'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: International Organization for Marine Aids to Navigation
+    abbreviation:
+      content: IALA
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: International Organization for Marine Aids to Navigation
+    subdivision:
+    - name:
+      - content: e-Navigation Committee
+      unit_ref:
+        ref: https://relaton.org/units/iala/dtec
+        scheme: iala-committee
+        notation: e-NAV
+        at: '1994-12-09'
+    abbreviation:
+      content: IALA
+version:
+- content: '1994-12-09'
+language:
+- spa
+script:
+- Latn
+status:
+  stage:
+    content: in-force
+copyright:
+- from: '1994'
+  owner:
+  - organization:
+      name:
+      - content: International Organization for Marine Aids to Navigation
+      abbreviation:
+        content: IALA
+relation:
+- type: instanceOf
+  bibitem:
+    docidentifier:
+    - content: IALA R0101 Ed 3.0
+      type: IALA
+ext:
+  doctype:
+    content: recommendation
+  flavor: iala
+  urn: urn:mrn:iala:pub:r0101:ed2:s
+  webpage: https://www.iala.int/product/r0101_es/
+  committee: e-NAV

@@ -36,13 +36,17 @@ An adapter page records:
 | `Adapters::Gb` | `gb` | `:enumerable` | [gb.md](gb.md) |
 | `Adapters::Cen` | `cen` | `:enumerable` | [cen.md](cen.md) |
 | `Adapters::Bsi` | `bsi` | `:enumerable` | [bsi.md](bsi.md) |
+| `Adapters::Easc` | `easc` | `:index_only` | [easc.md](easc.md) |
+| `Adapters::Gost` | `gost` | `:index_only` | [gost.md](gost.md) |
+| `Adapters::Iala` | `iala` | `:index_only` | [iala.md](iala.md) |
+| `Adapters::Oiml` | `oiml` | `:index_only` | [oiml.md](oiml.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The twenty-one real adapters so far cover the three ways a dataset publishes its
+The twenty-five real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c), and **not published at all**, either
@@ -50,6 +54,17 @@ because the committed file is frozen (cie, itu-r) or because the repository
 postdates the pubid migration and no released consumer reads one (nema, niso,
 sae, cen) or because it keeps co-published rows that only the string index can carry
 (bsi).
+
+The four **index-only** adapters are `easc`, `gost`, `iala` and `oiml`: their
+repositories' `crawler.rb` was an index build and nothing else, the record crawl
+being their own `exe/*-fetch` tools (which stay in the repositories for now), so
+the adapter is the index half — `enumerate` yields nothing by design, `data/` is
+never touched, and the prune step never runs. Each rebuilds the `index-v1` its
+repository publishes (none is frozen), and each pins its fixture rows against the
+repository's own published indexes; `gost` is the one with a deliberate
+difference — it parses the printed designation where the repository parsed a
+lossy transform of `item.id`, so the tenth of the corpus that transform lost is
+indexed again.
 
 The seven **ports** are `adobe`, `omg`, `wmo`, `evs`, `gb`, `cen` and `bsi`: a repository's own
 self-contained fetcher becomes the adapter, so the crawl runs under the shared
@@ -90,6 +105,10 @@ The wraps that need one thing more than a call: `calconnect` (a `--force` wipe i
 fetcher reads, applied in `prepare` and restored in `after_crawl`) and `sae` (the
 fleet's only data repository on a *released* relaton, so the adapter uses only the
 API that release has).
+
+Datasets that are **index-only** — the crawl tool stays in the repository —
+are stated in [../data-repo-contract.md](../data-repo-contract.md)
+("Index-only datasets").
 
 Datasets that are **not** hosted here are stated in
 [../data-repo-contract.md](../data-repo-contract.md) ("Not hosted here"):

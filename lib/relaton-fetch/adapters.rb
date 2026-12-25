@@ -69,6 +69,14 @@ module Relaton
       # search-only key paginates one page per query, and answers in its own
       # ranking order, so the catalogue is split on the numeric product id.
       autoload :Bsi, "relaton-fetch/adapters/bsi"
+
+      # W3, batch 3 — the four index-only datasets: the repository's
+      # `crawler.rb` builds the indexes over `data/` and the record crawl is its
+      # own `exe/*-fetch`, so the adapter is the index half.
+      autoload :Easc, "relaton-fetch/adapters/easc"
+      autoload :Gost, "relaton-fetch/adapters/gost"
+      autoload :Iala, "relaton-fetch/adapters/iala"
+      autoload :Oiml, "relaton-fetch/adapters/oiml"
     end
   end
 end

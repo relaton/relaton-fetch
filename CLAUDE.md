@@ -14,7 +14,8 @@ This gem is unreleased: `VERSION = "0.0.0"`. The porting wave is under way — t
 spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`), the W1 pure
 wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`), the W2
 wraps (`Calconnect`, `W3c`, `Sae`), the W2 ports (`Adobe`, `Omg`, `Wmo`,
-`Evs`, `Gb`) and the W3 ports (`Cen`, `Bsi`). The wraps are `:passthrough`; a port is
+`Evs`, `Gb`) and the W3 ports (`Cen`, `Bsi`) and index-only adapters (`Easc`, `Gost`, `Iala`,
+`Oiml`). The wraps are `:passthrough`; a port is
 `:enumerable` and carries its repository's own fetcher under the adapter's namespace. The
 rest of the fleet follows in the inventory's wave order.
 
@@ -68,8 +69,8 @@ Every adapter has `spec/adapters/<flavor>_spec.rb` with both
 `it_behaves_like "a relaton-fetch adapter"` and
 `it_behaves_like "a relaton-fetch crawl pipeline"` over a real fixture corpus
 under `spec/fixtures/<flavor>/`. Both groups pick the half of the contract that
-matches the adapter's **mode**, so a `:passthrough` adapter includes the same two
-lines as an `:enumerable` one; its fixture corpus is the published corpus's own
+matches the adapter's **mode**, so a `:passthrough` or `:index_only` adapter
+includes the same two lines as an `:enumerable` one; its fixture corpus is the published corpus's own
 records under `spec/fixtures/<dataset>/records/`, and the upstream is stood in
 for at the flavor fetcher's boundary (`include_context "a passthrough source"`).
 `Registry.validate!` is called by the registry spec, which also fails when an

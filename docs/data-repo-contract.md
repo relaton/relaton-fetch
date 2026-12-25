@@ -164,6 +164,48 @@ conservative direction).
    index skips it, the report lists it.
 5. **`--dry-run` writes nothing at all.**
 
+## Index-only datasets
+
+Some repositories' `crawler.rb` never crawls: it rebuilds the indexes over
+`data/` and nothing else, because the record crawl is a separate tool the
+repository keeps (`exe/easc-fetch`, `exe/gost-fetch`, `exe/iala-fetch`,
+`exe/oiml-fetch` and its `bin/*`, `backfill/*`). Their adapters declare
+`mode :index_only`:
+
+| adapter | the crawl tool that stays in the repository |
+|---|---|
+| `Adapters::Easc` | `exe/easc-fetch` (the MGS portal search, document page, cover-page OCR) |
+| `Adapters::Gost` | `exe/gost-fetch` (the KSM catalogue, document page, cover-page OCR) |
+| `Adapters::Iala` | `exe/iala-fetch` (product pages, the Technical Documents Catalogue, `--pdfs`), `backfill/*` |
+| `Adapters::Oiml` | `exe/oiml-fetch`, `exe/spider_caco3_full`, `exe/patch_from_caco3`, `bin/*`, `backfill/*` |
+
+What the run owns, and what it promises:
+
+* `enumerate` yields nothing **by design** and `fetch` is never called; the run
+  is `prepare` → the index build → provenance, the report and the stage file →
+  `after_crawl`. `--dry-run` writes nothing at all; `--no-index` writes the
+  run's own record and no index.
+* **Nothing under `data/` is written, renamed or deleted**, whatever the prune
+  policy says: an index-only run enumerated nothing, so every record on disk
+  would read as an orphan. `prune_documents` returns before looking. The index
+  mirrors `data/` exactly — a record the crawl tool removed drops out of the
+  index on the next run, which is the repository's own `remove_all`-then-rebuild
+  behaviour.
+* Both indexes are the pipeline's: `index-v2` (`derives_v1` beside it, since
+  each of the four repositories publishes an `index-v1` and rebuilds it on
+  every run — none is frozen). A designation the pubid grammar cannot read is
+  left out of `index-v2` and kept in `index-v1`: reported, never dropped.
+* `.relaton-fetch-stage.txt` lists the index artifacts and **no record**: the
+  shared workflow stages `data/` its own way after the crawl tool ran. The
+  order in a repository's workflow is therefore the crawl tool first, then
+  `bundle exec relaton-fetch <dataset>`.
+
+Folding the crawl tools into their adapters (so one command does both, and the
+ crawl runs under the shared pacing, store and index) is a later wave: each
+ tool is a self-contained fetcher (`<Flavor>Fetcher::Scrape` with its own
+ sources, PDF cache and cover-page OCR) and ports the way `adobe`, `cen` and
+ `bsi` did.
+
 ## Not hosted here
 
 * **`rfcs` and `rfcsubseries` are FROZEN.** Their `Relaton::Ietf::DataFetcher`

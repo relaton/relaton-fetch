@@ -1,0 +1,40 @@
+---
+v1:
+- id: IALA 14th-iala-symposium-report (E)
+  file: data/14th-iala-symposium-report-e.yaml
+- id: IALA M0001 Ed 9.0 (E)
+  file: data/m0001-9.0-e.yaml
+- id: IALA M0001 Ed 9.0
+  file: data/m0001-9.0.yaml
+- id: IALA R0101 Ed 2 (S)
+  file: data/r0101-2-s.yaml
+- id: IALA R0101 Ed 3.0
+  file: data/r0101-3.0.yaml
+v2:
+- id:
+    _type: pubid:iala:manual
+    number: '0001'
+    edition: '9.0'
+    language: E
+  file: data/m0001-9.0-e.yaml
+- id:
+    _type: pubid:iala:manual
+    number: '0001'
+    edition: '9.0'
+  file: data/m0001-9.0.yaml
+- id:
+    _type: pubid:iala:recommendation
+    number: '0101'
+    edition: '2'
+    language: S
+  file: data/r0101-2-s.yaml
+- id:
+    _type: pubid:iala:recommendation
+    number: '0101'
+    edition: '3.0'
+  file: data/r0101-3.0.yaml
+- id:
+    _type: pubid:iala:publication
+    number: 14th-iala-symposium-report
+    language: E
+  file: data/14th-iala-symposium-report-e.yaml

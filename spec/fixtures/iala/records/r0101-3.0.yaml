@@ -1,0 +1,85 @@
+---
+id: R0101-3.0
+schema_version: v1.5.6
+type: standard
+title:
+- language: eng
+  content: MARINE RADAR BEACONS (RACONS)
+  type: main
+- language: spa
+  content: MARINE RADAR BEACONS (RACONS)
+  type: main
+docidentifier:
+- content: IALA R0101 Ed 3.0
+  type: IALA
+  primary: true
+docnumber: '0101'
+date:
+- type: published
+  from: '1994-12-09'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: International Organization for Marine Aids to Navigation
+    abbreviation:
+      content: IALA
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: International Organization for Marine Aids to Navigation
+    subdivision:
+    - name:
+      - content: Digital Technologies Committee
+      unit_ref:
+        ref: https://relaton.org/units/iala/dtec
+        scheme: iala-committee
+        notation: DTEC
+        at: '1994-12-09'
+    abbreviation:
+      content: IALA
+version:
+- content: '1994-12-09'
+language:
+- eng
+- spa
+script:
+- Latn
+abstract:
+- language: eng
+  content: Recommends racon provided by authorities conform to the technical characteristics
+    provided.
+  format: text/plain
+status:
+  stage:
+    content: in-force
+copyright:
+- from: '1994'
+  owner:
+  - organization:
+      name:
+      - content: International Organization for Marine Aids to Navigation
+      abbreviation:
+        content: IALA
+relation:
+- type: hasInstance
+  bibitem:
+    docidentifier:
+    - content: IALA R0101 Ed 3.0 (E)
+      type: IALA
+- type: hasInstance
+  bibitem:
+    docidentifier:
+    - content: IALA R0101 Ed 3.0 (S)
+      type: IALA
+ext:
+  doctype:
+    content: recommendation
+  flavor: iala
+  urn: urn:mrn:iala:pub:r0101:ed3.0
+  webpage: https://www.iala.int/product/r0101/
+  committee: DTEC

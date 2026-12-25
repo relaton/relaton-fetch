@@ -54,10 +54,14 @@ RSpec.shared_examples "a relaton-fetch adapter" do
   # A passthrough adapter has no per-record `fetch` to round-trip and names no
   # file of its own (the flavor's fetcher does both), so its step contract is
   # the passthrough one: the source it hands over, the options it passes, and
-  # what lands in the output repository.
+  # what lands in the output repository. An index-only adapter has no steps at
+  # all beyond the enumeration it declines by design.
   if described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
      described_class.passthrough?
     it_behaves_like "a relaton-fetch passthrough adapter"
+  elsif described_class.is_a?(Class) && described_class < Relaton::Fetch::Adapter &&
+        described_class.mode == :index_only
+    it_behaves_like "a relaton-fetch index-only adapter"
   else
     it_behaves_like "a relaton-fetch enumerable adapter"
   end

@@ -315,6 +315,27 @@ RSpec.describe Relaton::Fetch::Adapters::Cie do
 end
 ```
 
+An `:index_only` adapter includes the same two lines and seeds `data/` from
+the published corpus before the run (the group does that itself):
+
+```ruby
+RSpec.describe Relaton::Fetch::Adapters::Easc do
+  let(:fixture_dir)    { File.expand_path("../fixtures/easc/records", __dir__) }
+  let(:written_ids)    { %w[ПМГ 02-2008 …] }   # every fixture record's printed id
+  let(:unparseable_id) { nil }                   # or the one the grammar cannot read
+
+  it_behaves_like "a relaton-fetch adapter"
+  it_behaves_like "a relaton-fetch crawl pipeline"
+end
+```
+
+The index-only half asserts that `data/` is left exactly as the crawl tool left
+it, that the run writes the index (and its legacy sibling) with its zip and
+manifest, provenance and the report, stages no record, prunes nothing whatever
+the policy, and — when `spec/fixtures/<dataset>/published-rows.yml` is present —
+that the rows written for the fixture records are the rows the repository's own
+indexer published.
+
 The `a passthrough source` context stands in for the upstream **at the flavor
 fetcher's boundary**: it answers `Relaton::<Flavor>::DataFetcher.fetch` from the
 fixture corpus and writes real records into the directory the call names, and it

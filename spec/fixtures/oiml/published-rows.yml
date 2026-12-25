@@ -1,0 +1,39 @@
+---
+v1:
+- id: OIML B 10-1:2004+Amendment:2006 (E)
+  file: data/b10-1-2004amendment_2006_eng.yaml
+- id: OIML Bulletin
+  file: data/bulletin.yaml
+- id: OIML Bulletin 1960
+  file: data/bulletin_1960.yaml
+- id: OIML R 100-1:2013
+  file: data/r100-1-2013.yaml
+v2:
+- id:
+    _type: pubid:oiml:bulletin
+    publisher: OIML
+  file: data/bulletin.yaml
+- id:
+    _type: pubid:oiml:bulletin
+    publisher: OIML
+    year: '1960'
+  file: data/bulletin_1960.yaml
+- id:
+    _type: pubid:oiml:amendment
+    language: E
+    base:
+      _type: pubid:oiml:basic-publication
+      publisher: OIML
+      year: '2004'
+      number: '10'
+      part: '1'
+    year: '2006'
+    joined: true
+  file: data/b10-1-2004amendment_2006_eng.yaml
+- id:
+    _type: pubid:oiml:recommendation
+    publisher: OIML
+    year: '2013'
+    number: '100'
+    part: '1'
+  file: data/r100-1-2013.yaml

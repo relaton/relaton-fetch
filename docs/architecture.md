@@ -130,13 +130,18 @@ provenance.json, crawl-report.json, .relaton-fetch-stage.txt
 |---|---|---|---|
 | `:enumerable` (default) | the adapter's catalogue rows | builds one `Document` | per record: validate, store write, prune by name |
 | `:passthrough` | one synthetic `Record` per declared `sources` entry | calls the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`; the fetcher writes `data/` itself | from the filesystem: the `data/` snapshot before and after each source; `validate_corpus(ctx)` afterwards |
-| `:index_only` | nothing, by design | never called | the index build over what `data/` already holds |
+| `:index_only` | nothing, by design | never called | the index build over what `data/` already holds; `data/` is never touched, and the prune step never runs |
 
 `ctx.fetch_opts` is exactly what `Relaton::Core::DataFetcher.fetch` takes —
 `{ prune:, output:, format: "yaml" }`, with `output:` the `data/` directory —
 plus the adapter's own `extra_options`. `--force` and `--limit` stop at the
 pipeline: no flavor fetcher takes them, and in this mode `--limit` bounds the
 *sources*.
+
+An `:index_only` run never prunes, whatever the adapter's policy: it enumerated
+nothing by design, so every record under `data/` would read as an orphan — the
+records are the repository's separate crawl tool's, and the index is what the run
+owns (docs/data-repo-contract.md, "Index-only datasets").
 
 `crawl false` goes further: neither `prepare`, `enumerate` nor `after_crawl`
 runs — the run is only an index build (or nothing at all when the adapter also
