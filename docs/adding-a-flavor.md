@@ -71,7 +71,7 @@ end
 |---|---|
 | `prepare(ctx)` | nothing — open a session, clone an input repo, read a rows cache |
 | `enumerate(ctx)` | `:enumerable`: raise `NotImplementedError`; `:passthrough`: one synthetic Record per `sources` entry; `:index_only`: `[]` |
-| `fetch(record, ctx)` | `:enumerable`: wrap `record.raw[:item]`; `:passthrough`: you implement it (call the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`) |
+| `fetch(record, ctx)` | `:enumerable`: wrap `record.raw[:item]`; `:passthrough`: you implement it (call the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`). Answering **`nil`** in `:enumerable` skips the record — counted as skipped, never as a failure, nothing written (evs's non-publication pages) |
 | `validate(doc, ctx)` | round-trip through `item_class`, check the row's designation is among the docidentifiers, parse the primary docidentifier with `pubid_flavor` (a parse miss is warned, not rejected) |
 | `validate_corpus(ctx)` | nothing — passthrough's whole-corpus check (abort on an empty/shrunken corpus; jis and xsf refuse to publish an empty one) |
 | `parse_pubid(printed)` | the declared pubid class's own `parse` — override it where a dataset's designations span grammars (niso) |
@@ -155,6 +155,11 @@ and both indexes become the pipeline's. Two rules keep a port a port:
   lines *inside the adapter's file* — the immediate parent namespace's file, as
   everywhere else in this gem. `spec/relaton-fetch/registry_spec.rb` checks the
   adapter files (the `*.rb` beside the directory), not the ported modules.
+* **A catalogue entry that is not a document is skipped, not failed.** `fetch`
+  answers `nil` for it (evs: a newsletter issue or a committee registration the
+  shop lists beside its publications); the pipeline counts it as skipped and
+  writes nothing. A record that *should* have been a document and could not be
+  read is a failure instead — `UpstreamChanged` for a page whose shape is gone.
 * **Behaviour is preserved, not reinvented.** The file names the published
   corpus is keyed on (`file_name_for`), the legacy-index rows (`derive_v1_rows`,
   `legacy_row_id_for`), the alias rows (`index_aliases`), and whether the crawl

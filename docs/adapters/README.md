@@ -32,29 +32,34 @@ An adapter page records:
 | `Adapters::Adobe` | `adobe` | `:enumerable` | [adobe.md](adobe.md) |
 | `Adapters::Omg` | `omg` | `:enumerable` | [omg.md](omg.md) |
 | `Adapters::Wmo` | `wmo` | `:enumerable` | [wmo.md](wmo.md) |
+| `Adapters::Evs` | `evs` | `:enumerable` | [evs.md](evs.md) |
+| `Adapters::Gb` | `gb` | `:enumerable` | [gb.md](gb.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The seventeen real adapters so far cover the three ways a dataset publishes its
+The nineteen real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
-calconnect, adobe, omg — with the cross-checks their own crawlers apply), **derived from the
+calconnect, adobe, omg, evs — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c), and **not published at all**, either
 because the committed file is frozen (cie, itu-r) or because the repository
 postdates the pubid migration and no released consumer reads one (nema, niso,
 sae).
 
-The first three **ports** are `adobe`, `omg` and `wmo`: a repository's own
+The five **ports** are `adobe`, `omg`, `wmo`, `evs` and `gb`: a repository's own
 self-contained fetcher becomes the adapter, so the crawl runs under the shared
 pipeline (its pacing, its store, its index) instead of a private one. A ported
 dataset keeps its fetcher's modules in a directory beside its adapter file
 (`adapters/adobe/`), loaded from the adapter's own `autoload` lines; only the
-adapter files get a line in `adapters.rb`. All three declare `prune :none`,
-because their repositories' crawlers write and re-index and never delete, and
-`wmo` is the dataset whose index carries **alias rows** — one row per series
-spelling a record answers to (`Adapter#index_aliases`).
+adapter files get a line in `adapters.rb`. Four of them declare `prune :none`,
+because their repositories' crawlers write and re-index and never delete (`gb`
+keeps its own 90% ratio guard, which is the pipeline's `:guard` policy), `wmo` is
+the dataset whose index carries **alias rows** — one row per series spelling a
+record answers to (`Adapter#index_aliases`) — and `evs` is the dataset whose
+`fetch` may answer `nil` to **skip** a catalogue entry that is not a publication,
+which the pipeline counts as skipped rather than failed.
 
 Three of them record a fact about their data rather than their crawl: `itu-r` is
 the dataset whose slug is not its flavor name (the fetcher is the ITU flavor's, and

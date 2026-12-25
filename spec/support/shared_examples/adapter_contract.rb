@@ -166,23 +166,34 @@ RSpec.shared_examples "a relaton-fetch enumerable adapter" do
     end
 
     it "reports, rather than rejects, an id its pubid class cannot parse" do
-      # Whichever record in the corpus its own pubid class cannot read — the
-      # case every flavor has (a draft designation, a legacy code).
-      unparseable = fetchable_records.find do |record|
-        begin
-          adapter_class.pubid_class.parse(record.printed_id.to_s)
-          false
-        rescue StandardError
-          true
-        end
+      # Whichever document in the corpus its own pubid class cannot read — the
+      # case every flavor has (a draft designation, a legacy code). The
+      # designation is the DOCUMENT's, not the row's: a dataset whose rows carry
+      # no designation (evs's sitemap names a page by its slug) hands the
+      # document its own in `fetch`, exactly as the pipeline does.
+      unparseable = nil
+      fetchable_records.each do |record|
+        doc = adapter.fetch(record, ctx)
+        doc.provenance = { "record_id" => record.printed_id, "run_id" => ctx.run_id }
+                          .merge(doc.provenance || {})
+        next if parses?(doc.printed_id.to_s)
+
+        unparseable = doc
+        break
+      rescue StandardError
+        next
       end
       skip "the fixture corpus has no unparseable id" unless unparseable
 
-      doc = adapter.fetch(unparseable, ctx)
-      doc.provenance = { "record_id" => unparseable.printed_id }
-
-      expect(adapter.validate(doc, ctx)).to be(true)
+      expect(adapter.validate(unparseable, ctx)).to be(true)
       expect(log_io.string).to include(unparseable.printed_id)
+    end
+
+    def parses?(printed)
+      adapter_class.pubid_class.parse(printed)
+      true
+    rescue StandardError
+      false
     end
   end
 end
