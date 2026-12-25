@@ -122,6 +122,13 @@ module Relaton
       # top-up, chosen by a positional that reaches the flavor as an
       # environment variable), behind five retention guards.
       autoload :Itu, "relaton-fetch/adapters/itu"
+
+      # W6 — the heaviest dataset: three sibling checkouts (one **private**,
+      # cloned with a PAT positional; one built into RXLs by its own
+      # metanorma site) read by ONE fetcher instance into one nested `data/`
+      # tree that is pruned once from the fetcher's own ledger, with a curated
+      # `static/` record merged into both indexes.
+      autoload :Bipm, "relaton-fetch/adapters/bipm"
     end
   end
 end

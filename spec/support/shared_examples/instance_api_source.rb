@@ -42,6 +42,12 @@ RSpec.shared_context "an instance-API source" do
   #   let(:flavor_fetcher)   { Relaton::Itu::DataFetcher }
   #   let(:instance_sources) { { "fetch_publications" => r_records, "fetch_recommendations" => t_records } }
   #
+  # An instance driven through ONE method several times, once per source
+  # (bipm: `fetch(source)` over three checkouts), keys the records by that
+  # first argument instead:
+  #
+  #   let(:instance_sources) { { "fetch" => { "bipm-data-outcomes" => […], … } } }
+  #
   # (A `let` defined here would win over the spec's own — a shared group is a
   # subclass of the group that includes it — so nothing the spec is meant to
   # decide is given a default in a shared group.)
@@ -71,9 +77,10 @@ RSpec.shared_context "an instance-API source" do
   # in `sources` from a record corpus.
   #
   # @param flavor_fetcher [Class] the flavor's DataFetcher class
-  # @param sources [Hash{String => Array<String>}] each harvest method the
-  #   adapter calls, and the record files it serves; an empty list is a harvest
-  #   that wrote nothing
+  # @param sources [Hash{String => Array<String>, Hash{String => Array<String>}>] each
+  #   harvest method the adapter calls, and the record files it serves; an empty
+  #   list is a harvest that wrote nothing. A Hash value serves a different
+  #   corpus per call, keyed by the call's first argument
   # @param wrap [Array<String>] methods to record and still run for real (a
   #   step whose effect the spec reads back, like itu's `index_files`)
   # @return [Struct] the fetchers built and the calls made
@@ -91,13 +98,25 @@ RSpec.shared_context "an instance-API source" do
           method.call(*args)
         end
       end
-      sources.each do |name, records|
+      sources.each do |name, served|
         allow(fetcher).to receive(name) do |*args|
           state.calls << InstanceApiSource::Call.new(method: name, args: args)
+          records = served.is_a?(Hash) ? served.fetch(args.first.to_s, []) : served
           FileUtils.mkdir_p(output.to_s)
+          # A flavor whose fetcher keeps a ledger of the paths it processed
+          # (`files`, the core `@files` set bipm reads back for its prune) gets
+          # the stand-in's writes recorded in it, exactly as its own parsers
+          # record theirs.
+          ledger = fetcher.files if fetcher.class.public_method_defined?(:files)
           records.each do |path|
-            File.write(File.join(output.to_s, File.basename(path)),
-                       File.read(path, encoding: "UTF-8"), encoding: "UTF-8")
+            target = File.join(output.to_s, File.basename(path))
+            content = File.read(path, encoding: "UTF-8")
+            # A byte-identical record is left untouched, as the core fetcher's
+            # `force_write` leaves it: an unchanged record's mtime then predates
+            # the run, which is what a dataset's `written_paths` ledger is for.
+            File.write(target, content, encoding: "UTF-8") unless
+              File.exist?(target) && File.read(target, encoding: "UTF-8") == content
+            ledger << target if ledger
           end
           state.calls.last.records_written = records.size
           records.size

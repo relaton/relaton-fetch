@@ -323,5 +323,46 @@ RSpec.describe Relaton::Fetch::Adapter do
       expect(File.exist?(stale)).to be(false)
       expect(ctx.telemetry.count(:records_pruned)).to eq(1)
     end
+
+    # A flavor fetcher that skips a byte-identical write keeps the old file, so
+    # its mtime predates the run although the fetcher saw it. The adapter names
+    # the paths it processed, and only what is outside that ledger is stale —
+    # whatever either file's mtime says.
+    it "deletes what is outside the ledger the adapter answers, not what is merely old" do
+      klass = Class.new(SpecAdapters::Bulk) do
+        prune_unwritten true
+        prune :always
+        attr_writer :written
+
+        # The ledger a flavor fetcher keeps: what it processed before this run
+        # and every path its sources wrote in it (`Bulk` writes `beta` at the
+        # top of `data/` and `alpha` under `data/projects/`).
+        def fetch(record, ctx)
+          super
+          source = record.raw["source"]
+          target = source == "beta" ? ctx.store.dir : File.join(ctx.store.dir, "projects")
+          @written << File.join(target, "#{source}.yaml")
+        end
+
+        def written_paths(_ctx)
+          @written
+        end
+      end
+      adapter = klass.new
+      ctx = build_context(adapter)
+      FileUtils.mkdir_p(ctx.store.dir)
+      seen = File.join(ctx.store.dir, "seen.yaml")
+      File.write(seen, "id: seen\n")
+      File.utime(Time.now - 3600, Time.now - 3600, seen)
+      fresh = File.join(ctx.store.dir, "fresh-but-unseen.yaml")
+      File.write(fresh, "id: unseen\n")
+      adapter.written = [seen]
+
+      adapter.run(ctx)
+
+      expect(File.exist?(seen)).to be(true)
+      expect(File.exist?(fresh)).to be(false)
+      expect(ctx.telemetry.count(:records_pruned)).to eq(1)
+    end
   end
 end

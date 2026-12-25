@@ -88,6 +88,8 @@ module Relaton
     #                          index that does not cover it)
     #   complete?(ctx)        whether the enumeration saw the whole catalogue —
     #                          the precondition for pruning
+    #   written_paths(ctx)    the records this run wrote, for `prune_unwritten`
+    #                          (default: whatever is newer than the run)
     #   file_name_for(doc)     default: a stable slug of the printed id
     #   before_write(doc,ctx)  last look at a document before it is stored
     #   after_crawl(ctx)       close sessions, merge a static tree, stage a file
@@ -675,6 +677,26 @@ module Relaton
       end
 
       #
+      # The `data/` paths this run wrote — what {#prune_unwritten} deletes
+      # against.
+      #
+      # The default is the file system's answer: nil, meaning "a record whose
+      # modification time predates the run was not written". That is wrong for a
+      # flavor fetcher that **skips a byte-identical write** and leaves the old
+      # file in place (the core `DataFetcher#force_write`, which the bipm parsers
+      # write through): on a no-op crawl every unchanged record keeps its old
+      # mtime, so the whole tree reads as stale, the guard refuses, and a crawl
+      # that really did retire one document never prunes it. Such a dataset
+      # overrides this and answers the fetcher's own ledger of the paths it
+      # processed.
+      #
+      # @param ctx [Context]
+      # @return [Enumerable<String>, nil] absolute record paths; nil keeps the
+      #   modification-time rule
+      #
+      def written_paths(ctx); end
+
+      #
       # The record's base file name, without extension: stable (the same
       # designation always maps to the same name), deterministic, and unique
       # across the corpus. The default slugs the printed id the way the CEN
@@ -1012,7 +1034,7 @@ module Relaton
         return unless self.class.settings[:prune_unwritten]
         return unless complete?(ctx) && !ctx.options.dry_run
 
-        stale = ctx.store.paths.select { |path| File.mtime(path) < ctx.started_at }
+        stale = stale_paths(ctx)
         return if stale.empty?
 
         if self.class.settings[:prune] == :guard && !ctx.options.force &&
@@ -1030,6 +1052,20 @@ module Relaton
           ctx.store.tombstone!(name, id: name, run_id: ctx.run_id,
                                      file: path.delete_prefix("#{ctx.output_dir}/")) if self.class.settings[:tombstones]
         end
+      end
+
+      # What this run did not write: the file system's answer (a record older
+      # than the run) unless the adapter names the paths its fetcher processed
+      # ({#written_paths}).
+      #
+      # @param ctx [Context]
+      # @return [Array<String>] the stale record paths, sorted
+      #
+      def stale_paths(ctx)
+        written = written_paths(ctx)
+        return ctx.store.paths.select { |path| File.mtime(path) < ctx.started_at } if written.nil?
+
+        (ctx.store.paths - written.to_a).sort
       end
 
       # ---- :enumerable ----------------------------------------------------

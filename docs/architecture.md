@@ -148,10 +148,13 @@ runs — the run is only an index build (or nothing at all when the adapter also
 declares no `index_name`).
 
 A passthrough source that raises is counted and listed; the next source still
-runs. `prune_unwritten true` deletes the `data/` files this run did not write
-(mtime older than `ctx.started_at`), under the same guard policy as pruning —
-leave it off when the flavor's fetcher prunes itself, or the same file is deleted
-twice.
+runs. `prune_unwritten true` deletes the `data/` files this run did not write,
+under the same guard policy as pruning — leave it off when the flavor's fetcher
+prunes itself, or the same file is deleted twice. "Did not write" is the file
+system's answer by default (mtime older than `ctx.started_at`) unless the adapter
+overrides `Adapter#written_paths(ctx)` with the paths its fetcher processed: the
+core fetcher skips a byte-identical write and keeps the old mtime, so a dataset
+whose fetcher does that (bipm) names its ledger instead.
 
 `--dry-run` runs no passthrough source at all: it writes its whole tree itself
 and no flavor fetcher has a dry-run of its own, so the pipeline logs each source

@@ -15,7 +15,7 @@ spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`), the W1 pure
 wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`), the W2
 wraps (`Calconnect`, `W3c`, `Sae`), the W2 ports (`Adobe`, `Omg`, `Wmo`,
 `Evs`, `Gb`) and the W3 ports (`Cen`, `Bsi`) and index-only adapters (`Easc`, `Gost`, `Iala`,
-`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`, `Nist`, `Ietf`, `Ids`), and the W5 datasets that read positional argv and secrets (`Iso`, `Iec`, `Eu`, `Ieee`, `Itu`). The wraps are `:passthrough`; a port is
+`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`, `Nist`, `Ietf`, `Ids`), and the W5 datasets that read positional argv and secrets (`Iso`, `Iec`, `Eu`, `Ieee`, `Itu`), and the W6 dataset whose one fetcher instance reads three checkouts — one private, one built by its own metanorma site — into one nested tree pruned from the fetcher's ledger (`Bipm`). The wraps are `:passthrough`; a port is
 `:enumerable` and carries its repository's own fetcher under the adapter's namespace. The
 rest of the fleet follows in the inventory's wave order.
 
