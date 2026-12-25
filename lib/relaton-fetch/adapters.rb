@@ -116,6 +116,12 @@ module Relaton
       # the workflow passes a PAT for.
       autoload :Eu, "relaton-fetch/adapters/eu"
       autoload :Ieee, "relaton-fetch/adapters/ieee"
+
+      # W5, batch 3 — the dataset with no `fetch(source)` to wrap: one flavor
+      # fetcher instance driven through its harvest (a full re-derivation or a
+      # top-up, chosen by a positional that reaches the flavor as an
+      # environment variable), behind five retention guards.
+      autoload :Itu, "relaton-fetch/adapters/itu"
     end
   end
 end

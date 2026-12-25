@@ -15,7 +15,7 @@ spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`), the W1 pure
 wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`), the W2
 wraps (`Calconnect`, `W3c`, `Sae`), the W2 ports (`Adobe`, `Omg`, `Wmo`,
 `Evs`, `Gb`) and the W3 ports (`Cen`, `Bsi`) and index-only adapters (`Easc`, `Gost`, `Iala`,
-`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`, `Nist`, `Ietf`, `Ids`), and the W5 datasets that read positional argv and secrets (`Iso`, `Iec`, `Eu`, `Ieee`). The wraps are `:passthrough`; a port is
+`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`, `Nist`, `Ietf`, `Ids`), and the W5 datasets that read positional argv and secrets (`Iso`, `Iec`, `Eu`, `Ieee`, `Itu`). The wraps are `:passthrough`; a port is
 `:enumerable` and carries its repository's own fetcher under the adapter's namespace. The
 rest of the fleet follows in the inventory's wave order.
 
@@ -45,7 +45,7 @@ lib/relaton-fetch/
   adapters/<flavor>.rb          a dataset
   adapters/<flavor>/*.rb        a PORTED dataset's own modules, autoloaded from its adapter file
   cli.rb                        Thor commands; bin/relaton-fetch
-spec/support/shared_examples/   adapter_contract.rb, crawl_pipeline.rb, passthrough_source.rb
+spec/support/shared_examples/   adapter_contract.rb, crawl_pipeline.rb, passthrough_source.rb, instance_api_*.rb
 spec/support/spec_adapters.rb   adapters the specs declare for themselves
 spec/fixtures/<flavor>/         the fixture corpus
 docs/                           architecture, adding-a-flavor, cli, data-repo-contract, adapters/
@@ -72,7 +72,7 @@ under `spec/fixtures/<flavor>/`. Both groups pick the half of the contract that
 matches the adapter's **mode**, so a `:passthrough` or `:index_only` adapter
 includes the same two lines as an `:enumerable` one; its fixture corpus is the published corpus's own
 records under `spec/fixtures/<dataset>/records/`, and the upstream is stood in
-for at the flavor fetcher's boundary (`include_context "a passthrough source"`).
+for at the flavor fetcher's boundary (`include_context "a passthrough source"`, or `"an instance-API source"` for a dataset that declares no `sources` and drives one fetcher instance through its harvest).
 `Registry.validate!` is called by the registry spec, which also fails when an
 adapter file under `adapters/` has no autoload line (the `*.rb` files; a ported
 dataset's own modules load from the `autoload` lines inside its adapter file).

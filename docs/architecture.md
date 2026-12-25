@@ -129,7 +129,7 @@ provenance.json, crawl-report.json, .relaton-fetch-stage.txt
 | mode | `enumerate` | `fetch` | how the pipeline counts |
 |---|---|---|---|
 | `:enumerable` (default) | the adapter's catalogue rows | builds one `Document` | per record: validate, store write, prune by name |
-| `:passthrough` | one synthetic `Record` per declared `sources` entry | calls the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`; the fetcher writes `data/` itself | from the filesystem: the `data/` snapshot before and after each source; `validate_corpus(ctx)` afterwards |
+| `:passthrough` | one synthetic `Record` per declared `sources` entry — or ONE for the whole bulk crawl when it declares none (the instance-API shape, itu) | calls the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`; the fetcher writes `data/` itself — or, with no sources, drives one fetcher instance through its harvest from `fetch` | from the filesystem: the `data/` snapshot before and after each source (or around the one bulk unit); `validate_corpus(ctx)` afterwards |
 | `:index_only` | nothing, by design | never called | the index build over what `data/` already holds; `data/` is never touched, and the prune step never runs |
 
 `ctx.fetch_opts` is exactly what `Relaton::Core::DataFetcher.fetch` takes —

@@ -59,7 +59,7 @@ end
 | `prune :guard` | `:guard` | `:guard` (refuse > 10% deletion without `--force`), `:always`, `:none` |
 | `prune_unwritten false` | `false` | passthrough's prune: delete `data/` files this run did not write |
 | `tombstones true` | `true` | write a `tombstones.yaml` entry for a pruned document |
-| `sources "a", "b"` | `[]` | a passthrough dataset's sources; a Hash entry gives one its own output subdirectory |
+| `sources "a", "b"` | `[]` | a passthrough dataset's sources; a Hash entry gives one its own output subdirectory. **No sources** is the instance-API shape: the flavor fetcher is driven through several methods on one instance (itu), `enumerate` yields one synthetic record for the whole crawl, and the adapter implements `fetch` itself |
 | `positional "TOKEN", secret: true` | — | a positional argv argument, in order; `secret: true` masks it everywhere; `required: true` refuses to start without it; `match:` declares the value's shape — a word that does not match is passed over to the next declared argument (an optional one the workflow may omit), and is never mapped (a `required` one then stays missing) |
 | `commit_paths "last_modified.txt"` | `[]` | extra files to list in `.relaton-fetch-stage.txt` |
 | `extra_options({ "committee" => "…" })` | `{}` | the adapter's own CLI flags (a description, or `{ type:, desc:, default: }`) |
@@ -70,7 +70,7 @@ end
 | step | default |
 |---|---|
 | `prepare(ctx)` | nothing — open a session, clone an input repo, read a rows cache |
-| `enumerate(ctx)` | `:enumerable`: raise `NotImplementedError`; `:passthrough`: one synthetic Record per `sources` entry; `:index_only`: `[]` |
+| `enumerate(ctx)` | `:enumerable`: raise `NotImplementedError`; `:passthrough`: one synthetic Record per `sources` entry — or ONE for the whole bulk crawl when it declares none; `:index_only`: `[]` |
 | `fetch(record, ctx)` | `:enumerable`: wrap `record.raw[:item]`; `:passthrough`: you implement it (call the flavor's `DataFetcher.fetch(source, **ctx.fetch_opts)`). Answering **`nil`** in `:enumerable` skips the record — counted as skipped, never as a failure, nothing written (evs's non-publication pages) |
 | `validate(doc, ctx)` | round-trip through `item_class`, check the row's designation is among the docidentifiers, parse the primary docidentifier with `pubid_flavor` (a parse miss is warned, not rejected) |
 | `validate_corpus(ctx)` | nothing — passthrough's whole-corpus check (abort on an empty/shrunken corpus; jis and xsf refuse to publish an empty one, ietf refuses a corpus below 99% of the committed count and refuses an empty one whatever the baseline) |
@@ -153,6 +153,39 @@ end
     delete the whole corpus behind its own guard).
   A path a source writes that the shared workflow must stage beyond `data/`
   goes in `commit_paths`, or `ctx.stage(path)` in `after_crawl`.
+  A passthrough dataset whose flavor fetcher exposes **no `fetch(source)`**
+  declares **no `sources`** and drives one fetcher instance through its harvest
+  instead (itu):
+
+  ```ruby
+  class Itu < Adapter
+    dataset "itu"
+    mode :passthrough          # no sources: one bulk unit, the whole harvest
+    positional "MODE", desc: "full or top_up"
+
+    def fetch(_record, ctx)
+      require "relaton/itu/data_fetcher"
+
+      Dir.chdir(ctx.output_dir) do
+        fetcher = Relaton::Itu::DataFetcher.new("data", "yaml")
+        fetcher.index_files("data/itu-r-*.yaml") unless full?
+        fetcher.fetch_publications
+        fetcher.fetch_recommendations
+        fetcher.index.save
+        fetcher.report_errors
+      end
+    end
+  end
+  ```
+
+  `enumerate` yields one synthetic record named after the dataset, the pipeline
+  logs it and counts what the sequence wrote from the `data/` snapshot around
+  it, and the adapter's spec includes `include_context "an instance-API source"`
+  (the harvest methods are stood in at the fetcher instance's boundary, the
+  `new` is real). `Registry.validate!` requires such an adapter to implement
+  `fetch` itself — a passthrough adapter with no sources and the default
+  `fetch` is a declaration that forgot them.
+
 * **`:index_only`** — no crawl: the run is the index build over `data/`
   (IHO, EASC, GOST, IALA, OIML — the crawl is a separate tool).
 
