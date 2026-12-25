@@ -1,0 +1,56 @@
+---
+id: TR0105UUMTS100
+schema_version: v1.5.6
+type: standard
+title:
+- content: System design methodology for the UMTS
+  type: main
+docidentifier:
+- content: 3GPP TR 01.05U:UMTS/1.0.0
+  type: 3GPP
+  primary: true
+docnumber: TR 01.05U:UMTS/1.0.0
+date:
+- type: project-start
+  at: '1994-08-18'
+- type: released
+  at: '1999-02-12'
+contributor:
+- role:
+  - type: author
+  - type: publisher
+  organization:
+    address:
+    - street:
+      - c/o ETSI 650, route des Lucioles
+      - 3GPP Mobile Competence Centre
+      city: Sophia Antipolis Cedex
+      country: France
+      postcode: '06921'
+    name:
+    - content: 3rd Generation Partnership Project
+    abbreviation:
+      content: 3GPP
+version:
+- content: 1.0.0
+language:
+- en
+script:
+- Latn
+place:
+- city: Sophia Antipolis Cedex
+  country:
+  - iso: FR
+    content: France
+ext:
+  schema_version: v1.0.4
+  doctype:
+    content: TR
+  flavor: 3gpp
+  release:
+    freeze_stage1_meeting: SMG-#28
+    freeze_stage2_meeting: SMG-#28
+    freeze_stage3_meeting: SMG-#28
+    close_meeting: SA#28
+    project_start: '1994-08-18'
+    project_end: '1999-02-12'

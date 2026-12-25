@@ -137,7 +137,11 @@ end
   * **Pruning belongs to whoever deletes.** `prune: true` makes the flavor's
     fetcher delete what the run did not write (behind its own ratio guard).
     Leave `prune_unwritten` off unless the fetcher does *not* prune, or the same
-    file is deleted twice.
+    file is deleted twice. A repository whose `crawler.rb` calls `fetch(source)`
+    with **no** `prune:` declares `prune :none` — that is what makes the context
+    default `--no-prune`, so the fetcher is handed the call it gets today
+    (3gpp: a no-op crawl writes nothing, and a fetcher asked to prune would
+    delete the whole corpus behind its own guard).
   A path a source writes that the shared workflow must stage beyond `data/`
   goes in `commit_paths`, or `ctx.stage(path)` in `after_crawl`.
 * **`:index_only`** — no crawl: the run is the index build over `data/`

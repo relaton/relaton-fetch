@@ -77,6 +77,12 @@ module Relaton
       autoload :Gost, "relaton-fetch/adapters/gost"
       autoload :Iala, "relaton-fetch/adapters/iala"
       autoload :Oiml, "relaton-fetch/adapters/oiml"
+
+      # W4 — the special datasets that need no secret: a clone in `prepare`, a
+      # curated static tree merged into the index, a retention guard, a pubid-v1
+      # child process. The first is the fleet's largest dataset, and the one
+      # whose cursor file nothing staged (`commit_paths`).
+      autoload :ThreeGpp, "relaton-fetch/adapters/three_gpp"
     end
   end
 end
