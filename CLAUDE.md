@@ -15,7 +15,7 @@ spec-only `Adapters::Reference`, the W0 pilots (`Cie`, `Ogc`), the W1 pure
 wraps (`Oasis`, `Etsi`, `Ecma`, `Jis`, `Xsf`, `ItuR`, `Nema`, `Niso`), the W2
 wraps (`Calconnect`, `W3c`, `Sae`), the W2 ports (`Adobe`, `Omg`, `Wmo`,
 `Evs`, `Gb`) and the W3 ports (`Cen`, `Bsi`) and index-only adapters (`Easc`, `Gost`, `Iala`,
-`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`). The wraps are `:passthrough`; a port is
+`Oiml`), and the W4 special wraps (`ThreeGpp`, `Ccsds`, `Jcgm`, `Iana`, `Plateau`, `Nist`, `Ietf`, `Ids`). The wraps are `:passthrough`; a port is
 `:enumerable` and carries its repository's own fetcher under the adapter's namespace. The
 rest of the fleet follows in the inventory's wave order.
 

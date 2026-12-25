@@ -95,6 +95,12 @@ module Relaton
       # the registries the fetcher aliased onto another document's file.
       autoload :Iana, "relaton-fetch/adapters/iana"
       autoload :Plateau, "relaton-fetch/adapters/plateau"
+
+      # W4, batch 4 — a curated static tree indexed beside the crawled records, and
+      # the retention guards of a dataset that empties data/ before it crawls.
+      autoload :Nist, "relaton-fetch/adapters/nist"
+      autoload :Ietf, "relaton-fetch/adapters/ietf"
+      autoload :Ids, "relaton-fetch/adapters/ids"
     end
   end
 end

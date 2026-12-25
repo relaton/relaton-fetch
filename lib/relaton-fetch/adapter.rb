@@ -78,6 +78,8 @@ module Relaton
     #                          its primary docidentifier parses
     #   validate_corpus(ctx)   passthrough's whole-corpus check (abort on an
     #                          empty or shrunken corpus)
+    #   validate_index(ctx)    the built index against the corpus (abort on an
+    #                          index that does not cover it)
     #   complete?(ctx)        whether the enumeration saw the whole catalogue —
     #                          the precondition for pruning
     #   file_name_for(doc)     default: a stable slug of the printed id
@@ -601,6 +603,27 @@ module Relaton
       # @raise [Errors::ValidationError] the corpus is not publishable
       #
       def validate_corpus(ctx); end
+
+      #
+      # The index the run just built, against the corpus it was built over: refuse
+      # to publish an index that does not cover the records.
+      #
+      # The default does nothing — every index is already checked record by record,
+      # and a record whose id will not parse is listed rather than fatal. A dataset
+      # that has been burned by an index which covered *nothing* (ietf: pubid could
+      # not load its parser on 2026-09-27, the fetch logged `Not indexing` for every
+      # record, and an empty `index-v2` was committed beside a full corpus) refuses
+      # the corpus here instead, from the run's own `records_unindexed` count.
+      #
+      # Runs after {#build_index}, so an index that does not cover the corpus is
+      # already on disk when this raises — the crawl fails and the shared workflow
+      # stages nothing from a failed step.
+      #
+      # @param ctx [Context]
+      # @return [void]
+      # @raise [Errors::ValidationError] the index does not cover the corpus
+      #
+      def validate_index(ctx); end
 
       #
       # Whether this run's enumeration saw the whole catalogue — the
@@ -1137,7 +1160,7 @@ module Relaton
         # extractor) declares no index_name.
         return unless self.class.settings[:index_name]
 
-        IndexBuilder.new(self, ctx).build
+        IndexBuilder.new(self, ctx).build.tap { validate_index(ctx) }
       rescue Errors::Error => e
         ctx.telemetry.error("index build failed: #{e.message}")
         raise
