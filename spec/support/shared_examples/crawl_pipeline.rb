@@ -51,6 +51,16 @@ RSpec.shared_examples "a relaton-fetch crawl pipeline" do
     read_json(File.join(output_root, "crawl-report.json"))
   end
 
+  # The printed designation of one legacy index row: most datasets key the row on
+  # the designation itself, ecma on a hash that carries the edition and the
+  # volume beside it.
+  def legacy_row_id_of(row)
+    id = row[:id]
+    return id unless id.is_a?(Hash)
+
+    id[:id] || id["id"]
+  end
+
   passthrough = described_class.is_a?(Class) &&
                 described_class < Relaton::Fetch::Adapter &&
                 described_class.passthrough?
@@ -343,6 +353,11 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
   let(:sources) { adapter_class.settings[:sources].map(&:to_s) }
   let(:indexed_ids) { written_ids - [unparseable_id].compact }
 
+  # A declaration, so it is readable while the group is defined.
+  derives_v1 = described_class.is_a?(Class) &&
+               described_class < Relaton::Fetch::Adapter &&
+               described_class.settings[:derives_v1]
+
   describe "the output repository" do
     it "writes the records the source produced under data/" do
       crawl
@@ -470,30 +485,27 @@ RSpec.shared_examples "a relaton-fetch passthrough crawl pipeline" do
       expect(File.exist?(File.join(output_root, "data", "#{slug}.yaml"))).to be(true)
     end
 
-    it "derives the legacy string-id index when the adapter declares it" do
-      crawl
+    # Exactly one of these two applies, and which one is a declaration — so it
+    # is decided here rather than skipped per adapter.
+    if derives_v1
+      it "derives the legacy index, one row per record's printed designation" do
+        crawl
 
-      unless adapter_class.settings[:derives_v1]
-        skip "#{adapter_class} declares derives_v1 false"
+        rows = YAML.safe_load_file(File.join(output_root, "index-v1.yaml"),
+                                   permitted_classes: [Date, Symbol])
+        expect(rows.map { |row| legacy_row_id_of(row) }).to contain_exactly(*written_ids)
+        expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(true)
       end
-      rows = YAML.safe_load_file(File.join(output_root, "index-v1.yaml"),
-                                 permitted_classes: [Date, Symbol])
-      expect(rows.map { |row| row[:id] }).to contain_exactly(*written_ids)
-      expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(true)
-    end
+    else
+      it "leaves a committed index-v1 untouched, because it derives none" do
+        committed = File.join(output_root, "index-v1.yaml")
+        File.write(committed, "---\n- :id: FROZEN ROW\n  :file: data/frozen.yaml\n")
 
-    it "leaves a committed index-v1 untouched when the adapter derives none" do
-      if adapter_class.settings[:derives_v1]
-        skip "#{adapter_class} derives index-v1, so it rewrites it"
+        crawl
+
+        expect(File.read(committed)).to eq("---\n- :id: FROZEN ROW\n  :file: data/frozen.yaml\n")
+        expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(false)
       end
-
-      committed = File.join(output_root, "index-v1.yaml")
-      File.write(committed, "---\n- :id: FROZEN ROW\n  :file: data/frozen.yaml\n")
-
-      crawl
-
-      expect(File.read(committed)).to eq("---\n- :id: FROZEN ROW\n  :file: data/frozen.yaml\n")
-      expect(File.exist?(File.join(output_root, "index-v1.zip"))).to be(false)
     end
   end
 

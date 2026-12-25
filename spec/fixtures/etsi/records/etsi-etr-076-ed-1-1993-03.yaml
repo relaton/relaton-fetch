@@ -1,0 +1,62 @@
+---
+id: ETSIETR076ed1199303
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Integrated Services Digital Network (ISDN); Standards guide
+source:
+- type: src
+  content: https://webapp.etsi.org/workprogram/Report_WorkItem.asp?WKI_ID=1291
+- type: pdf
+  content: https://www.etsi.org/deliver/etsi_etr/001_099/076/01_60/etr_076e01p.pdf
+docidentifier:
+- content: ETSI ETR 076 ed.1 (1993-03)
+  type: ETSI
+  primary: true
+docnumber: ETSI ETR 076 ed.1 (1993-03)
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: en
+      script: Latn
+      content: European Telecommunications Standards Institute
+    abbreviation:
+      language: en
+      script: Latn
+      content: ETSI
+- role:
+  - type: author
+    description:
+    - content: committee
+  organization:
+    name:
+    - content: European Telecommunications Standards Institute
+    subdivision:
+    - name:
+      - content: ISDN Management and Coordination C ommittee
+      type: technical-committee
+    abbreviation:
+      language: en
+      script: Latn
+      content: ETSI
+language:
+- en
+script:
+- Latn
+status:
+  stage: Published
+keyword:
+- vocab:
+  - language: en
+    script: Latn
+    content: ISDN
+ext:
+  schema_version: v0.1.2
+  doctype:
+    abbreviation: ETR
+    content: ETSI Technical Report
+  flavor: etsi

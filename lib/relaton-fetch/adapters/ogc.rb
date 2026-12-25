@@ -84,25 +84,8 @@ module Relaton
         # @raise [Errors::IndexBuildError] a document yields no id, or two share one
         #
         def derive_v1_rows(ctx)
-          found = ctx.store.paths.to_h do |path|
-            [path, begin
-              record_docid(path)
-            rescue StandardError => e
-              ctx.logger.warn("index-v1: cannot read the docidentifier of #{path}: " \
-                              "#{e.class}: #{e.message}")
-              nil
-            end]
-          end
+          rows = complete_v1_rows(ctx)
 
-          lost = found.select { |_path, id| id.to_s.empty? }.keys
-          unless lost.empty?
-            raise Errors::IndexBuildError,
-                  "index-v1: #{lost.size} document(s) under data/ yielded no primary " \
-                  "docidentifier, so the index would publish short of the corpus:\n" \
-                  "#{lost.first(20).map { |p| "  #{p.delete_prefix("#{ctx.output_dir}/")}" }.join("\n")}"
-          end
-
-          rows = found.map { |path, id| [id, path.delete_prefix("#{ctx.output_dir}/")] }
           duplicates = rows.group_by(&:first).select { |_id, pairs| pairs.size > 1 }
           return rows if duplicates.empty?
 

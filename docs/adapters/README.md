@@ -18,11 +18,21 @@ An adapter page records:
 | `Adapters::Reference` | `reference` (spec-only) | `:enumerable` | [reference.md](reference.md) |
 | `Adapters::Cie` | `cie` | `:passthrough` | [cie.md](cie.md) |
 | `Adapters::Ogc` | `ogc` | `:passthrough` | [ogc.md](ogc.md) |
+| `Adapters::Oasis` | `oasis` | `:passthrough` | [oasis.md](oasis.md) |
+| `Adapters::Etsi` | `etsi` | `:passthrough` | [etsi.md](etsi.md) |
+| `Adapters::Ecma` | `ecma` | `:passthrough` | [ecma.md](ecma.md) |
+| `Adapters::Jis` | `jis` | `:passthrough` | [jis.md](jis.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
-pilots above, W1 = the pure wraps, then the ports, then the adapters that need
+pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
+
+The seven real adapters so far cover the three ways a dataset publishes its
+legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, oasis — with the
+cross-checks their own crawlers apply), **derived from the `index-v2` the same run
+wrote** (ecma), and **not published at all** because the committed file is frozen
+(cie).
 
 Datasets that are **not** hosted here are stated in
 [../data-repo-contract.md](../data-repo-contract.md) ("Not hosted here"):
