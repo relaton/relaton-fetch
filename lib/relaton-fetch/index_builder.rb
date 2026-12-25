@@ -180,7 +180,7 @@ module Relaton
         docid = item.docidentifier.find(&:primary) || item.docidentifier.first
         return skip(path, item.id, "no docidentifier") unless docid
 
-        add_pubid(index, docid.content.to_s, path)
+        add_pubid(index, docid.content.to_s, path, item)
         add_aliases(index, item, path)
       rescue StandardError => e
         skip(path, nil, e.message)
@@ -202,12 +202,18 @@ module Relaton
       #
       # The parse goes through the adapter, because a dataset whose designations
       # span grammars decides per designation which one reads it (niso) while
-      # everything here stays flavor-agnostic.
-      def add_pubid(index, printed, path)
+      # everything here stays flavor-agnostic. So does the key the row is filed
+      # under: a record whose printed id omits a component the record carries
+      # (ECMA's edition and volume) gets it back from {Adapter#index_pubid},
+      # which is the same key the flavor's own fetcher writes — a rebuild from
+      # the printed ids alone files every edition of one number under a single
+      # row.
+      def add_pubid(index, printed, path, item)
         pubid = adapter.parse_pubid(printed)
         return skip(path, printed, "no pubid class is declared") unless pubid
 
-        index.add_or_update pubid, path.delete_prefix("#{ctx.output_dir}/")
+        index.add_or_update adapter.index_pubid(pubid, item),
+                            path.delete_prefix("#{ctx.output_dir}/")
       rescue StandardError => e
         skip(path, printed, e.message)
       end

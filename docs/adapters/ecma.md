@@ -34,6 +34,36 @@ Three sections of the one site, read with a rotating user agent. A flavor's
 `SOURCES` list is its own business — `fetch` takes no source name — so this
 dataset declares one bulk source.
 
+## The index key it rebuilds
+
+The flavor's fetcher writes `data/` **and** an `index-v2.yaml`, and the pipeline
+then rebuilds that index over `data/` — so the rebuild has to arrive at the keys
+the fetcher wrote, not at shorter ones. It cannot get there from the printed
+designations alone: **ECMA prints a bare `ECMA-100` on every edition of a
+standard, and a bare `ECMA-269` on every volume of it**, keeping the edition in
+the record's `edition` field and the volume in the `reference_from` of the
+`extent` locality typed `volume`. A rebuild that keys each row on the parse of
+its printed id files every edition of one number under a single row — which is
+what the first relaton-fetch crawl did: 809 published rows rewritten to 423, with
+`data/` intact at 809 files and the API reporting 423 documents.
+
+`#index_pubid` is the fix, and a mirror of the fetcher's own
+`Relaton::Ecma::DataFetcher#index_id`, field for field:
+
+```ruby
+def index_pubid(pubid, item)
+  pubid.edition = item.edition.content if item.edition
+  volume = volume_locality(item)       # the first extent locality typed "volume"
+  pubid.volume = volume.reference_from if volume
+  pubid
+end
+```
+
+The two must stay in step: the fetcher's key is the published contract, and the
+pipeline's is what a rebuild writes. This adapter's spec asserts the parity
+against the fetcher itself, so a change made to one and not the other fails
+there, not in a crawl.
+
 ## The legacy index it derives — from the structured one
 
 `index-v1.yaml` is **DERIVED, never crawled a second time**: one crawl, one pass,
@@ -65,15 +95,12 @@ own `Core::HttpAgent` — which is the trade a wrapped dataset makes.
 
 ## Quirks
 
-* **No published record's pubid carries an edition or a volume today** (0 of the
-  809), so the split above is exercised by `#legacy_row_id` in this adapter's spec
-  rather than by the corpus. It stays: the shape is the published v1 contract, and
-  the next edition-bearing record must not change it.
+* **The printed pubid is bare, so the key cannot come from it alone**: 745 of the
+  809 published rows carry an edition and 4 carry a volume, none of which the
+  printed designation says — see *The index key it rebuilds*.
 * **Two ids can sanitize to one file name**, and this fetcher disambiguates
   (`unique_output_file`) rather than overwriting, so no cross-check is needed here
   — unlike OASIS.
-* **A record's printed id is bare** while the index key is not: that is why the
-  flavor needs a `Docidentifier` at all.
 * **Pruning is the fetcher's**: `prune: true`, its own 90% ratio guard,
   `prune_unwritten` off, no tombstone from this gem.
 

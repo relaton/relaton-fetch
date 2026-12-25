@@ -99,6 +99,32 @@ RSpec.describe Relaton::Fetch::IndexBuilder do
     end
   end
 
+  describe "the index key of a record" do
+    before { write_record("ISO 9001:2015") }
+
+    it "is the parsed designation, filed under the identifier index_pubid answers" do
+      # The hook is the whole key: a dataset whose printed id omits a component
+      # the record carries (ecma's edition and volume) rebuilds it there, and
+      # whatever it answers is what the row is filed under.
+      seen = []
+      klass = Class.new(adapter.class) do
+        define_method(:index_pubid) do |pubid, item|
+          seen << [pubid.to_s, item.docidentifier.first.content]
+          self.class.pubid_class.parse("ISO 9999")
+        end
+      end
+      other = build_context(klass.new)
+      FileUtils.mkdir_p(other.store.dir)
+      other.store.write("iso-9001-2015", SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+
+      described_class.new(klass.new, other).build
+
+      expect(seen).to eq([["ISO 9001:2015", "ISO 9001:2015"]])
+      rows = YAML.safe_load_file(other.index_path, permitted_classes: [Date, Symbol])
+      expect(klass.pubid_class.from_hash(rows.first[:id]).to_s).to eq("ISO 9999")
+    end
+  end
+
   describe "the legacy index" do
     it "derives index-v1 rows from the records' primary docidentifiers" do
       write_record("ISO 9001:2015")

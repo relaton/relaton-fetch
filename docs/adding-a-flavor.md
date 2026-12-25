@@ -77,7 +77,8 @@ end
 | `parse_pubid(printed)` | the declared pubid class's own `parse` — override it where a dataset's designations span grammars (niso) |
 | `file_name_for(doc)` | slug of the printed id, CEN-style (`en-285-2015-plus-a1-2021`) |
 | `before_write(doc, ctx)` | the document unchanged |
-| `after_crawl(ctx)` | nothing — close a session, merge a static tree, `ctx.stage "last_modified.txt"` |
+| `after_crawl(ctx)` | nothing — close a session, merge a static tree, stage a cursor file |
+| `index_pubid(pubid, item)` | `pubid` unchanged — **the index key of a record whose printed id omits a component the record carries.** The default is right while the printed designation says everything the record says; override it where it does not, and copy the missing components from the record onto the parsed identifier (ecma: the `edition` field and the `volume` locality's `reference_from`, which the bare `ECMA-100`/`ECMA-269` print never mentions). A `:passthrough` dataset's flavor fetcher writes its own index — mirror *that* key exactly, or the pipeline's rebuild files several records under one row and publishes the corpus short of itself |
 | `index_aliases(item)` | `[]` — the extra identifier keys a stored record is indexed under. Declare it where a record answers to more than one spelling (wmo indexes a GAW report under its `WMO/TD-No.` alias too); each alias is an already-parsed Pubid identifier, and one that will not parse is dropped by the adapter, never by the build |
 | `legacy_row_id_for(printed)` | the printed designation itself — the `index-v1` row id a record derives to. Override it where the dataset's legacy rows **decompose** the reference (w3c), so a spec reads the published file back through the adapter instead of re-deriving its shape |
 | `derive_v1_rows(ctx)` | `[primary docid, file]` of each record in `data/` (no pubid dependency); **`nil` declines** — no `index-v1` is written and a committed one is left untouched, which is what a dataset that derives v1 from something the run may not have produced wants (ecma) |
@@ -161,7 +162,8 @@ and both indexes become the pipeline's. Two rules keep a port a port:
   writes nothing. A record that *should* have been a document and could not be
   read is a failure instead — `UpstreamChanged` for a page whose shape is gone.
 * **Behaviour is preserved, not reinvented.** The file names the published
-  corpus is keyed on (`file_name_for`), the legacy-index rows (`derive_v1_rows`,
+  corpus is keyed on (`file_name_for`), the index key of a record
+  (`index_pubid`), the legacy-index rows (`derive_v1_rows`,
   `legacy_row_id_for`), the alias rows (`index_aliases`), and whether the crawl
   deletes at all (`prune :none` for a repository whose producer never does) all
   come from the repository's own code. Where the pipeline cannot express one of

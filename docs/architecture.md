@@ -114,6 +114,7 @@ prune                            guard policy, tombstones (complete crawls only)
 after_crawl(ctx)                 close sessions, merge a static tree, stage a cursor file
   ↓
 IndexBuilder                     index-vN.yaml, .zip, .release.json (+ index-v1 when declared,
+                                 each row keyed by Adapter#index_pubid,
                                  + the alias rows Adapter#index_aliases names)
   ↓
 provenance.json, crawl-report.json, .relaton-fetch-stage.txt
@@ -167,6 +168,23 @@ default slugs the printed id the CEN way (`"EN 285:2015+A1:2021"` →
 name, the first keeps the bare name and the second takes a digest of its own
 id (`<name>-<sha256(id)[0,8]>`), counted as `collisions`. A corpus whose
 designations collide should override `file_name_for` to be injective.
+
+### The index key of a record
+
+The IndexBuilder keys each row on the record's primary docidentifier, parsed
+through `Adapter#parse_pubid`, and then hands the parsed identifier to
+`Adapter#index_pubid(pubid, item)` — which answers it unchanged for every dataset
+whose printed designation says everything the record says.
+
+That is not every dataset. **Where the printed id omits a component the record
+carries, the parse is only half the key** and the adapter copies the rest from
+the record: ECMA prints a bare `ECMA-100` on every edition of a standard and a
+bare `ECMA-269` on every volume of it, keeping the edition in the record's
+`edition` field and the volume in an `extent` locality. Keying on the bare parse
+files every edition of one number under a single row — a crawl republished 809
+rows as 423, with `data/` intact. In `:passthrough` the flavor's own fetcher
+writes the index too, so the hook's job is to mirror the key that fetcher builds,
+field for field.
 
 ## The error taxonomy
 

@@ -80,6 +80,8 @@ module Relaton
     #   file_name_for(doc)     default: a stable slug of the printed id
     #   before_write(doc,ctx)  last look at a document before it is stored
     #   after_crawl(ctx)       close sessions, merge a static tree, stage a file
+    #   index_pubid(pubid,item) the index key of a record, from its parsed
+    #                          printed id (default: that id, unchanged)
     #   derive_v1_rows(ctx)    -> [[printed id, file]] for the legacy index
     #
     # == The promises
@@ -656,6 +658,32 @@ module Relaton
 
           [docid, path.delete_prefix("#{ctx.output_dir}/")]
         end
+      end
+
+      #
+      # The identifier a record's own index row carries, from the pubid its
+      # printed designation parsed to.
+      #
+      # The parse is the whole answer for every dataset whose printed designation
+      # says everything the record says. It is not the whole answer where the
+      # printed id **omits a component the record carries**: ECMA prints a bare
+      # `ECMA-100` on every edition of the standard and keeps the edition (and,
+      # for `ECMA-269`, the volume) in the record's own fields, so a rebuild from
+      # the printed ids alone files four editions under one key — 809 rows
+      # collapse to 423, and the corpus is published short of itself. Such a
+      # dataset overrides this hook to copy the missing components onto the
+      # parsed identifier, exactly as the flavor's own fetcher builds the key it
+      # writes.
+      #
+      # The identifier handed in is the parse's own object, free to mutate: no
+      # other row, alias or legacy derivation reads it afterwards.
+      #
+      # @param pubid [Pubid::Identifier] the record's printed designation, parsed
+      # @param item [Object] the stored record, read through the flavor model
+      # @return [Pubid::Identifier] the index key of the record
+      #
+      def index_pubid(pubid, item)
+        pubid
       end
 
       #
