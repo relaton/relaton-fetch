@@ -68,6 +68,14 @@ RSpec.describe Relaton::Fetch::Adapters::Reference do
 
       expect { adapter.enumerate(ctx) }.to raise_error(Relaton::Fetch::Errors::Error, /--fixture/)
     end
+
+    # The corpus's unparseable row is what makes the "reported, never dropped"
+    # specs meaningful. If pubid ever learns to read that designation, the
+    # fixture needs a different one — this is the failure that says so.
+    it "keeps its unparseable fixture id unparseable" do
+      expect { ::Pubid::Iso::Identifier.parse(unparseable_id) }
+        .to raise_error(StandardError, /Failed to match|parse/i)
+    end
   end
 
   describe "#fetch" do
