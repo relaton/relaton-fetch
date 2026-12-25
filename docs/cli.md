@@ -51,7 +51,7 @@ directory unless `--output` says otherwise).
 | `--since DATE` | — | crawl only records updated on or after DATE (`YYYY-MM-DD`) |
 | `--index-name NAME` | the adapter's | publish the index under this base name |
 | `--[no-]index` | on | build the index after the crawl; `--no-index` writes records only |
-| `--dry-run` | off | write nothing at all; report what the crawl would do. In `:passthrough` mode no source runs, and each one is logged with its prune state and output directory |
+| `--dry-run` | off | write nothing at all; report what the crawl would do. In `:passthrough` mode no source runs, and each one is logged with its prune state and output directory. In `:enumerable` mode the crawl still enumerates and fetches — only the writes are skipped, because a per-record `fetch` has no dry-run of its own |
 
 ### Adapter flags
 
