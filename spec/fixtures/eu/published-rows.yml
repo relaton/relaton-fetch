@@ -1,0 +1,44 @@
+# The rows relaton-data-eu's committed `index-v2.yaml` carries for the fixture
+# corpus, pinned verbatim off the pre-cutover index (commit a2f7cac, the parent
+# of the first `relaton-fetch` crawl — 184,775 rows). The index a rebuild writes
+# must be byte-compatible with these: same keys, same key order.
+#
+# The last two are the rows an act with an ELI type subtype owns (`dir_impl`,
+# `reg_del`): 19,393 of the corpus's rows carry one, and a rebuild that keys a
+# record on its printed designation alone drops the `subtype` from every one of
+# them — the designation never prints it (`==` ignores it), so the record's own
+# `ELI` docidentifier is where it is read back from.
+---
+- :id:
+    _type: pubid:eu:regulation
+    number: '1227'
+    year: '2011'
+  :file: data/eu-regulation-1227-2011.yaml
+- :id:
+    _type: pubid:eu:regulation
+    number: '2554'
+    year: '2022'
+  :file: data/eu-regulation-2022-2554.yaml
+- :id:
+    _type: pubid:eu:decision
+    number: '1025'
+    year: '2013'
+    number_first: true
+  :file: data/eu-decision-1025-2013.yaml
+- :id:
+    _type: pubid:eu:directive
+    number: '53'
+    year: '2014'
+  :file: data/eu-directive-2014-53.yaml
+- :id:
+    _type: pubid:eu:directive
+    number: '1'
+    year: '2012'
+    subtype: impl
+  :file: data/eu-directive-2012-1.yaml
+- :id:
+    _type: pubid:eu:regulation
+    number: '1'
+    year: '2022'
+    subtype: del
+  :file: data/eu-regulation-2022-1.yaml

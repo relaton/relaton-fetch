@@ -1,0 +1,214 @@
+---
+id: EUDirective20121
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Commission Implementing Directive 2012/1/EU of 6 January 2012 amending
+    Annex I to Council Directive 66/402/EEC as regards the conditions to be satisfied
+    by the crop Oryza sativa
+  type: main
+- language: fr
+  script: Latn
+  content: Directive d'exécution 2012/1/UE de la Commission du 6 janvier 2012 modifiant
+    l’annexe I de la directive 66/402/CEE du Conseil en ce qui concerne les conditions
+    auxquelles doivent satisfaire les cultures d’Oryza sativa
+  type: main
+- language: de
+  script: Latn
+  content: Durchführungsrichtlinie 2012/1/EU der Kommission vom 6. Januar 2012 zur
+    Änderung von Anhang I der Richtlinie 66/402/EWG des Rates hinsichtlich der Anforderungen,
+    denen der Feldbestand Oryza sativa genügen muss
+  type: main
+- language: bg
+  script: Cyrl
+  content: Директива за изпълнение 2012/1/ЕС на Комисията от 6 януари 2012 година
+    за изменение на приложение I към Директива 66/402/ЕИО на Съвета по отношение на
+    условията, на които трябва да отговаря зърнената култура Oryza sativa
+  type: main
+- language: cs
+  script: Latn
+  content: Prováděcí směrnice Komise 2012/1/EU ze dne 6. ledna 2012 o změně přílohy
+    I směrnice Rady 66/402/EHS, pokud jde o podmínky na množitelný porost Oryza sativa
+  type: main
+- language: da
+  script: Latn
+  content: Kommissionens gennemførelsesdirektiv 2012/1/EU af 6. januar 2012 om ændring
+    af bilag I til Rådets direktiv 66/402/EØF for så vidt angår de betingelser, som
+    afgrøden Oryza sativa skal opfylde
+  type: main
+- language: el
+  script: Grek
+  content: Εκτελεστική Οδηγία 2012/1/ΕΕ της Επιτροπής, της 6ης Ιανουαρίου 2012 , για
+    την τροποποίηση του παραρτήματος Ι της οδηγίας 66/402/ΕΟΚ του Συμβουλίου όσον
+    αφορά τις προϋποθέσεις τις οποίες πρέπει να πληροί η καλλιέργεια Oryza sativa
+  type: main
+- language: et
+  script: Latn
+  content: Komisjoni rakendusdirektiiv 2012/1/EL, 6. jaanuar 2012 , millega muudetakse
+    nõukogu direktiivi 66/402/EMÜ I lisa seoses tingimustega, millele peab vastama
+    põllukultuur Oryza sativa
+  type: main
+- language: fi
+  script: Latn
+  content: Komission täytäntöönpanodirektiivi 2012/1/EU, annettu 6 päivänä tammikuuta
+    2012 , neuvoston direktiivin 66/402/ETY liitteen I muuttamisesta niiden edellytysten
+    osalta, jotka kasvuston Oryza sativa on täytettävä
+  type: main
+- language: hr
+  script: Latn
+  content: Provedbena direktiva Komisije 2012/1/EU od 6. siječnja 2012. o izmjeni
+    Priloga I. Direktivi Vijeća 66/402/EEZ u pogledu uvjeta koje mora ispuniti usjev
+    Oryza sativa
+  type: main
+- language: hu
+  script: Latn
+  content: A Bizottság 2012/1/EU végrehajtási irányelve ( 2012. január 6. ) a 66/402/EGK
+    tanácsi irányelv I. mellékletének az Oryza sativa terményére vonatkozó feltételek
+    módosításáról
+  type: main
+- language: it
+  script: Latn
+  content: Direttiva di esecuzione 2012/1/UE della Commissione, del 6 gennaio 2012
+    , che modifica l'allegato I della direttiva 66/402/CEE del Consiglio per quanto
+    riguarda le condizioni che devono essere soddisfatte dalla coltura di Oryza sativa
+  type: main
+- language: lv
+  script: Latn
+  content: Komisijas Īstenošanas direktīva 2012/1/ES ( 2012. gada 6. janvāris ), ar
+    ko groza I pielikumu Padomes Direktīvai 66/402/EEK attiecībā uz nosacījumiem,
+    kuriem jāatbilst kultūraugam Oryza sativa
+  type: main
+- language: lt
+  script: Latn
+  content: 2012 m. sausio 6 d. Komisijos įgyvendinimo direktyva 2012/1/ES, kuria dėl
+    reikalavimų, kuriuos turi atitikti Oryza sativa pasėliai, iš dalies keičiamas
+    Tarybos direktyvos 66/402/EEB I priedas
+  type: main
+- language: mt
+  script: Latn
+  content: Direttiva ta’ Implimentazzjoni tal-Kummissjoni 2012/1/UE tas- 6 ta’ Jannar
+    2012 li jemenda l-Anness I tad-Direttiva tal-Kunsill 66/402/KEE fir-rigward tal-kundizzjonijiet
+    li għandhom jiġu sodisfati mill-prodott tar-raba' Oryza sativa
+  type: main
+- language: nl
+  script: Latn
+  content: Uitvoeringsrichtlijn 2012/1/EU van de Commissie van 6 januari 2012 tot
+    wijziging van bijlage I bij Richtlijn 66/402/EEG van de Raad wat betreft de voorwaarden
+    waaraan het gewas Oryza sativa moet voldoen
+  type: main
+- language: pl
+  script: Latn
+  content: Dyrektywa wykonawcza Komisji 2012/1/UE z dnia 6 stycznia 2012 r. zmieniająca
+    załącznik I do dyrektywy Rady 66/402/EWG w odniesieniu do warunków, które musi
+    spełniać uprawa Oryza sativa
+  type: main
+- language: pt
+  script: Latn
+  content: Diretiva de Execução 2012/1/UE da Comissão, de 6 de janeiro de 2012 , que
+    altera o anexo I da Diretiva 66/402/CEE do Conselho no que se refere às condições
+    a que deve obedecer a cultura Oryza sativa
+  type: main
+- language: ro
+  script: Latn
+  content: Directiva de punere în aplicare 2012/1/UE a Comisiei din 6 ianuarie 2012
+    de modificare a anexei I la Directiva 66/402/CEE a Consiliului în ceea ce privește
+    condițiile pe care trebuie să le îndeplinească cultura de Oryza sativa
+  type: main
+- language: sk
+  script: Latn
+  content: Vykonávacia smernica Komisie 2012/1/EÚ zo 6. januára 2012 , ktorou sa mení
+    a dopĺňa príloha I k smernici Rady 66/402/EHS, pokiaľ ide o podmienky, ktoré musí
+    spĺňať plodina Oryza sativa
+  type: main
+- language: sl
+  script: Latn
+  content: Izvedbena direktiva Komisije 2012/1/EU z dne 6. januarja 2012 o spremembi
+    Priloge I k Direktivi Sveta 66/402/EGS v zvezi s pogoji, ki jih mora izpolnjevati
+    posevek Oryza sativa
+  type: main
+- language: es
+  script: Latn
+  content: Directiva de Ejecución 2012/1/UE de la Comisión, de 6 de enero de 2012
+    , por la que se modifica el anexo I de la Directiva 66/402/CEE del Consejo por
+    lo que respecta a las condiciones que deberá cumplir el cultivo de Oryza sativa
+  type: main
+- language: sv
+  script: Latn
+  content: Kommissionens genomförandedirektiv 2012/1/EU av den 6 januari 2012 om ändring
+    av bilaga I till rådets direktiv 66/402/EEG vad gäller de villkor som grödan Oryza
+    sativa ska uppfylla
+  type: main
+source:
+- type: src
+  content: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32012L0001
+docidentifier:
+- content: EU Directive 2012/1
+  type: EU
+  primary: true
+- content: CELEX 32012L0001
+  type: CELEX
+- content: http://data.europa.eu/eli/dir_impl/2012/1/oj
+  type: ELI
+date:
+- type: issued
+  at: '2012-01-06'
+- type: implemented
+  at: '2012-01-14'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: European Commission
+    abbreviation:
+      content: COM
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Publications Office of the European Union
+    abbreviation:
+      content: OP
+language:
+- en
+- fr
+- de
+- bg
+- cs
+- da
+- el
+- et
+- fi
+- hr
+- hu
+- it
+- lv
+- lt
+- mt
+- nl
+- pl
+- pt
+- ro
+- sk
+- sl
+- es
+- sv
+script:
+- Latn
+- Cyrl
+- Grek
+status:
+  stage:
+    content: in-force
+relation:
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 31966L0402
+      type: CELEX
+ext:
+  doctype:
+    content: directive
+  flavor: eu

@@ -90,6 +90,13 @@ RSpec.shared_examples "a relaton-fetch crawl pipeline" do
   else
     it_behaves_like "a relaton-fetch enumerable crawl pipeline"
   end
+
+  # The skip is a declaration too, so it is spec'd where it is declared: an
+  # adapter that says `skip_unchanged_index true` carries this group beside the
+  # half of the output contract its mode picks.
+  if adapter_class && described_class.settings[:skip_unchanged_index]
+    it_behaves_like "a relaton-fetch crawl that skips an unchanged index"
+  end
 end
 
 #

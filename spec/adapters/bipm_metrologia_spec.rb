@@ -74,11 +74,16 @@ RSpec.describe Relaton::Fetch::Adapters::BipmMetrologia do
       expect(adapter_class.settings[:derives_v1]).to be(false)
     end
 
-    it "declares the dataset the shared workflow must be given explicitly" do
+    it "declares the dataset the shared workflow may name, and the repository it derives" do
       expect(adapter_class.settings[:dataset]).to eq("bipm-metrologia")
       expect(adapter_class.settings[:mode]).to eq(:passthrough)
       expect(adapter_class.settings[:sources]).to be_empty
       expect(adapter_class.settings[:prune]).to eq(:none)
+      # The repository is `relaton/rawdata-bipm-metrologia`, which the workflow's
+      # `${GITHUB_REPOSITORY#*/relaton-data-}` hands back unchanged: the declared
+      # repo slug is what makes that word reach this adapter.
+      expect(adapter_class.settings[:repo_slugs]).to eq(%w[rawdata-bipm-metrologia])
+      expect(Relaton::Fetch::Registry["rawdata-bipm-metrologia"]).to be(adapter_class)
     end
   end
 

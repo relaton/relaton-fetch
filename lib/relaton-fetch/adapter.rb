@@ -2,6 +2,7 @@
 
 require "date"
 require "digest"
+require "json"
 require "yaml"
 require "relaton/shareable"
 
@@ -97,6 +98,8 @@ module Relaton
     #                          curated static tree where the dataset keeps one
     #   index_pubid(pubid,item) the index key of a record, from its parsed
     #                          printed id (default: that id, unchanged)
+    #   index_aliases(item)    -> the extra keys a record is indexed under
+    #                          (default: none)
     #   derive_v1_rows(ctx)    -> [[printed id, file]] for the legacy index
     #
     # == The promises
@@ -169,8 +172,10 @@ module Relaton
         derives_v1: false,
         prune: :guard,
         prune_unwritten: false,
+        skip_unchanged_index: false,
         tombstones: true,
         spec_only: false,
+        repo_slugs: [].freeze,
         sources: [].freeze,
         positionals: [].freeze,
         commit_paths: [].freeze,
@@ -196,6 +201,27 @@ module Relaton
         # @return [String, nil] the slug when no argument is given
         def dataset(slug = nil)
           declare(:dataset, slug) { slug&.to_s }
+        end
+
+        # `repo_slug "rawdata-bipm-metrologia"` — a repository this adapter
+        # populates whose name is **not** `relaton-data-<dataset>`.
+        #
+        # The shared crawler workflow derives its dataset from the repository
+        # name (`${GITHUB_REPOSITORY#*/}`), which for a repository named any
+        # other way is the whole name — and a run that names it names a dataset
+        # that does not exist. Declaring the repository's own slug makes that
+        # word resolve to this adapter.
+        #
+        # A declared slug must be a dataset-shaped slug (`/\A[a-z0-9-]+\z/`) and
+        # must not be another adapter's dataset or repo slug ({Registry.validate!}).
+        #
+        # @param slugs [Array<String>] the repository slugs, beside the dataset's
+        # @return [Array<String>] every repo slug declared
+        def repo_slug(*slugs)
+          declared = declare(:repo_slugs, slugs) do |value|
+            (settings[:repo_slugs] + value.map(&:to_s).map(&:freeze)).freeze
+          end
+          declared || settings[:repo_slugs]
         end
 
         # `mode :passthrough` — see {MODES}.
@@ -307,6 +333,23 @@ module Relaton
         # @return [Boolean]
         def spec_only(flag = nil)
           value = declare(:spec_only, flag) { !!flag }
+          value.nil? ? false : value
+        end
+
+        # `skip_unchanged_index true` — a crawl that changed nothing may leave
+        # the committed index as it is.
+        #
+        # For a dataset whose flavor fetcher **short-circuits an unchanged
+        # source** (iso: the feed's `Last-Modified`, so a scheduled run writes
+        # nothing at all) and whose index rebuild costs minutes over a corpus the
+        # crawl did not touch. The pipeline skips the build only where it can
+        # prove the committed index still covers the corpus — see
+        # {Adapter#build_index}. `--force` rebuilds whatever the crawl did, and
+        # `relaton-fetch index <DATASET>` always rebuilds.
+        #
+        # @return [Boolean]
+        def skip_unchanged_index(flag = nil)
+          value = declare(:skip_unchanged_index, flag) { !!flag }
           value.nil? ? false : value
         end
 
@@ -847,9 +890,17 @@ module Relaton
       # Most datasets are one row per record. A dataset whose records carry an
       # alias designation overrides it: WMO indexes a GAW report under its
       # `WMO/TD-No.` alias as well, so either series spelling resolves to the
-      # same file. Each alias is already a parsed Pubid identifier — an alias
-      # that will not parse is dropped by the adapter, exactly as the dataset's
-      # own producer drops it, and never fails the build.
+      # same file; IEC indexes a consolidated edition under the shape its
+      # designation parsed to before pubid derived the `consolidates` edge, so
+      # the row the repository has always published is still there. Each alias
+      # is already a parsed Pubid identifier — an alias that will not parse is
+      # dropped by the adapter, exactly as the dataset's own producer drops it,
+      # and never fails the build.
+      #
+      # An alias row is **written beside** its record's own row, never merged
+      # into the index: `Relaton::Index` keys a row on the designation's
+      # rendered string, and an alias that renders the same designation as its
+      # primary — a second shape of one id — would replace it.
       #
       # @param item [Object] the stored record, read through the flavor model
       # @return [Array<Object>] parsed Pubid identifiers, empty by default
@@ -1250,16 +1301,103 @@ module Relaton
         end
       end
 
+      # Build the index over the corpus the crawl left behind — unless the run
+      # can prove the committed one already covers it ({#unchanged_index?}).
       def build_index(ctx)
         return if ctx.options.no_index || ctx.options.dry_run
         # A dataset that publishes no `Relaton::Index` index (a raw-data
         # extractor) declares no index_name.
         return unless self.class.settings[:index_name]
+        return if unchanged_index?(ctx)
 
         IndexBuilder.new(self, ctx).build.tap { validate_index(ctx) }
       rescue Errors::Error => e
         ctx.telemetry.error("index build failed: #{e.message}")
         raise
+      end
+
+      #
+      # Whether this run may leave the committed index as it is — the
+      # `skip_unchanged_index` declaration, and only on a proof.
+      #
+      # Two things have to hold. **The crawl changed nothing**: no record was
+      # written (by the pipeline or by a source, counted in `files_written` and
+      # `records_written`), nothing was pruned or refused, and no record failed
+      # — a failed source may have emptied the tree it was rebuilding. And **the
+      # committed index covers the corpus as it stands now**: the release
+      # manifest agrees with the yaml beside it, and the files the yaml names are
+      # exactly the records the adapter indexes ({#index_paths}) — so a record
+      # added, removed or renamed since the last build is caught, and so is a
+      # committed index that was never written or was truncated.
+      #
+      # What the proof cannot see is a designation that stopped parsing since
+      # the last build (a pubid change, with the corpus byte-identical): that
+      # costs one `relaton-fetch index <DATASET>` to settle, and `--force` says
+      # so in the log line.
+      #
+      # @param ctx [Context]
+      # @return [Boolean]
+      #
+      def unchanged_index?(ctx)
+        return false unless self.class.settings[:skip_unchanged_index]
+        # `--force` is the operator's word: it rebuilds whatever the crawl did.
+        return false if ctx.options.force
+        return false unless crawl_changed_nothing?(ctx)
+
+        # One read of the committed index: the corpus walk is cheap, this is not
+        # (a published yaml is tens of megabytes), so the proof reads it once.
+        rows = committed_index_rows(ctx)
+        return false unless rows && index_covers?(ctx, rows)
+
+        ctx.telemetry.info(
+          "index not rebuilt: the crawl wrote and pruned nothing, and the " \
+          "committed #{ctx.index_name}.yaml already covers the corpus " \
+          "(#{rows.size} rows); --force or `relaton-fetch index #{dataset}` rebuilds it",
+        )
+        true
+      end
+
+      # @param ctx [Context]
+      # @return [Boolean] whether nothing this run wrote, pruned, collided or lost
+      def crawl_changed_nothing?(ctx)
+        %i[files_written records_written records_pruned prune_refused collisions records_failed]
+          .all? { |counter| ctx.telemetry.count(counter).zero? }
+      end
+
+      # @param ctx [Context]
+      # @param rows [Array<Hash>] the committed index's rows
+      # @return [Boolean] whether those rows name the corpus, exactly
+      def index_covers?(ctx, rows)
+        return false unless manifest_count(ctx) == rows.size
+
+        indexed = rows.filter_map { |row| row[:file] if row.is_a?(Hash) }
+                      .map { |file| file.to_s.delete_prefix("#{ctx.output_dir}/") }
+                      .uniq.sort
+        indexed == index_paths(ctx).map { |path| path.delete_prefix("#{ctx.output_dir}/") }.sort
+      end
+
+      # The rows of the committed index yaml, or nil when there is none a crawl
+      # could lean on (missing, unreadable, not a row list).
+      #
+      # @param ctx [Context]
+      # @return [Array<Hash>, nil]
+      def committed_index_rows(ctx)
+        return unless File.file?(ctx.index_path)
+
+        rows = YAML.safe_load_file(ctx.index_path, permitted_classes: [Symbol, Date, Time])
+        rows.is_a?(Array) ? rows : nil
+      rescue StandardError
+        nil
+      end
+
+      # @param ctx [Context]
+      # @return [Integer, nil] the row count the release manifest records
+      def manifest_count(ctx)
+        return unless File.file?(ctx.release_manifest_path)
+
+        JSON.parse(File.read(ctx.release_manifest_path))["count"]
+      rescue StandardError
+        nil
       end
 
       # The run's own artifacts: provenance, the report, the index and its

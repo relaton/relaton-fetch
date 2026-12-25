@@ -38,9 +38,12 @@ module Relaton
       #
       class BipmMetrologia < Adapter
         # The repository is `relaton/rawdata-bipm-metrologia`, not
-        # `relaton-data-*`: the shared crawler workflow must be given this
-        # dataset name explicitly (relaton/support#128).
+        # `relaton-data-*`: the shared crawler workflow derives its dataset from
+        # the repository name, so `repo_slug` makes that word resolve to this
+        # adapter and its scheduled run needs no `dataset` input
+        # (relaton/support#128).
         dataset "bipm-metrologia"
+        repo_slug "rawdata-bipm-metrologia"
         mode :passthrough
         display "BIPM Metrologia (raw)"
         source_url "https://metrologia.bipm.org/download/iopp.tgz"

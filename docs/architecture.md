@@ -37,7 +37,8 @@ lib/relaton-fetch/
   checker.rb                    Checker: the check_data round-trip validator
   http.rb                       HTTP: Net::HTTP agent (timeouts, retries, Retry-After, per-host pacing)
   telemetry.rb                  Telemetry: counters, timings, errors by kind, crawl-report.json
-  registry.rb                   Registry: dataset slug => adapter class (reads Adapters' autoloads)
+  registry.rb                   Registry: dataset slug — or a declared repo slug — => adapter class
+                                (reads Adapters' autoloads; nothing is registered by hand)
   cli.rb                        CLI: Thor commands (bin/relaton-fetch)
   adapters.rb                   one autoload line per adapter
   adapters/<flavor>.rb          a dataset
@@ -94,6 +95,26 @@ pointing at a child Gemfile. It exists for one reason: a dataset whose legacy
 collide with the v2 ones already loaded), so it spawns a child. The base class
 never loads pubid v1.
 
+## Naming a dataset: the slug, and a repository's own
+
+`Relaton::Fetch::Registry` is derived, never written: it reads the constants of
+`Adapters` (each an `autoload` line), so an adapter that is loaded *is*
+registered and a file with no autoload line is caught by the registry spec.
+
+```ruby
+Relaton::Fetch::Registry["cen"]                       # => Adapters::Cen
+Relaton::Fetch::Registry["rawdata-bipm-metrologia"]   # => Adapters::BipmMetrologia
+```
+
+The second lookup is a **repo slug** (`Adapter.repo_slug`). The shared crawler
+workflow derives its dataset from the repository name — `${GITHUB_REPOSITORY#*/}`,
+with the `relaton-data-` prefix stripped — which for
+`relaton/rawdata-bipm-metrologia` is the whole repository name, so its crawl named
+a dataset that did not exist and died. Declaring the repository's own slug makes
+that word resolve to the adapter. A repo slug must be shaped like a dataset slug
+and must not be one (`validate!` refuses both); the dataset slug always wins.
+`list` and the unknown-dataset error show the alias beside its dataset.
+
 ## The pipeline
 
 `Adapter#run(ctx)` is a template method. **Subclasses never override it** —
@@ -117,7 +138,9 @@ after_crawl(ctx)                 close sessions, merge a static tree, stage a cu
   ↓
 IndexBuilder                     index-vN.yaml, .zip, .release.json (+ index-v1 when declared,
                                  each row keyed by Adapter#index_pubid,
-                                 + the alias rows Adapter#index_aliases names)
+                                 + the alias rows Adapter#index_aliases names);
+                                 skipped when Adapter#unchanged_index? proves the
+                                 committed index already covers the corpus
   ↓
 provenance.json, crawl-report.json, .relaton-fetch-stage.txt
 ```
@@ -208,6 +231,29 @@ prints a designation that names no year and keys the row on the record's approva
 year instead. In `:passthrough` the flavor's own fetcher writes the index too, so
 the hook's job is to arrive at the key that fetcher builds — by copying the
 components on, or by a second parse of the designation plus what the record adds.
+EU copies the ELI type subtype off the record's own `type: ELI` docidentifier:
+the flavor's parser keys on the ELI parse, and the subtype is not identity, so
+the printed designation never prints it.
+
+### The rows a record is indexed under, and when the index is not rebuilt
+
+Most records are one row. `Adapter#index_aliases(item)` names the extra keys a
+record answers to (wmo's series spellings, iana's record-less registries, iec's
+pre-pubid#806 shape of a consolidated edition) — and an alias row is **appended
+to the file** beside its record's own row, never added through
+`Relaton::Index#add_or_update`: the index keys a row on the designation's
+rendered string, so an alias that renders the same designation as its primary
+would replace it.
+
+A dataset that declares `skip_unchanged_index true` (iso) may not reach the
+IndexBuilder at all. `Adapter#unchanged_index?` skips the build when the crawl
+wrote, pruned and failed nothing **and** the committed index provably covers the
+corpus — its yaml a readable row list naming exactly the records `index_paths`
+names, its release manifest agreeing on the row count. `--force` rebuilds
+whatever the crawl did, and `relaton-fetch index <DATASET>` builds straight
+through the IndexBuilder and never consults the skip. What the proof cannot see
+is a designation that stopped parsing since the last build; the log line that
+announces the skip names both remedies.
 
 ## The error taxonomy
 

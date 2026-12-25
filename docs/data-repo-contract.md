@@ -267,10 +267,11 @@ declares `prune :none`; the run still writes provenance, the report and the
 stage file, and counts the extracted files as `files_written`.
 
 The repository does **not** follow the `relaton-data-<slug>` pattern the shared
-crawler workflow derives its dataset from (`${GITHUB_REPOSITORY#*/relaton-data-}`
-yields the whole name unchanged), so the workflow must be given the explicit
-`dataset` input (`bipm-metrologia`; relaton/support#128). `NIST-Tech-Pubs` is
-the other oddly named repo — and it is not hosted here at all (below).
+crawler workflow derives its dataset from, so its adapter also declares
+`repo_slug "rawdata-bipm-metrologia"`: the repository's own name resolves to the
+adapter, and a caller may still pass the dataset (`bipm-metrologia`;
+relaton/support#128). `NIST-Tech-Pubs` is the other oddly named repo — and it is
+not hosted here at all (below).
 
 ## Not hosted here
 

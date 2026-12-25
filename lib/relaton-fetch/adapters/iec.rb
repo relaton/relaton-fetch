@@ -186,6 +186,48 @@ module Relaton
         end
 
         #
+        # The second index row every consolidated publication has always carried.
+        #
+        # `index-v2` holds **two** rows for each publication whose designation is
+        # a VAP over a consolidated edition (`CISPR 11:2015+AMD1:2016+AMD2:2019
+        # CSV`, 1,897 records at the 2026-12 census): the row the designation
+        # parses to today, whose base states the `consolidates` edge pubid
+        # derives from the `+AMD` chain (pubid#806), and an older row whose base
+        # carries the `identifiers` and no edge at all — the shape the same
+        # designation parsed to before that key existed. Nothing ever removed the
+        # older one: `Relaton::Index` files a row under its raw hash, which the
+        # derived edge changes, and a `latest` run keeps the index it adds to. So
+        # a consumer that reads either form resolves the designation to the
+        # consolidated file.
+        #
+        # The first rebuild from scratch — one row per record, keyed on the
+        # designation's parse — dropped all 1,897 (relaton-data-iec `fc2dae86`:
+        # 35,046 rows to 33,149, the same 33,149 files). This hook puts them
+        # back: the alias is the same parsed identifier with the derived edge
+        # removed, which is exactly what a stored row that predates the graph
+        # key round-trips as (`derive_relations!` never re-derives a row read
+        # back off the wire, so the alias survives the index's own
+        # materialization). Records whose VAP wraps a single document (`IEC CA
+        # 01:2020 CSV`) never had a second row, and get none.
+        #
+        # @param item [Relaton::Iec::Item] the stored record
+        # @return [Array<Pubid::Iec::Identifier>] the legacy alias row's id, or
+        #   none for a record that never had one
+        #
+        def index_aliases(item)
+          docid = item.docidentifier.find(&:primary) || item.docidentifier.first
+          pubid = parse_pubid(docid.content.to_s) if docid
+          return [] unless legacy_alias?(pubid)
+
+          pubid.base.relations = nil
+          [pubid]
+        rescue Pubid::Errors::Error
+          # A designation pubid cannot read is already reported once, as a record
+          # left out of the index; it has no alias row to lose as well.
+          []
+        end
+
+        #
         # The legacy rows, built by a **pubid-v1 child process** and read back.
         #
         # `index-v1.yaml` is the index the released `relaton-iec` line reads, and
@@ -220,6 +262,22 @@ module Relaton
         end
 
         private
+
+        #
+        # Whether a parsed designation owns a legacy alias row: it is a VAP
+        # publication over a **consolidated** edition, and the base states the
+        # edge the alias drops. Everything else — a plain standard, a project, a
+        # VAP over one document, a designation that would not parse — is one row
+        # per record, as it always was.
+        #
+        # @param pubid [Pubid::Iec::Identifier, nil] the primary docidentifier, parsed
+        # @return [Boolean]
+        #
+        def legacy_alias?(pubid)
+          pubid.is_a?(Pubid::Iec::Identifiers::VapIdentifier) &&
+            pubid.base.is_a?(Pubid::Iec::Identifiers::ConsolidatedIdentifier) &&
+            pubid.base.relations&.any?
+        end
 
         #
         # The fetcher class that owns a source: the publications fetcher, or

@@ -1,0 +1,229 @@
+---
+id: EURegulation20221
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Commission Delegated Regulation (EU) 2022/1 of 20 October 2021 amending
+    Regulation (EU) 2021/821 of the European Parliament and of the Council as regards
+    the list of dual-use items
+  type: main
+- language: fr
+  script: Latn
+  content: Règlement délégué (UE) 2022/1 de la Commission du 20 octobre 2021 modifiant
+    le règlement (UE) 2021/821 du Parlement européen et du Conseil en ce qui concerne
+    la liste des biens à double usage
+  type: main
+- language: de
+  script: Latn
+  content: Delegierte Verordnung (EU) 2022/1 der Kommission vom 20. Oktober 2021 zur
+    Änderung der Verordnung (EU) 2021/821 des Europäischen Parlaments und des Rates
+    in Bezug auf die Liste der Güter mit doppeltem Verwendungszweck
+  type: main
+- language: bg
+  script: Cyrl
+  content: Делегиран регламент (ЕС) 2022/1 на Комисията от 20 октомври 2021 година
+    за изменение на Регламент (ЕС) 2021/821 на Европейския парламент и на Съвета по
+    отношение на списъка на изделията с двойна употреба
+  type: main
+- language: cs
+  script: Latn
+  content: Nařízení Komise v přenesené pravomoci (EU) 2022/1 ze dne 20. října 2021,
+    kterým se mění nařízení Evropského parlamentu a Rady (EU) 2021/821, pokud jde
+    o seznam zboží dvojího užití
+  type: main
+- language: da
+  script: Latn
+  content: Kommissionens delegerede forordning (EU) 2022/1 af 20. oktober 2021 om
+    ændring af Europa-Parlamentets og Rådets forordning (EU) 2021/821 for så vidt
+    angår listen over produkter med dobbelt anvendelse
+  type: main
+- language: el
+  script: Grek
+  content: Κατ’ εξουσιοδότηση κανονισμός (ΕΕ) 2022/1 της Επιτροπής, της 20ής Οκτωβρίου
+    2021, για την τροποποίηση του κανονισμού (ΕΕ) 2021/821 του Ευρωπαϊκού Κοινοβουλίου
+    και του Συμβουλίου όσον αφορά τον κατάλογο ειδών διπλής χρήσης
+  type: main
+- language: et
+  script: Latn
+  content: Komisjoni delegeeritud määrus (EL) 2022/1, 20. oktoober 2021, millega muudetakse
+    Euroopa Parlamendi ja nõukogu määrust (EL) 2021/821 seoses kahesuguse kasutusega
+    kaupade loeteluga
+  type: main
+- language: fi
+  script: Latn
+  content: Komission delegoitu asetus (EU) 2022/1, annettu 20 päivänä lokakuuta 2021,
+    Euroopan parlamentin ja neuvoston asetuksen (EU) 2021/821 muuttamisesta kaksikäyttötuotteiden
+    luettelon osalta
+  type: main
+- language: ga
+  script: Latn
+  content: Rialachán Tarmligthe (AE) 2022/1 ón gCoimisiún an 20 Deireadh Fómhair 2021
+    lena leasaítear Rialachán (AE) 2021/821 ó Pharlaimint na hEorpa agus ón gComhairle
+    a mhéid a bhaineann le liosta na n-ítimí dé-úsáide
+  type: main
+- language: hr
+  script: Latn
+  content: Delegirana uredba Komisije (EU) 2022/1 оd 20. listopada 2021. o izmjeni
+    Uredbe (EU) 2021/821 Europskog parlamenta i Vijeća u pogledu popisa robe s dvojnom
+    namjenom
+  type: main
+- language: hu
+  script: Latn
+  content: A Bizottság (EU) 2022/1 felhatalmazáson alapuló rendelete (2021. október
+    20.) az (EU) 2021/821 európai parlamenti és tanácsi rendeletnek a kettős felhasználású
+    termékek jegyzéke tekintetében történő módosításáról
+  type: main
+- language: it
+  script: Latn
+  content: Regolamento delegato (UE) 2022/1 della Commissione, del 20 ottobre 2021,
+    che modifica il regolamento (UE) 2021/821 del Parlamento europeo e del Consiglio
+    per quanto riguarda l'elenco dei prodotti a duplice uso
+  type: main
+- language: lv
+  script: Latn
+  content: Komisijas Deleģētā regula (ES) 2022/1 (2021. gada 20. oktobris), ar ko
+    groza Eiropas Parlamenta un Padomes Regulu (ES) 2021/821 attiecībā uz divējāda
+    lietojuma preču sarakstu
+  type: main
+- language: lt
+  script: Latn
+  content: 2021 m. spalio 20 d. Komisijos deleguotasis reglamentas (ES) 2022/1, kuriuo
+    dėl dvejopo naudojimo prekių sąrašo iš dalies keičiamas Europos Parlamento ir
+    Tarybos reglamentas (ES) 2021/821
+  type: main
+- language: mt
+  script: Latn
+  content: Regolament Delegat tal-Kummissjoni (UE) 2022/1 tal-20 ta’ Ottubru 2021
+    li jemenda r-Regolament (UE) 2021/821 tal-Parlament Ewropew u tal-Kunsill fir-rigward
+    tal-lista ta’ oġġetti b’użu doppju
+  type: main
+- language: nl
+  script: Latn
+  content: Gedelegeerde Verordening (EU) 2022/1 van de Commissie van 20 oktober 2021
+    tot wijziging van Verordening (EU) 2021/821 van het Europees Parlement en de Raad
+    wat betreft de lijst van producten voor tweeërlei gebruik
+  type: main
+- language: pl
+  script: Latn
+  content: Rozporządzenie delegowane Komisji (UE) 2022/1 z dnia 20 października 2021
+    r. zmieniające rozporządzenie Parlamentu Europejskiego i Rady (UE) 2021/821 w
+    odniesieniu do wykazu produktów podwójnego zastosowania
+  type: main
+- language: pt
+  script: Latn
+  content: Regulamento Delegado (UE) 2022/1 da Comissão, de 20 de outubro de 2021,
+    que altera o Regulamento (UE) 2021/821 do Parlamento Europeu e do Conselho no
+    que diz respeito à lista de produtos de dupla utilização
+  type: main
+- language: ro
+  script: Latn
+  content: Regulamentul delegat (UE) 2022/1 al Comisiei din 20 octombrie 2021 de modificare
+    a Regulamentului (UE) 2021/821 al Parlamentului European și al Consiliului în
+    ceea ce privește lista produselor cu dublă utilizare
+  type: main
+- language: sk
+  script: Latn
+  content: Delegované nariadenie Komisie (EÚ) 2022/1 z 20. októbra 2021, ktorým sa
+    mení nariadenie Európskeho parlamentu a Rady (ES) 2021/821, pokiaľ ide o zoznam
+    položiek s dvojakým použitím
+  type: main
+- language: sl
+  script: Latn
+  content: Delegirana uredba Komisije (EU) 2022/1 z dne 20. oktobra 2021 o spremembi
+    Uredbe (EU) 2021/821 Evropskega parlamenta in Sveta glede seznama blaga z dvojno
+    rabo
+  type: main
+- language: es
+  script: Latn
+  content: Reglamento Delegado (UE) 2022/1 de la Comisión, de 20 de octubre de 2021,
+    por el que se modifica el Reglamento (UE) 2021/821 del Parlamento Europeo y del
+    Consejo en lo que concierne a la lista de productos de doble uso
+  type: main
+- language: sv
+  script: Latn
+  content: Kommissionens delegerade förordning (EU) 2022/1 av den 20 oktober 2021
+    om ändring av Europaparlamentets och rådets förordning (EU) 2021/821 vad gäller
+    förteckningen över produkter med dubbla användningsområden
+  type: main
+source:
+- type: src
+  content: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0001
+docidentifier:
+- content: EU Regulation 2022/1
+  type: EU
+  primary: true
+- content: CELEX 32022R0001
+  type: CELEX
+- content: http://data.europa.eu/eli/reg_del/2022/1/oj
+  type: ELI
+date:
+- type: issued
+  at: '2021-10-20'
+- type: implemented
+  at: '2022-01-07'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: European Commission
+    abbreviation:
+      content: COM
+- role:
+  - type: author
+  organization:
+    name:
+    - content: Directorate-General for Trade and Economic Security
+    abbreviation:
+      content: TRADE
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: Publications Office of the European Union
+    abbreviation:
+      content: OP
+language:
+- en
+- fr
+- de
+- bg
+- cs
+- da
+- el
+- et
+- fi
+- ga
+- hr
+- hu
+- it
+- lv
+- lt
+- mt
+- nl
+- pl
+- pt
+- ro
+- sk
+- sl
+- es
+- sv
+script:
+- Latn
+- Cyrl
+- Grek
+status:
+  stage:
+    content: in-force
+relation:
+- type: updates
+  bibitem:
+    docidentifier:
+    - content: CELEX 32021R0821
+      type: CELEX
+ext:
+  doctype:
+    content: regulation
+  flavor: eu

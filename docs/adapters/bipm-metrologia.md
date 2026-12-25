@@ -18,6 +18,7 @@ contract's raw-data shape.
 | declaration | value | why |
 |---|---|---|
 | `dataset` | `"bipm-metrologia"` | **not** `relaton-data-*`: see below |
+| `repo_slug` | `"rawdata-bipm-metrologia"` | the repository's own name, which the shared workflow derives — see below |
 | `mode` | `:passthrough`, **no `sources`** | the instance-API shape: one bulk unit, the whole download and extract |
 | `pubid_flavor` | *(none)* | nothing to parse |
 | `item_class` | *(none)* | no model: `Relaton::BipmMetrologia` does not exist |
@@ -30,13 +31,18 @@ contract's raw-data shape.
 The repository is `relaton/rawdata-bipm-metrologia`, which does not follow the
 `relaton-data-<slug>` pattern the shared crawler workflow (`relaton/support`)
 derives its dataset from: `${GITHUB_REPOSITORY#*/relaton-data-}` yields the
-whole repo name unchanged. The workflow therefore needs the **explicit
-`dataset` input** (`relaton/support#128`) — the dataset this adapter declares is
-`bipm-metrologia`, and that is what the repository's crawl step must pass:
-`relaton-fetch bipm-metrologia`.
+whole repo name unchanged. Two words therefore reach this adapter:
+
+* `bipm-metrologia` — the dataset it declares, which a caller can pass as its
+  explicit `dataset` input (`relaton/support#128`);
+* `rawdata-bipm-metrologia` — the repository's own slug, declared with
+  `repo_slug`, which is what the shared workflow derives from the repository
+  name: the run reaches the adapter instead of naming a dataset that does not
+  exist.
 
 `NIST-Tech-Pubs` is the other oddly named repo; it is not hosted here at all
-(see [../data-repo-contract.md](../data-repo-contract.md), "Not hosted here").
+(see [../data-repo-contract.md](../data-repo-contract.md), "Not hosted here"),
+so nothing else declares a repo slug today.
 
 ## What `crawler.rb` does today, kept exactly
 

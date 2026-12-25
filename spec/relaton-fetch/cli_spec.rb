@@ -17,6 +17,10 @@ RSpec.describe Relaton::Fetch::CLI do
     it "shows a spec-only adapter under --all" do
       expect { run("list", "--all") }.to output(/reference/).to_stdout
     end
+
+    it "shows the repository slug an adapter also answers to" do
+      expect { run("list") }.to output(/bipm-metrologia \(rawdata-bipm-metrologia\)/).to_stdout
+    end
   end
 
   describe "version" do
@@ -45,6 +49,16 @@ RSpec.describe Relaton::Fetch::CLI do
           nil
         end
       end.to output(/unknown dataset `nope`.*Available datasets/m).to_stderr
+    end
+
+    it "lists the repository slugs beside their datasets" do
+      expect do
+        begin
+          run("nope")
+        rescue SystemExit
+          nil
+        end
+      end.to output(/bipm-metrologia \(rawdata-bipm-metrologia\)/).to_stderr
     end
   end
 
@@ -175,6 +189,23 @@ RSpec.describe Relaton::Fetch::CLI do
       expect { run("index", "reference", "--output", output_root) }
         .to output(/built .*index-v2.yaml \(1 rows\)/).to_stdout
       expect(File.exist?(File.join(output_root, "index-v2.yaml"))).to be(true)
+    end
+
+    it "rebuilds an index a crawl would have left alone" do
+      # The state a crawl of a `skip_unchanged_index` dataset skips in: the
+      # committed index already covers the corpus, and its manifest agrees. The
+      # decision to skip belongs to a *crawl* (`Adapter#build_index`); `index`
+      # builds straight through the IndexBuilder, so it never consults it.
+      FileUtils.mkdir_p(File.join(output_root, "data"))
+      File.write(File.join(output_root, "data", "iso-9001-2015.yaml"),
+                 SpecAdapters.iso_item("ISO 9001:2015").to_yaml)
+      run("index", "reference", "--output", output_root)
+      index = File.join(output_root, "index-v2.yaml")
+      FileUtils.touch([index, index.sub(/\.yaml\z/, ".zip")], mtime: Time.at(0))
+
+      expect { run("index", "reference", "--output", output_root) }
+        .to output(/built .*index-v2.yaml \(1 rows\)/).to_stdout
+      expect(File.mtime(index).to_i).not_to be_zero
     end
   end
 
