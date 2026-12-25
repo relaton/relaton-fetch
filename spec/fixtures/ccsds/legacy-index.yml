@@ -1,0 +1,43 @@
+---
+- :id:
+    :publisher: CCSDS
+    :number: '00'
+    :book_color: "Y"
+    :part: 0
+    :series: A
+    :retired: false
+    :edition: '9'
+  :file: data/ccsds-a00-0-y-9.yaml
+- :id:
+    :publisher: CCSDS
+    :number: '02'
+    :book_color: "Y"
+    :part: 1
+    :series: A
+    :retired: false
+    :edition: '2'
+  :file: data/ccsds-a02-1-y-2.yaml
+- :id:
+    :publisher: CCSDS
+    :number: '100'
+    :book_color: G
+    :part: 0
+    :retired: false
+    :edition: '1'
+  :file: data/ccsds-100-0-g-1.yaml
+- :id:
+    :publisher: CCSDS
+    :number: '101'
+    :book_color: B
+    :part: 0
+    :retired: false
+    :edition: '1'
+  :file: data/ccsds-101-0-b-1.yaml
+- :id:
+    :publisher: CCSDS
+    :number: '520'
+    :book_color: G
+    :part: 0
+    :retired: false
+    :edition: '2'
+  :file: data/ccsds-520-0-g-2.yaml

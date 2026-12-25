@@ -86,7 +86,11 @@ module Relaton
           adapter.dataset, file: ctx.index_path, pubid_class: adapter.class.pubid_class
         )
         index.remove_all
-        ctx.store.paths.sort.each { |path| add_record(index, path) }
+        # The adapter names the records (data/, plus a curated static tree where
+        # the dataset keeps one) and their order: a dataset whose static and
+        # crawled records can name one document indexes the loser first, because
+        # `add_or_update` replaces the row of an equal key.
+        adapter.index_paths(ctx).each { |path| add_record(index, path) }
         index.save
         # The rows the index actually holds: one per indexed record, plus the
         # alias rows a dataset publishes (wmo indexes a report under each of its

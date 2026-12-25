@@ -83,6 +83,12 @@ module Relaton
       # child process. The first is the fleet's largest dataset, and the one
       # whose cursor file nothing staged (`commit_paths`).
       autoload :ThreeGpp, "relaton-fetch/adapters/three_gpp"
+
+      # W4, batch 2 — the dataset whose legacy index needs a pubid-v1 child
+      # process, and the one whose single index *is* `index-v1` (this flavor
+      # never had a v1/v2 split) with a curated static tree merged into it.
+      autoload :Ccsds, "relaton-fetch/adapters/ccsds"
+      autoload :Jcgm, "relaton-fetch/adapters/jcgm"
     end
   end
 end

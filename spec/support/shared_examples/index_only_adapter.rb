@@ -136,7 +136,8 @@ RSpec.shared_examples "a relaton-fetch index-only crawl pipeline" do
       crawl
 
       staged = File.readlines(File.join(output_root, ".relaton-fetch-stage.txt")).map(&:strip)
-      expect(staged).to include("index-v2.yaml", "index-v2.zip", "provenance.json", "crawl-report.json")
+      expect(staged).to include("#{adapter.index_name}.yaml", "#{adapter.index_name}.zip",
+                                "provenance.json", "crawl-report.json")
       expect(staged).to include("index-v1.yaml", "index-v1.zip") if adapter_class.settings[:derives_v1]
       # The run wrote no record: the data repository's crawl tool did, and the
       # shared workflow stages `data/` its own way.
