@@ -70,6 +70,48 @@ module Relaton
         end
 
         #
+        # The index key of a record, carrying the components its printed id
+        # omits.
+        #
+        # ECMA prints a bare `ECMA-100` on every edition of a standard, and the
+        # same bare `ECMA-269` on every volume of it; the edition and the volume
+        # live in the record's own `edition` and `extent` fields. So the parse
+        # of the printed id is only half the key, and this is the other half —
+        # a mirror of the flavor fetcher's own `Relaton::Ecma::DataFetcher#index_id`,
+        # field for field, so the index this pipeline rebuilds and the one the
+        # fetcher writes are the same index. Without it 809 rows collapse to 423:
+        # every edition of a number files under that number's bare id.
+        #
+        # The parsed identifier is this row's own object (the IndexBuilder hands
+        # each record a fresh parse), so setting the components on it cannot
+        # reach the record or another row.
+        #
+        # @param pubid [Pubid::Ecma::Identifier] the printed designation, parsed
+        # @param item [Relaton::Ecma::ItemData] the stored record
+        # @return [Pubid::Ecma::Identifier] the index key of the record
+        #
+        def index_pubid(pubid, item)
+          pubid.edition = item.edition.content if item.edition
+          volume = volume_locality(item)
+          pubid.volume = volume.reference_from if volume
+          pubid
+        end
+
+        #
+        # The record's volume, from the first `extent` locality typed `volume`.
+        #
+        # @param item [Relaton::Ecma::ItemData] the stored record
+        # @return [Relaton::Bib::Locality, nil] the volume locality, if any
+        #
+        def volume_locality(item)
+          item.extent.each do |extent|
+            locality = extent.locality.find { |l| l.type == "volume" }
+            return locality if locality
+          end
+          nil
+        end
+
+        #
         # The `index-v1` row id of one `index-v2` identifier.
         #
         # v1 splits what v2 renders into one string: the bare printed form is the

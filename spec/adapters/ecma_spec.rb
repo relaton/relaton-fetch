@@ -62,6 +62,109 @@ RSpec.describe Relaton::Fetch::Adapters::Ecma do
     end
   end
 
+  #
+  # An ECMA record, built through the flavor's own model exactly as the site's
+  # fetcher builds it: a bare `ECMA-<number>` docidentifier, with the edition
+  # and the volume in the record's own fields.
+  def ecma_record(number, edition: nil, volume: nil)
+    attrs = {
+      "id" => number,
+      "type" => "standard",
+      "title" => [{ "content" => "A title", "type" => "main",
+                    "language" => "en", "script" => "Latn" }],
+      "docidentifier" => [{ "content" => number, "type" => "ECMA", "primary" => true }],
+      "ext" => { "flavor" => "ecma",
+                 "doctype" => { "content" => "document" } },
+    }
+    attrs["edition"] = { "content" => edition } if edition
+    if volume
+      attrs["extent"] = [{ "locality" => [{ "type" => "volume",
+                                            "reference_from" => volume }] }]
+    end
+    adapter_class.resolved_item_class.from_hash(attrs)
+  end
+
+  # The record's volume locality, read the way the site's own records carry it.
+  def volume_of(item)
+    item.extent.flat_map(&:locality).find { |locality| locality.type == "volume" }
+  end
+
+  def index_rows(*records)
+    FileUtils.mkdir_p(ctx.store.dir)
+    records.each do |item|
+      # The repository's own file naming: the number, the edition, the volume.
+      name = [item.docidentifier.first.content,
+              item.edition&.content,
+              volume_of(item)&.reference_from].compact.join("-").downcase.delete(" ")
+      ctx.store.write(name, item.to_yaml)
+    end
+    Relaton::Fetch::IndexBuilder.new(adapter_class.new, ctx).build
+    YAML.safe_load_file(ctx.index_path, permitted_classes: [Date, Symbol])
+  end
+
+  describe "#index_pubid" do
+    let(:adapter) { adapter_class.new }
+    let(:ctx) { build_context(adapter) }
+
+    it "carries the edition the printed id leaves unsaid" do
+      record = ecma_record("ECMA-100", edition: "2")
+
+      expect(adapter.index_pubid(::Pubid::Ecma::Identifier.parse("ECMA-100"), record).to_s)
+        .to eq("ECMA-100 ed2")
+    end
+
+    it "carries the volume an ECMA-269 record holds in its extent" do
+      record = ecma_record("ECMA-269", edition: "3", volume: "1")
+
+      expect(adapter.index_pubid(::Pubid::Ecma::Identifier.parse("ECMA-269"), record).to_s)
+        .to eq("ECMA-269 ed3 vol1")
+    end
+
+    it "answers the flavor fetcher's own index key, component for component" do
+      # The index this pipeline rebuilds and the one the fetcher writes are one
+      # index: whatever the fetcher's #index_id reads off the record, the hook
+      # reads off the same record.
+      fetcher = flavor_fetcher.new(ctx.output_dir, "yaml")
+      record = ecma_record("ECMA-269", edition: "3", volume: "4")
+
+      expect(adapter.index_pubid(::Pubid::Ecma::Identifier.parse("ECMA-269"), record).to_s)
+        .to eq(fetcher.index_id(record).to_s)
+    end
+  end
+
+  describe "the index it rebuilds" do
+    # 809 published rows collapsed to 423 live, because every edition of a
+    # number filed under that number's bare printed id.
+    let(:adapter) { adapter_class.new }
+    let(:ctx) { build_context(adapter) }
+
+    it "keeps two editions of one number as two rows" do
+      rows = index_rows(ecma_record("ECMA-100", edition: "1"),
+                        ecma_record("ECMA-100", edition: "2"))
+
+      expect(rows.size).to eq(2)
+      expect(rows.map { |row| adapter_class.pubid_class.from_hash(row[:id]).to_s })
+        .to contain_exactly("ECMA-100 ed1", "ECMA-100 ed2")
+    end
+
+    it "keeps two volumes of one edition as two rows" do
+      rows = index_rows(ecma_record("ECMA-269", edition: "3", volume: "1"),
+                        ecma_record("ECMA-269", edition: "3", volume: "2"))
+
+      expect(rows.size).to eq(2)
+      expect(rows.map { |row| adapter_class.pubid_class.from_hash(row[:id]).to_s })
+        .to contain_exactly("ECMA-269 ed3 vol1", "ECMA-269 ed3 vol2")
+    end
+
+    it "derives one legacy row per edition, split into id and ed" do
+      index_rows(ecma_record("ECMA-100", edition: "1"),
+                 ecma_record("ECMA-100", edition: "2"))
+
+      expect(adapter.derive_v1_rows(ctx).map(&:first))
+        .to contain_exactly({ id: "ECMA-100", ed: "1" }, { id: "ECMA-100", ed: "2" })
+    end
+  end
+
   describe "#legacy_row_id" do
     let(:adapter) { adapter_class.new }
 

@@ -40,6 +40,17 @@ RSpec.describe Relaton::Fetch::Adapter do
     end
   end
 
+  describe "the index key of a record" do
+    it "is the parsed designation itself, unchanged, unless the adapter says otherwise" do
+      # A dataset whose printed id says everything the record says needs no
+      # override: the key is the parse, and the same object comes back.
+      pubid = Pubid::Iso::Identifier.parse("ISO 9001:2015")
+
+      expect(Relaton::Fetch::Adapters::Reference.new.index_pubid(pubid, nil))
+        .to equal(pubid)
+    end
+  end
+
   describe "the pipeline never raises for one bad record" do
     it "counts and lists a record whose fetch fails" do
       ctx = crawl_reference_now
