@@ -71,10 +71,16 @@ RSpec.shared_examples "a relaton-fetch crawl pipeline" do
 
   adapter_class = described_class.is_a?(Class) &&
                   described_class < Relaton::Fetch::Adapter
-  # Which half of the contract applies is a property of the adapter's mode:
-  # an index-only run has no records of its own to store or prune.
+  # Which half of the contract applies is a property of the adapter's mode: an
+  # index-only run has no records of its own to store or prune, and a
+  # passthrough run that declares no `sources` drives one fetcher instance
+  # through its harvest rather than one `fetch(source)` per source.
   if adapter_class && described_class.passthrough?
-    it_behaves_like "a relaton-fetch passthrough crawl pipeline"
+    if described_class.settings[:sources].empty?
+      it_behaves_like "a relaton-fetch instance-API crawl pipeline"
+    else
+      it_behaves_like "a relaton-fetch passthrough crawl pipeline"
+    end
   elsif adapter_class && described_class.mode == :index_only
     it_behaves_like "a relaton-fetch index-only crawl pipeline"
   else

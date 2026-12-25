@@ -78,6 +78,27 @@ RSpec.describe Relaton::Fetch::Registry do
           .to raise_error(Relaton::Fetch::Errors::Error, /pubid_flavor :NoSuchFlavor/)
       end
     end
+
+    it "rejects a passthrough adapter that declares no sources and implements no fetch" do
+      # The instance-API shape (itu) declares no sources AND drives the fetcher
+      # itself; a passthrough with neither is a declaration that forgot them.
+      forgetful = Class.new(Relaton::Fetch::Adapter) do
+        dataset "forgetful-fixture"
+        mode :passthrough
+        pubid_flavor :Iso
+      end
+
+      with_registered(:ForgetfulFixture, forgetful) do
+        expect { described_class.validate! }
+          .to raise_error(Relaton::Fetch::Errors::Error, /no sources, and implements no fetch/)
+      end
+    end
+
+    it "accepts a passthrough adapter that declares no sources because it drives the fetcher itself" do
+      expect(Relaton::Fetch::Adapters::Itu.settings[:sources]).to be_empty
+      expect(Relaton::Fetch::Adapters::Itu.instance_method(:fetch).owner)
+        .to be(Relaton::Fetch::Adapters::Itu)
+    end
   end
 
   describe "lookups" do

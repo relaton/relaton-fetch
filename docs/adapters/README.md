@@ -52,13 +52,14 @@ An adapter page records:
 | `Adapters::Iec` | `iec` | `:passthrough` | [iec.md](iec.md) |
 | `Adapters::Eu` | `eu` | `:passthrough` | [eu.md](eu.md) |
 | `Adapters::Ieee` | `ieee` | `:passthrough` | [ieee.md](ieee.md) |
+| `Adapters::Itu` | `itu` | `:passthrough` (instance API, no `sources`) | [itu.md](itu.md) |
 
 The porting wave adds one row and one page per dataset; the batch order and what
 each adapter has to express are in the fleet inventory's wave plan (W0 = the two
 pilots, W1 = the pure wraps, then the ports, then the adapters that need
 `prepare`, secrets or a pubid-v1 child process).
 
-The thirty-seven real adapters so far cover the three ways a dataset publishes its
+The thirty-eight real adapters so far cover the three ways a dataset publishes its
 legacy `index-v1`: **rebuilt from `data/`** (ogc, etsi, jis, xsf, oasis,
 calconnect, adobe, omg, evs, 3gpp, iana, ietf — with the cross-checks their own crawlers apply), **derived from the
 `index-v2` the same run wrote** (ecma, w3c, plateau), **built by a pubid-v1 child process**
@@ -187,6 +188,19 @@ is `prepare`'s and fails the crawl before `data/` is touched, git's own output
 goes through `ctx.mask`, a checkout already in the output root is used as it is
 and one the crawl made is removed in the fetch's `ensure`, and an empty `data/`
 fails the job (`validate_corpus`).
+
+`itu` is the dataset with **no `fetch(source)` to wrap**: one flavor fetcher
+instance is driven through its harvest (`index_files` on a top-up, then
+`fetch_publications`, `fetch_recommendations`, `index.save`, `report_errors`),
+so the adapter declares **no `sources`** — the pipeline's instance-API shape, in
+which `enumerate` yields one synthetic record for the whole crawl and what the
+sequence wrote is counted from the `data/` snapshot around it. The `MODE`
+positional (`full`|`top_up`) reaches the flavor as `RELATON_ITU_MODE`, the
+environment its own reader is; two seed guards refuse a top-up that would double
+a pre-#110 or pre-#402 dataset before anything is touched; and three verdicts
+refuse to publish a collapsed ITU-T harvest, a collapsed ITU-R family, or a
+metadata-thin corpus — plus the one addition: an empty harvest is refused
+whatever the baseline.
 
 Datasets that are **index-only** — the crawl tool stays in the repository —
 are stated in [../data-repo-contract.md](../data-repo-contract.md)

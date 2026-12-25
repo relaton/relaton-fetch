@@ -125,8 +125,15 @@ module Relaton
             end
             next unless klass.passthrough?
 
-            if klass.settings[:sources].empty?
-              raise Errors::Error, "#{klass} declares mode :passthrough and no sources"
+            # A passthrough adapter with no sources is the instance-API shape
+            # (itu): one flavor fetcher instance driven through its harvest, so
+            # it implements `fetch` itself — the default has no source to hand
+            # over. Any other passthrough without sources is a declaration that
+            # forgot them.
+            if klass.settings[:sources].empty? && klass.instance_method(:fetch).owner == Adapter
+              raise Errors::Error,
+                    "#{klass} declares mode :passthrough and no sources, and implements no " \
+                    "fetch: declare sources, or drive the flavor fetcher through its instance API"
             end
           end
           true
