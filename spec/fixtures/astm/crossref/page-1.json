@@ -1,0 +1,1115 @@
+{
+ "status": "ok",
+ "message": {
+  "next-cursor": null,
+  "total-results": 12,
+  "items": [
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2024,
+       10,
+       30
+      ]
+     ],
+     "date-time": "2024-10-30T04:15:58Z",
+     "timestamp": 1730261758489,
+     "version": "3.28.0"
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/d6973-14r24",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2024,
+       10,
+       29
+      ]
+     ],
+     "date-time": "2024-10-29T12:30:52Z",
+     "timestamp": 1730205052000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2024,
+       10,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Test Method for Indicating Wear Characteristics of Petroleum Hydraulic Fluids in a High Pressure Constant Volume Vane Pump"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "D02 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2024,
+       10,
+       29
+      ]
+     ],
+     "date-time": "2024-10-29T12:31:32Z",
+     "timestamp": 1730205092000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?D6973-14R24"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/d6973-14r24"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       4,
+       1
+      ]
+     ],
+     "date-time": "2022-04-01T05:42:47Z",
+     "timestamp": 1648791767256
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/f0136-11",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2012,
+       1,
+       19
+      ]
+     ],
+     "date-time": "2012-01-19T13:07:50Z",
+     "timestamp": 1326978470000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2011,
+       12,
+       15
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Specification for Wrought Titanium-6Aluminum-4Vanadium ELI (Extra Low Interstitial) Alloy for Surgical Implant Applications (UNS R56401)"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "F04 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2015,
+       6,
+       28
+      ]
+     ],
+     "date-time": "2015-06-28T01:56:10Z",
+     "timestamp": 1435456570000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?F136-11"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/f0136-11"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2024,
+       11,
+       23
+      ]
+     ],
+     "date-time": "2024-11-23T05:31:19Z",
+     "timestamp": 1732339879864,
+     "version": "3.28.0"
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/e1502-24",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2024,
+       11,
+       22
+      ]
+     ],
+     "date-time": "2024-11-22T13:30:44Z",
+     "timestamp": 1732282244000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2024,
+       11,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Guide for Use of Fixed-Point Cells for Reference Temperatures"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "E20 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2024,
+       11,
+       22
+      ]
+     ],
+     "date-time": "2024-11-22T13:31:32Z",
+     "timestamp": 1732282292000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?E1502-24"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/e1502-24"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       3,
+       31
+      ]
+     ],
+     "date-time": "2022-03-31T18:49:23Z",
+     "timestamp": 1648752563341
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/e2076_e2076m-10",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2010,
+       7,
+       23
+      ]
+     ],
+     "date-time": "2010-07-23T12:00:34Z",
+     "timestamp": 1279886434000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2010,
+       6,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "practice for Examination of Fiberglass Reinforced Plastic Fan Blades Using Acoustic Emission"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "E07 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2015,
+       6,
+       25
+      ]
+     ],
+     "date-time": "2015-06-25T06:00:27Z",
+     "timestamp": 1435212027000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?E2076E2076M-10"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/e2076_e2076m-10"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       4,
+       3
+      ]
+     ],
+     "date-time": "2022-04-03T09:24:58Z",
+     "timestamp": 1648977898536
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/a0964_a0964m-96",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2008,
+       8,
+       28
+      ]
+     ],
+     "date-time": "2008-08-28T16:09:51Z",
+     "timestamp": 1219939791000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       1996,
+       6,
+       10
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Specification for Corrugated Steel Box Culverts"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "A05 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2015,
+       6,
+       22
+      ]
+     ],
+     "date-time": "2015-06-22T17:40:01Z",
+     "timestamp": 1434994801000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?A964A964M-96"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/a0964_a0964m-96"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2023,
+       4,
+       20
+      ]
+     ],
+     "date-time": "2023-04-20T06:03:32Z",
+     "timestamp": 1681970612067
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/a0964_a0964m-23",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       4,
+       19
+      ]
+     ],
+     "date-time": "2023-04-19T13:30:19Z",
+     "timestamp": 1681911019000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2023,
+       4,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Specification for Corrugated Steel Box Culverts"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "A05 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2023,
+       4,
+       19
+      ]
+     ],
+     "date-time": "2023-04-19T13:30:22Z",
+     "timestamp": 1681911022000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?A964A964M-23"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/a0964_a0964m-23"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       4,
+       1
+      ]
+     ],
+     "date-time": "2022-04-01T07:56:06Z",
+     "timestamp": 1648799766405
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/d4741-20",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2020,
+       6,
+       10
+      ]
+     ],
+     "date-time": "2020-06-10T12:30:14Z",
+     "timestamp": 1591792214000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2020,
+       6,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Test Method for Measuring Viscosity at High Temperature and High Shear Rate by Tapered-Plug Viscometer"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "D02 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2020,
+       6,
+       10
+      ]
+     ],
+     "date-time": "2020-06-10T12:30:31Z",
+     "timestamp": 1591792231000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?D4741-20"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/d4741-20"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       4,
+       1
+      ]
+     ],
+     "date-time": "2022-04-01T03:43:30Z",
+     "timestamp": 1648784610891
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/f2257-09",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2009,
+       7,
+       9
+      ]
+     ],
+     "date-time": "2009-07-09T12:00:47Z",
+     "timestamp": 1247140847000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2009,
+       2,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Specification for Wrought Seamless or Welded and Drawn 18 Chromium-14Nickel-2.5Molybdenum Stainless Steel Small Diameter Tubing for Surgical Implants (UNS S31673)"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "F04 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2015,
+       6,
+       28
+      ]
+     ],
+     "date-time": "2015-06-28T04:21:50Z",
+     "timestamp": 1435465310000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?F2257-09"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/f2257-09"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2024,
+       10,
+       10
+      ]
+     ],
+     "date-time": "2024-10-10T04:28:01Z",
+     "timestamp": 1728534481983
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/d6060-17",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2017,
+       10,
+       30
+      ]
+     ],
+     "date-time": "2017-10-30T12:30:15Z",
+     "timestamp": 1509366615000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2017,
+       10,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Test Method for Sampling of Process Vents with a Portable Gas Chromatograph"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "D22 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2024,
+       10,
+       9
+      ]
+     ],
+     "date-time": "2024-10-09T12:30:45Z",
+     "timestamp": 1728477045000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?D6060-17"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/d6060-17"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       4,
+       1
+      ]
+     ],
+     "date-time": "2022-04-01T10:13:09Z",
+     "timestamp": 1648807989495
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/d2634-07",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2008,
+       8,
+       28
+      ]
+     ],
+     "date-time": "2008-08-28T16:09:25Z",
+     "timestamp": 1219939765000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2007,
+       6,
+       1
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Specification for Methyl Amyl Acetate (95 % Grade)"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "D01 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2015,
+       6,
+       26
+      ]
+     ],
+     "date-time": "2015-06-26T14:19:25Z",
+     "timestamp": 1435328365000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?D2634-07"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/d2634-07"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       4,
+       4
+      ]
+     ],
+     "date-time": "2022-04-04T14:25:32Z",
+     "timestamp": 1649082332750
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/f0621-97",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2008,
+       8,
+       28
+      ]
+     ],
+     "date-time": "2008-08-28T22:08:31Z",
+     "timestamp": 1219961311000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       1997,
+       4,
+       10
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Specification for Stainless Steel Forgings for Surgical Implants"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "F04 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2015,
+       6,
+       28
+      ]
+     ],
+     "date-time": "2015-06-28T03:35:48Z",
+     "timestamp": 1435462548000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?F621-97"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/f0621-97"
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2022,
+       4,
+       4
+      ]
+     ],
+     "date-time": "2022-04-04T20:49:25Z",
+     "timestamp": 1649105365485
+    },
+    "publisher-location": "West Conshohocken, PA",
+    "standards-body": {
+     "name": "ASTM International",
+     "acronym": "ASTM"
+    },
+    "reference-count": 0,
+    "publisher": "ASTM International",
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "DOI": "10.1520/c1550-02",
+    "type": "standard",
+    "created": {
+     "date-parts": [
+      [
+       2008,
+       8,
+       28
+      ]
+     ],
+     "date-time": "2008-08-28T21:24:34Z",
+     "timestamp": 1219958674000
+    },
+    "approved": {
+     "date-parts": [
+      [
+       2002,
+       9,
+       10
+      ]
+     ]
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "Test Method for Flexural Toughness of Fiber Reinforced Concrete (Using Centrally Loaded Round Panel)"
+    ],
+    "prefix": "10.1520",
+    "author": [
+     {
+      "name": "C09 Committee",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "role": "author",
+        "vocabulary": "crossref"
+       }
+      ]
+     }
+    ],
+    "member": "381",
+    "deposited": {
+     "date-parts": [
+      [
+       2015,
+       6,
+       23
+      ]
+     ],
+     "date-time": "2015-06-23T03:06:28Z",
+     "timestamp": 1435028788000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://www.astm.org/cgi-bin/resolver.cgi?C1550-02"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       null
+      ]
+     ]
+    },
+    "references-count": 0,
+    "URL": "https://doi.org/10.1520/c1550-02"
+   }
+  ]
+ }
+}

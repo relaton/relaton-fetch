@@ -1,0 +1,41 @@
+---
+id: APIRP14C
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Analysis, Design, Installation, and Testing of Basic Surface Safety Systems
+    for Offshore Production Platforms
+  type: main
+docidentifier:
+- content: API RP 14C
+  type: API
+  primary: true
+date:
+- type: published
+  at: '2017'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: en
+      script: Latn
+      content: American Petroleum Institute
+    abbreviation:
+      content: API
+    identifier:
+    - type: uri
+      content: https://www.api.org/
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: published
+ext:
+  doctype:
+    content: recommended-practice
+  flavor: api
