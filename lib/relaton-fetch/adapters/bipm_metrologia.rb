@@ -17,9 +17,11 @@ module Relaton
       #
       # This is **not a Relaton dataset**: no pubid flavor, no flavor model,
       # no index, no record. The repository is an extractor — it downloads
-      # `iopp.tgz`, checks it against `iopp.md5`, wipes `data/` and unpacks the
-      # per-content archive of nested zips into `data/<content>/…` (raw XML,
-      # not YAML). `Relaton::Fetch` hosts it for the **provenance, report and
+      # `iopp.tgz`, checks it against `iopp.md5` and unpacks the per-content
+      # archive of nested zips into `data/<content>/…` (raw XML, not YAML), one
+      # content snapshot at a time: the archive is a **rolling window**, and a
+      # snapshot that dropped out of it is history, not a deletion (see
+      # {#extract}). `Relaton::Fetch` hosts it for the **provenance, report and
       # stage-file** the pipeline writes around any bulk unit, and for its
       # HTTP agent (pacing, retries, redirects).
       #
@@ -28,8 +30,7 @@ module Relaton
       #   expected = URI('…/iopp.md5').read.split(' ').first
       #   keep a local iopp.tgz whose MD5 matches; drop one that does not
       #   else download iopp.tgz; abort if its MD5 does not match
-      #   data.rmtree ; data.mkpath
-      #   for each *.zip member of the tar: unzip into data/<zip basename>/
+      #   for each *.zip member of the tar: wipe data/<zip basename>/ and unzip into it
       #
       # The adapter declares no `sources` (the instance-API shape: one bulk
       # unit, {#fetch}) and no index. The archive is kept in the output root
@@ -63,9 +64,8 @@ module Relaton
         # The bulk unit: verify or download the archive, then extract it.
         #
         # The download and the MD5 check come **before** `data/` is touched: a
-        # failed download must never leave the tree wiped. The wipe is the
-        # repository's (`data.rmtree` then `mkpath`) — the archive is the whole
-        # corpus, re-extracted every run.
+        # failed download must never leave the tree touched. Each snapshot the
+        # archive carries is then rewritten wholesale (see {#extract}).
         #
         # @param _record [Record] the one synthetic record of the bulk crawl
         # @param ctx [Context]
@@ -146,11 +146,23 @@ module Relaton
         # Unpack the archive: every `*.zip` member of the tar is one content
         # snapshot, unpacked into `data/<zip basename>/…`.
         #
-        # A zip entry that would land outside `data/` (a `../` name) is skipped
-        # — the pipeline's promise that nothing is written outside the output
-        # directory — and the files extracted are counted in the run report
-        # (`files_written`; the pipeline's own snapshot counts YAML records,
-        # and there are none).
+        # The archive is a **rolling window**, not the whole corpus. BIPM's
+        # first `iopp.tgz` carried the journal's backfile — 5,647 articles in
+        # the `2022-04-05T10_55_52_content` snapshot — and the archive that
+        # replaced it in April 2023 carried only the snapshots of the following
+        # weeks. The repository wiped `data/` and re-extracted, so it lost the
+        # backfile with it: 5,931 files to 274 under `215c47a`, and 285 of the
+        # 337 snapshots the repository ever held are gone from its tree
+        # (relaton/rawdata-bipm-metrologia#5).
+        #
+        # So a run **replaces one snapshot at a time**: a snapshot the archive
+        # carries is rewritten wholesale, and one that has dropped out of the
+        # window is history, not a deletion — the same rule `prune :none`
+        # states for the pipeline. A zip entry that would land outside `data/`
+        # (a `../` name) is skipped — the pipeline's promise that nothing is
+        # written outside the output directory — and the files extracted are
+        # counted in the run report (`files_written`; the pipeline's own
+        # snapshot counts YAML records, and there are none).
         #
         # @param ctx [Context]
         # @param archive [String]
@@ -158,7 +170,6 @@ module Relaton
         #
         def extract(ctx, archive)
           dir = ctx.store.dir
-          FileUtils.rm_rf(dir)
           FileUtils.mkdir_p(dir)
           count = 0
           Zlib::GzipReader.open(archive) do |gz|
@@ -174,7 +185,8 @@ module Relaton
           count
         end
 
-        # Unpack one content snapshot (a zip inside the tar) under `data/`.
+        # Unpack one content snapshot (a zip inside the tar) under `data/`,
+        # replacing that snapshot's own directory and nothing else.
         #
         # @param ctx [Context]
         # @param member [Gem::Package::TarReader::Entry]
@@ -182,6 +194,7 @@ module Relaton
         # @return [Integer] how many files were written
         def extract_member(ctx, member, dir)
           content = File.basename(member.full_name, ".zip")
+          FileUtils.rm_rf(File.join(dir, content))
           written = 0
           Zip::File.open_buffer(StringIO.new(member.read)) do |zip|
             zip.each do |entry|
