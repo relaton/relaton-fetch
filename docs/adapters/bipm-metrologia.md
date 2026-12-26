@@ -7,9 +7,9 @@ dataset's Metrologia parser reads).
 
 It is **not a Relaton dataset**: no pubid flavor, no flavor model, no index, no
 record. The repository is an extractor: it downloads `iopp.tgz` from
-metrologia.bipm.org, checks it against `iopp.md5`, wipes `data/` and unpacks the
-per-content archive of **nested zips** into `data/<content>/…` (raw XML, not
-YAML). `Relaton::Fetch` hosts it for the pipeline's provenance, run report,
+metrologia.bipm.org, checks it against `iopp.md5` and unpacks the per-content
+archive of **nested zips** into `data/<content>/…` (raw XML, not YAML), one
+content snapshot at a time — the archive is a rolling window (see below). `Relaton::Fetch` hosts it for the pipeline's provenance, run report,
 stage file and HTTP agent (pacing, retries, redirects), and declares the
 contract's raw-data shape.
 
@@ -24,7 +24,7 @@ contract's raw-data shape.
 | `item_class` | *(none)* | no model: `Relaton::BipmMetrologia` does not exist |
 | `index_name` | *(none)* | no index is published |
 | `derives_v1` | `false` | no legacy index |
-| `prune` | `:none` | the extractor replaces `data/` itself |
+| `prune` | `:none` | snapshot by snapshot, the extractor replaces `data/` itself |
 
 ## The dataset name and the shared workflow
 
@@ -50,27 +50,36 @@ so nothing else declares a repo slug today.
 expected = URI('…/iopp.md5').read.split(' ').first
 # keep a local iopp.tgz whose MD5 matches; delete one that does not
 # else download iopp.tgz; exit(-1) unless its MD5 matches
-data.rmtree ; data.mkpath
-TarReader(GzipReader(iopp.tgz)) → each *.zip member → unzip into data/<zip basename>/…
+TarReader(GzipReader(iopp.tgz)) → each *.zip member → wipe data/<zip basename>/ and unzip into it
 ```
 
 ## The crawl
 
-* **Download and MD5 check first, `data/` wiped after**: a failed download or a
-  checksum mismatch never leaves the tree wiped. A cached `iopp.tgz` in the
+* **Download and MD5 check first, `data/` touched after**: a failed download or a
+  checksum mismatch never leaves the tree touched. A cached `iopp.tgz` in the
   output root (gitignored there, as in the repository) is reused when its MD5
   still matches; a stale one is deleted and downloaded again; a download whose
   MD5 does not match fails the crawl (`UpstreamChanged`) and leaves no archive
   behind.
-* **Extraction**: every `*.zip` member of the tar is one content snapshot,
-  unpacked into `data/<zip basename>/…`; a zip entry whose name would land
-  outside `data/` is skipped (the pipeline's promise that nothing is written
-  outside the output directory).
+* **Extraction, one snapshot at a time**: every `*.zip` member of the tar is
+  one content snapshot, unpacked into `data/<zip basename>/…`; that snapshot's
+  own directory is rewritten wholesale, and the snapshots the archive no longer
+  carries are kept. A zip entry whose name would land outside `data/` is
+  skipped (the pipeline's promise that nothing is written outside the output
+  directory).
+* **The archive is a rolling window.** BIPM's first `iopp.tgz` carried the
+  journal's backfile — 5,647 articles in `2022-04-05T10_55_52_content` — and the
+  archive that replaced it in April 2023 carried only the following weeks. The
+  repository wiped `data/` and re-extracted, so it lost the backfile with it:
+  5,931 files to 274 under `215c47a`, 285 of the 337 snapshots the repository
+  ever held gone from its tree (relaton/rawdata-bipm-metrologia#5). Keeping the
+  snapshots the archive drops is the fix; the restore of the lost ones is a
+  data change in that repository.
 * **The run report counts the extracted files** (`files_written`): the
   pipeline's own `data/` snapshot counts YAML records and there are none, so
   the adapter records the count it unpacked.
-* **`validate_corpus`** refuses an extraction that yielded no file: a wiped
-  `data/` committed empty is never publishable. (The repository's crawler has no
+* **`validate_corpus`** refuses an extraction that yielded no file: an empty
+  `data/` is never publishable. (The repository's crawler has no
   such check — the one deliberate addition.)
 * **No `data/` file is staged individually**: the shared workflow stages
   `data/` its own way; the stage list carries the run's artifacts.
@@ -79,7 +88,7 @@ TarReader(GzipReader(iopp.tgz)) → each *.zip member → unzip into data/<zip b
 
 * **The archive is not committed.** `iopp.tgz` is gitignored in the repository
   and nothing stages it.
-* **A dry run touches nothing**: no checksum request, no download, no wipe, no
+* **A dry run touches nothing**: no checksum request, no download, no
   extraction.
 * **No index artifacts**: no `index-v*`, no release manifest, no tombstones.
 

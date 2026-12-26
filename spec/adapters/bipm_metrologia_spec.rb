@@ -130,14 +130,32 @@ RSpec.describe Relaton::Fetch::Adapters::BipmMetrologia do
       expect(File.exist?(ctx.stage_path(described_class::ARCHIVE))).to be(false)
     end
 
-    it "wipes data/ before extracting, so a snapshot that disappeared does not linger" do
-      FileUtils.mkdir_p(ctx.store.dir)
-      File.write(File.join(ctx.store.dir, "left-behind.xml"), "<old/>")
+    it "replaces the snapshots the archive carries, one at a time" do
+      FileUtils.mkdir_p(File.join(ctx.store.dir, "2025-03-05T03_27_48_content"))
+      File.write(File.join(ctx.store.dir, "2025-03-05T03_27_48_content", "left-behind.xml"), "<old/>")
       record = adapter.enumerate(ctx).first
 
       adapter.fetch(record, ctx)
 
-      expect(File.exist?(File.join(ctx.store.dir, "left-behind.xml"))).to be(false)
+      # The snapshot is rewritten wholesale: an article the snapshot dropped is
+      # not published beside the ones it still carries.
+      expect(File.exist?(File.join(ctx.store.dir, "2025-03-05T03_27_48_content", "left-behind.xml")))
+        .to be(false)
+    end
+
+    it "keeps a snapshot the archive no longer carries" do
+      # The archive is a rolling window: BIPM dropped the journal's backfile
+      # from iopp.tgz in April 2023, and wiping data/ then dropped it from the
+      # repository too (relaton/rawdata-bipm-metrologia#5).
+      backfile = File.join(ctx.store.dir, "2022-04-05T10_55_52_content", "0026-1394", "metv1i1p1.xml")
+      FileUtils.mkdir_p(File.dirname(backfile))
+      File.write(backfile, "<article id=\"backfile\"/>")
+      record = adapter.enumerate(ctx).first
+
+      adapter.fetch(record, ctx)
+
+      expect(File.read(backfile, encoding: "UTF-8")).to eq("<article id=\"backfile\"/>")
+      expect(Dir[File.join(ctx.store.dir, "**/*.xml")].size).to eq(written_files.size + 1)
     end
 
     it "skips a zip entry that would land outside data/" do
