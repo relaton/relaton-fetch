@@ -98,9 +98,9 @@ dataset keeps its fetcher's modules in a directory beside its adapter file
 adapter files get a line in `adapters.rb`. Five of them declare `prune :none`,
 because their repositories' crawlers write and re-index and never delete (`gb`
 and `cen` keep their own 90% ratio guard, which is the pipeline's `:guard`
-policy), `wmo` is
-the dataset whose index carries **alias rows** — one row per series spelling a
-record answers to (`Adapter#index_aliases`) — and `evs` is the dataset whose
+policy), `wmo`, `omg` and `evs`
+carry **alias rows** — one extra row per spelling or per pre-derivation shape a
+record answers to (`Adapter#index_aliases`) — and `evs` is also the dataset whose
 `fetch` may answer `nil` to **skip** a catalogue entry that is not a publication,
 which the pipeline counts as skipped rather than failed.
 

@@ -58,12 +58,46 @@ Three behaviours are load-bearing and are kept:
 * **The crawl never deletes.** `Build` writes and updates, `Indexer` rebuilds
   both indexes over whatever `data/` holds. `prune :none` says the same.
 
+Two repairs are made to the page before the flavor's scraper reads it, both of
+which the committed corpus carried broken:
+
+* **The body is decoded to UTF-8.** The shop declares no charset in its
+  `Content-Type` and has served its product pages as windows-1252: a body read
+  raw turns each single-byte quotation mark into a C1 control (`0x93` →
+  U+0093, `0x96` → U+0096), which Psych refuses to emit — so the record is
+  written and the index build over the corpus fails after it. The body is read
+  as UTF-8 when its bytes are UTF-8, else in the charset the response (or the
+  page's own meta) declares, else windows-1252; a page that arrives already
+  carrying the C1 range is read back through the same map.
+* **Block boundaries become word boundaries.** The description is HTML whose
+  prose is separated by markup, and `#text` on an element joins text nodes
+  with nothing between them — `sectors.<br />This` came out `sectors.This`,
+  and a description wrapped every 60-odd characters came out
+  `classificationprocedures`, `andcomponents`, `tobemeasured`. A space is put
+  at every `<br>` and block-tag boundary, and the runs that leaves are
+  collapsed to one.
+
 ## File names
 
 The **sitemap slug** (`evs-en-18216-2026`), which is not always a slugging of
 the printed designation: a consolidated adoption's `+A1` becomes `-a1` in the
 shop's slug, not `-plus-a1`. The document carries its slug from its row, and its
 designation from its page — the sitemap has no designation to give.
+
+## The index's alias rows
+
+An EVS national adoption of a CENELEC EN that adopts an IEC document (the 517
+`EVS-EN 60052:2003`-style records) carries the adopted IEC document in its
+`base` chain, and a settled pubid **derives** `implicit_adoption: true` on that
+chain from the designation. The rebuild keys the row on the hash that carries the
+flag; the rows the legacy indexer wrote do not carry it, so the 2026-12-25
+cutover dropped them — 45,766 rows to 45,249, no record lost.
+
+`index_aliases(item)` answers that pre-derivation shape: the same parsed
+identifier with the derived flag cleared, which serializes to exactly the hash
+the legacy row holds. Every record that derives the flag gets the alias (803 of
+the 45,734 published records at the 2026-12-26 rebuild); no other record ever
+had a second row, and none gets one.
 
 ## Quirks
 

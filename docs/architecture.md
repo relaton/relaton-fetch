@@ -239,7 +239,8 @@ the printed designation never prints it.
 
 Most records are one row. `Adapter#index_aliases(item)` names the extra keys a
 record answers to (wmo's series spellings, iana's record-less registries, iec's
-pre-pubid#806 shape of a consolidated edition) — and an alias row is **appended
+pre-pubid#806 shape of a consolidated edition, evs's pre-derivation shape of an
+implicitly adopted IEC standard, omg's catalog spelling of a version) — and an alias row is **appended
 to the file** beside its record's own row, never added through
 `Relaton::Index#add_or_update`: the index keys a row on the designation's
 rendered string, so an alias that renders the same designation as its primary
