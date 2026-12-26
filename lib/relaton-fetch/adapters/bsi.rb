@@ -29,8 +29,9 @@ module Relaton
       # Four behaviours are load-bearing and are kept: a record whose stored
       # `fetched:` date already covers the hit's `updated_at` is **not mapped
       # again** (so the daily run rebuilds only what changed upstream); the
-      # catalogue's printed-identifier suffixes (`LOOSELEAF`, `(A5 LAMINATED)`,
-      # the `- TC` marker) are **stripped** before the designator is parsed; a
+      # catalogue's printed-identifier decorations (the `SPC-` product-code
+      # prefix of a shop publication, and the `LOOSELEAF`, `(A5 LAMINATED)`,
+      # `- TC` suffixes) are **stripped** before the designator is parsed; a
       # designator the grammar cannot read **stays when the row is a standard**
       # and is reported, while a non-standard row with one (a marketing kit, a
       # publication) is **skipped**; and a designator that parses into another
@@ -130,11 +131,22 @@ module Relaton
         # flavors' datasets. The callers handle a raise the way they handle a
         # parse miss: the record is kept, warned about, never indexed.
         #
+        # A foreign publisher's designation (BSI resells ASTM, SAE, ISO, …) is
+        # routed by its prefix **before** any parse: 85,062 of the 85,373
+        # unindexed rows at the 2026-12-26 rebuild are these, so parsing each
+        # one as a BSI identifier only buys 85k failing parses and a grammar
+        # complaint about a row the grammar was never meant to read
+        # (relaton-data-bsi#4).
+        #
         # @param printed [String]
         # @return [Pubid::Bsi::Identifier]
         # @raise [Errors::Error] the designation is not a BSI identifier
         #
         def parse_pubid(printed)
+          if Build.foreign_prefix?(printed)
+            raise Errors::Error, "#{printed}: a foreign publisher's designation, not a BSI one"
+          end
+
           pubid = super
           return pubid if pubid.is_a?(::Pubid::Bsi::Identifier)
 

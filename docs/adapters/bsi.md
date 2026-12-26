@@ -69,7 +69,14 @@ Three behaviours are load-bearing and are kept:
   prints `LOOSELEAF`, `(A5 LAMINATED)` and the `- TC` technical-change marker
   as suffixes on the designator; the flavor's `HitCollection` strips them off
   the code it parses, and so does the adapter — or every technical-change row
-  would defeat the grammar.
+  would defeat the grammar. The shop's **product form** — `(CD-ROM)`,
+  `(Pack of 100 laminated)`, `CD-ROM`, `Series Kit`, `- SET`, `Version 1` — is
+  stripped too, case-insensitively and repeatedly (`(Spanish) (Paperback)` →
+  `(Spanish)`): it is a product attribute, not part of the designation, and it
+  kept 83 of the 311 BSI-family rows pubid 2.0.98 cannot index unparseable
+  (relaton-data-bsi#4). A parenthesised **language** (`(Spanish)` — the
+  grammar's `translation_lang`), a `(R2002)` reaffirmation and a `(2R)`
+  revision stay.
 * **A fresh hit is not mapped again.** A record whose stored `fetched:` date
   is on or after the hit's catalogue `updated_at` is answered from `data/`, so
   a crawl resumes and the daily run rebuilds only what changed upstream.
@@ -94,6 +101,16 @@ indexer built it: a designator that parses into **another flavor's** identifier
 report it and leave the record out of the structured index, while `index-v1`
 keeps the row by its printed string. The canonical ISO/IEC/CEN records live in
 their own flavors' datasets.
+
+A **foreign publisher's** designation is routed by its leading prefix before
+any parse (`ASTM`, `ISO` and `ISO/…`, `SAE`, `ASME`, `API`, `IEC`, `ANSI`,
+`AAMI`, `CSA`, `CEN`, `CENELEC`, `CLC`, `IEEE`, `EN`): BSI resells those
+standards under their own designations, and at the 2026-12-26 rebuild 85,062 of
+the 85,373 unindexed rows (99.6%) are these — ASTM 38,148, ISO 31,5xx, SAE
+10,244, ASME 1,557, API 1,215, IEC 1,290, the AAMI family ~300. Parsing each
+one as a BSI identifier bought 85k failing parses per build and a grammar
+complaint that says nothing about the row; `parse_pubid` now names it as a
+foreign designation, and the record still stays in `index-v1` (relaton-data-bsi#4).
 
 ## Pruning
 
