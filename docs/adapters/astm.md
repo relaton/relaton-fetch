@@ -26,6 +26,11 @@ ASTM deposits every standard with a DOI under prefix `10.1520` — **110,620
 works of type `standard`** at the 2026-12-26 count, about 111 cursor pages at
 1000 a request, one request a second through the crawl's own agent.
 
+The walk sends Crossref's **polite-pool** User-Agent (`mailto:` in it, see
+`Crossref::AGENT`): a live walk without it was throttled with a 429 at cursor 8
+of 111 (2026-12-26). With `--delay 1.5` and the polite pool the walk finishes
+(the 20-record run below enumerated all 111 pages).
+
 The storefront is **not** the source, deliberately:
 
 * `https://store.astm.org/robots.txt` answers `Crawl-delay: 5` and disallows
@@ -58,6 +63,14 @@ editorial-change (`ASTM D7225-13R19E01`) forms — pubid-native5's residuals
 is left out of `index-v2`, and the crawl report counts it as
 `records_unindexed`. `Designation#year` still dates the record off the printed
 form.
+
+## A live run
+
+`bundle exec relaton-fetch crawl astm --output DIR --limit 20 --delay 1.5`:
+20 records written, 0 failed, **7 unindexed** (the designation shapes the
+grammar cannot read yet — the 38% of the sample), `relaton-fetch check astm`
+reports 20 records checked, 0 failed. Note `--limit` bounds the *written*
+records, not the walk: the enumeration runs the whole 111-page walk first.
 
 ## Fixtures
 
