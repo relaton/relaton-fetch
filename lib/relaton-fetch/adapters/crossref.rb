@@ -26,6 +26,15 @@ module Relaton
         # shared agent's `--delay` (default one second) keeps the walk under it.
         ROWS = 1000
 
+        # Crossref's **polite pool** is keyed on a `mailto:` in the User-Agent
+        # or a `mailto` parameter; without one a walk of a hundred-odd cursor
+        # pages is throttled mid-way (seen on the first live ASTM walk,
+        # 2026-12-26: 429 at cursor 8 of 111). The agent sets its own
+        # User-Agent first, and a per-request header overrides it.
+        AGENT = "relaton-fetch/#{Relaton::Fetch::VERSION} " \
+                "(+https://github.com/relaton/relaton-fetch; " \
+                "mailto:open.source@ribose.com)".freeze
+
         # @param prefix [String] a Crossref DOI prefix, `10.1520`
         # @return [String] the works endpoint of that prefix
         def self.url_for(prefix)
@@ -66,7 +75,8 @@ module Relaton
         # @return [Hash] the `message` of the response
         # @raise [Errors::UpstreamChanged] the answer is not a Crossref message
         def self.page(ctx, url, filter, cursor)
-          body = ctx.http.get(page_url(url, filter, cursor)).body
+          body = ctx.http.get(page_url(url, filter, cursor),
+                              headers: { "User-Agent" => AGENT }).body
           message = JSON.parse(body.to_s)["message"]
           return message if message.is_a?(Hash)
 
