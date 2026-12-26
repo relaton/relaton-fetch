@@ -62,6 +62,10 @@ module Relaton
         # absolute or root-relative) is the one-per-version signal; asset and
         # format links (PDF, XMI, issue-tracker paths) never carry the About tail.
         VERSION_RE = %r{href="(?:https://www\.omg\.org)?/spec/([A-Za-z0-9]+)/([0-9][^"]*)/About-\1"}.freeze
+        # The same link as a stored record's source carries it — the catalog's
+        # spelling of the version, which {#index_aliases} files the record under
+        # beside the page's own designation.
+        ABOUT_LINK = %r{\Ahttps://www\.omg\.org/spec/([A-Za-z0-9]+)/([0-9][^/]*(?:/[^/]+)*)/About-\1\z}.freeze
 
         #
         # Every specification version the catalog lists, one record each.
@@ -125,6 +129,43 @@ module Relaton
           doc.provenance && doc.provenance["file_name"] || self.class.slug_for(doc.printed_id.to_s)
         end
 
+        #
+        # The row a record answers to under its **catalog** spelling.
+        #
+        # The catalog spells a version as it appears in a URL
+        # (`/spec/ALMAS/1.5/Beta1` → `OMG ALMAS 1.5 Beta1`) where the version
+        # page prints its own (`OMG ALMAS 1.5 beta`). The legacy indexer
+        # accumulated one row per spelling — a page's designation changed under a
+        # URL that did not — and a rebuild from `data/` keys one row per record
+        # on the designation of record, so the cutover dropped 21 of them (261
+        # rows to 240, no record lost). The catalog spelling is what a client
+        # reads off the specification's own `This Document:` link, so it is
+        # answered here as an alias: the record's source URL, spelled the way
+        # {#enumerate} spells a catalog version and parsed like any other
+        # designation.
+        #
+        # A record whose catalog spelling parses to its own designation (223 of
+        # the 240 published records) never had a second row, and gets none. A
+        # record with no recognizable About link, or a spelling pubid cannot
+        # read, answers nothing — never a failed build.
+        #
+        # @param item [Relaton::Omg::Item] the stored record
+        # @return [Array<Pubid::Omg::Identifier>] the catalog spelling, or none
+        #
+        def index_aliases(item)
+          spelling = catalog_spelling(item)
+          return [] unless spelling
+
+          alias_id = parse_pubid(spelling)
+          primary = parse_pubid(document_id(item))
+          return [] unless alias_id && primary
+          return [] if alias_id.to_s == primary.to_s
+
+          [alias_id]
+        rescue Pubid::Errors::Error
+          []
+        end
+
         private
 
         # @return [Array<String>] every specification acronym in the catalog,
@@ -176,6 +217,23 @@ module Relaton
         def document_id(item)
           docid = item.docidentifier.find(&:primary) || item.docidentifier.first
           docid&.content&.to_s
+        end
+
+        # The catalog's spelling of a stored record, read back off the source
+        # link the version page carries under `This Document:`
+        # `https://www.omg.org/spec/<ACRONYM>/<VERSION>/About-<ACRONYM>`, with
+        # the version's slashes as spaces — the same walk {#enumerate} takes
+        # from a version link to a printed designation.
+        #
+        # @param item [Relaton::Omg::Item] the stored record
+        # @return [String, nil]
+        def catalog_spelling(item)
+          Array(item.source).filter_map do |source|
+            match = source.content.to_s.match(ABOUT_LINK)
+            next unless match
+
+            "OMG #{match[1]} #{match[2].split('/').join(' ')}"
+          end.first
         end
       end
     end

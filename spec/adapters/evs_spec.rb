@@ -46,6 +46,18 @@ RSpec.describe Relaton::Fetch::Adapters::Evs do
                      %(<h1 itemprop="name">#{heading}</h1>))
   end
 
+  # The shop declares no charset in its Content-Type and has served its pages
+  # as windows-1252: read raw, each single-byte quotation mark becomes a C1
+  # control. This is the same page as the shop sent it, in that encoding —
+  # with the four characters the published records carried broken (`0x84`,
+  # `0x93`, `0x94`, `0x96`).
+  let(:cp1252_page) do
+    page_for("EVS-18216:2026").sub(
+      "Together, protocols and formats ensure",
+      "“quoted” and „low“ — a dash: together, protocols and formats ensure",
+    ).encode(Encoding::Windows_1252)
+  end
+
   before do
     stub_request(:get, "https://www.evs.ee/sitemap.xml").to_return(body: sitemap_index)
     stub_request(:get, "https://www.evs.ee/sitemap-1.xml").to_return(body: shard)
@@ -203,6 +215,127 @@ RSpec.describe Relaton::Fetch::Adapters::Evs do
 
       expect(adapter.file_name_for(document)).to eq("evs-en-18216-2026")
       expect(Relaton::Fetch::Adapter.slug_for("EVS-EN 18216:2026+A1:2026")).to include("-plus-")
+    end
+  end
+
+  describe "the page's text" do
+    # `relaton-data-evs` carries the two defects this repairs: abstracts with
+    # `timberstructures`, `andprocedures`, `classificationprocedures`, and C1
+    # controls where the page's cp1252 quotation marks were (`define\x93enclosure\x94`).
+    let(:record) { records.find { |r| r.url == "https://www.evs.ee/en/evs-en-18216-2026" } }
+
+    it "breaks a word at every markup boundary and collapses what that leaves" do
+      abstract = adapter.fetch(record, ctx).item.abstract.first.content
+
+      expect(abstract).to include("sectors. This will guarantee")
+      expect(abstract).to include("Ease of use and integration: Ensure")
+      expect(abstract).not_to match(/\S\.\S/) # no sentence glued to the next
+      expect(abstract).not_to match(/ {2,}/)
+    end
+
+    it "decodes a windows-1252 page into the characters its bytes encode" do
+      stub_request(:get, "https://www.evs.ee/en/evs-en-18216-2026")
+        .to_return(body: cp1252_page, headers: { "Content-Type" => "text/html" })
+
+      abstract = adapter.fetch(record, ctx).item.abstract.first.content
+
+      expect(abstract).to include("“quoted”", "„low“", "— a dash")
+      expect(abstract).not_to match(/[\u0080-\u009f]/)
+    end
+
+    it "decodes it from the charset the response declares, when it declares one" do
+      stub_request(:get, "https://www.evs.ee/en/evs-en-18216-2026")
+        .to_return(
+          body: cp1252_page,
+          headers: { "Content-Type" => "text/html; charset=windows-1252" },
+        )
+
+      expect(adapter.fetch(record, ctx).item.abstract.first.content).to include("“quoted”")
+    end
+  end
+
+  describe "the records it writes" do
+    it "carry no C1 control, which Psych refuses to emit" do
+      # The corpus guard: the crawl writes its records first and builds the
+      # index after them, so one control character in one abstract killed the
+      # index build for the whole corpus (relaton-data-evs run 51732703156).
+      stub_request(:get, "https://www.evs.ee/en/evs-en-18216-2026")
+        .to_return(body: cp1252_page, headers: { "Content-Type" => "text/html" })
+
+      adapter.run(build_context(adapter, crawl_options))
+
+      written = Dir[File.join(output_root, "data", "*.yaml")]
+      expect(written.size).to eq(written_ids.size)
+      written.each do |path|
+        expect(File.read(path, encoding: "UTF-8")).not_to match(/[\u0080-\u009f]/), path
+      end
+      expect(File.read(File.join(output_root, "data", "evs-en-18216-2026.yaml"), encoding: "UTF-8"))
+        .to include("“quoted”")
+    end
+  end
+
+  describe "#index_aliases — the legacy row of an implicitly adopted IEC standard" do
+    let(:adapter) { adapter_class.new }
+
+    # A designation pubid reads into an adoption chain with the derived flag.
+    def item_for(designation)
+      Relaton::Evs::Item.new(
+        docidentifier: [
+          Relaton::Bib::Docidentifier.new(content: designation, type: "EVS", primary: true),
+        ],
+      )
+    end
+
+    # The row the legacy indexer wrote, byte for byte as index-v2.yaml holds it.
+    LEGACY_ADOPTION_ROW = {
+      "_type" => "pubid:evs:national-adoption",
+      "base" => {
+        "_type" => "pubid:cencenelec:adopted-european-norm",
+        "adopted" => {
+          "_type" => "pubid:iec:international-standard",
+          "number" => "60052",
+          "year" => "2003",
+        },
+      },
+    }.freeze
+
+    it "answers the designation with its derived implicit-adoption flag cleared" do
+      aliases = adapter.index_aliases(item_for("EVS-EN 60052:2003"))
+
+      expect(aliases.size).to eq(1)
+      expect(aliases.first.to_hash).to eq(LEGACY_ADOPTION_ROW)
+      expect(aliases.first.to_s).to eq("EVS-EN IEC 60052:2003")
+    end
+
+    it "answers nothing for a record that never had a second row" do
+      # An EN adoption with no IEC base behind it, and an Estonian standard:
+      # neither derives the flag, so neither row shape ever changed.
+      expect(adapter.index_aliases(item_for("EVS-EN 18216:2026"))).to be_empty
+      expect(adapter.index_aliases(item_for("EVS 922:2019"))).to be_empty
+    end
+
+    it "publishes the legacy row beside the record's own row" do
+      stub_request(:get, "https://www.evs.ee/sitemap-1.xml").to_return(body: <<~XML)
+        <urlset>
+          <url><loc>https://www.evs.ee/en/evs-en-60052-2003</loc><lastmod>2003-01-01</lastmod></url>
+        </urlset>
+      XML
+      stub_request(:get, "https://www.evs.ee/en/evs-en-60052-2003")
+        .to_return(body: page_for("EVS-EN 60052:2003"), headers: { "Content-Type" => "text/html" })
+
+      described_class.new.run(build_context(described_class.new, crawl_options))
+
+      rows = YAML.safe_load_file(File.join(output_root, "index-v2.yaml"),
+                                 permitted_classes: [Date, Symbol])
+      expect(rows.map { |row| row[:file] }).to all(eq("data/evs-en-60052-2003.yaml"))
+      expect(rows.map { |row| row[:id] }).to contain_exactly(
+        LEGACY_ADOPTION_ROW,
+        { "_type" => "pubid:evs:national-adoption",
+          "base" => { "_type" => "pubid:cencenelec:adopted-european-norm",
+                      "adopted" => { "_type" => "pubid:iec:international-standard",
+                                     "number" => "60052", "year" => "2003" },
+                      "implicit_adoption" => true } },
+      )
     end
   end
 end

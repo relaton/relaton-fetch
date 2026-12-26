@@ -52,6 +52,21 @@ correctly (six published records depend on this). The file name, on the other
 hand, is the catalog's spelling, because that is what the published corpus is
 keyed on.
 
+## The index's alias rows
+
+The catalog spelling is also a **lookup key**, so it gets a row of its own.
+The legacy indexer accumulated one row per spelling — a page's designation
+changed under a URL that did not — and a rebuild from `data/` keys one row per
+record on the designation of record, so the 2026-12-25 cutover dropped 21 rows
+(261 to 240, no record lost).
+
+`index_aliases(item)` puts them back: the record's own `This Document:` link
+(`https://www.omg.org/spec/<ACRONYM>/<VERSION>/About-<ACRONYM>`, with the
+version's slashes as spaces) spelled the way `enumerate` spells a catalog
+version and parsed like any other designation. A record whose catalog spelling
+parses to its own designation (223 of the 240 published records) never had a
+second row and gets none.
+
 ## Politeness
 
 The listing requests (the landing page and each About page) go through

@@ -72,6 +72,38 @@ module Relaton
         XHTML_HREF = %r{href="([^"]+)"}.freeze
         SHARD_LOC = %r{<loc>([^<]+sitemap-\d+\.xml)</loc>}.freeze
 
+        # The shop's product description is HTML whose prose is separated by
+        # markup, and `#text` on an element joins text nodes with nothing
+        # between them: `sectors.<br />This` came out `sectors.This`, and a
+        # description wrapped every 60-odd characters came out
+        # `classificationprocedures`, `andcomponents`, `tobemeasured`. A
+        # boundary between blocks is a word boundary, so the page is given a
+        # space there before the flavor's scraper reads it; the runs that
+        # leaves behind are collapsed to one space.
+        BREAK_TAG = %r{<br\s*/?>}i.freeze
+        BLOCK_TAG = %r{
+          (</?(?:p|div|li|ul|ol|dl|dt|dd|td|th|tr|table|h[1-6]
+                |blockquote|section|article|pre)\b[^>]*>)
+        }xi.freeze
+        SPACE_RUN = /\s+/.freeze
+
+        # windows-1252's C1 range, as the characters those bytes are. The shop
+        # declares no charset in its Content-Type and has served its pages as
+        # windows-1252: a body read raw turns each single-byte quotation mark
+        # into a C1 control (0x93 -> U+0093, 0x96 -> U+0096), which Psych
+        # refuses to emit — so the record is written, and the index build over
+        # the corpus fails. The five bytes windows-1252 leaves undefined become
+        # U+FFFD.
+        CP1252_C1 = (0x80..0x9f).to_h do |byte|
+          decoded =
+            begin
+              byte.chr(Encoding::Windows_1252).encode(Encoding::UTF_8)
+            rescue Encoding::UndefinedConversionError
+              "\uFFFD"
+            end
+          [byte.chr(Encoding::UTF_8), decoded]
+        end.freeze
+
         #
         # Every English product page the sitemap lists, one record each, in
         # sitemap order — with the sitemap's `lastmod` as the record's date,
@@ -142,7 +174,51 @@ module Relaton
           doc.provenance && doc.provenance["file_name"] || self.class.slug_for(doc.printed_id.to_s)
         end
 
+        #
+        # The legacy row of an implicitly adopted IEC standard.
+        #
+        # An EVS national adoption of a CENELEC EN that adopts an IEC document
+        # (the 517 `EVS-EN 60052:2003`-style records) carries the adopted IEC
+        # document in its `base` chain. A settled pubid **derives**
+        # `implicit_adoption: true` on that chain from the designation, and the
+        # rebuild keys the row on the hash that carries it; the rows the legacy
+        # indexer wrote — the vocabulary this corpus published before the
+        # derivation — do not carry the flag, so a rebuild drops them (517 rows
+        # over 517 files on the 2026-12-25 cutover: 45,766 rows to 45,249).
+        # This hook answers that pre-derivation shape: the same parsed
+        # identifier with the derived flag cleared, which serializes to exactly
+        # the hash the legacy row holds.
+        #
+        # A record that never derived the flag (every other adoption, and every
+        # designation without an adopted IEC base) never had a second row, and
+        # gets none.
+        #
+        # @param item [Relaton::Evs::Item] the stored record
+        # @return [Array<Pubid::Evs::Identifier>] the legacy row's id, or none
+        #
+        def index_aliases(item)
+          docid = item.docidentifier.find(&:primary) || item.docidentifier.first
+          pubid = parse_pubid(docid.content.to_s) if docid
+          legacy = implicit_adoption_alias(pubid)
+          legacy ? [legacy] : []
+        rescue Pubid::Errors::Error
+          # A designation pubid cannot read is already reported once, as a
+          # record left out of the index; it has no alias row to lose as well.
+          []
+        end
+
         private
+
+        # @param pubid [Pubid::Evs::Identifier, nil]
+        # @return [Pubid::Evs::Identifier, nil] the same identifier with the
+        #   derived `implicit_adoption` flag cleared, when it carries one
+        def implicit_adoption_alias(pubid)
+          base = pubid&.base
+          return unless base.respond_to?(:implicit_adoption) && base.implicit_adoption
+
+          base.implicit_adoption = nil
+          pubid
+        end
 
         # @return [Array<[String, String, nil]>] [url, lastmod, slug]
         def urls(ctx, shard:)
@@ -219,8 +295,68 @@ module Relaton
         # @return [Relaton::Evs::ItemData]
         def parse_page(record, ctx)
           page = ctx.http.get(record.url)
-          document = Relaton::Core::HttpPage.new(page.body, uri: record.url)
+          document = Relaton::Core::HttpPage.new(page_html(page), uri: record.url)
           Relaton::Evs::Scraper.parse_doc(document, url: record.url)
+        end
+
+        # The page as UTF-8 HTML with its block boundaries spaced: the two
+        # repairs the shop's markup needs before any text is read off it.
+        #
+        # @param response [Relaton::Fetch::HTTP::Response]
+        # @return [String]
+        def page_html(response)
+          spaced(decode(response)).gsub(SPACE_RUN, " ")
+        end
+
+        # The body as UTF-8: as UTF-8 when its bytes are UTF-8; else in the
+        # charset the response (or the page's own meta) declares, else
+        # windows-1252, which is what the shop serves without saying so. A
+        # page that arrives already carrying the C1 range is one somebody else
+        # mis-decoded — the same windows-1252 map puts its characters back.
+        #
+        # @param response [Relaton::Fetch::HTTP::Response]
+        # @return [String]
+        def decode(response)
+          raw = response.body.to_s.dup
+          utf8 = raw.force_encoding(Encoding::UTF_8)
+          return c1_to_cp1252(utf8) if utf8.valid_encoding?
+
+          encoding = declared_encoding(response, raw) || Encoding::Windows_1252
+          raw.force_encoding(encoding).encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+        end
+
+        # @param response [Relaton::Fetch::HTTP::Response]
+        # @param raw [String] the undecoded body
+        # @return [Encoding, nil] the declared non-UTF-8 charset, if any
+        def declared_encoding(response, raw)
+          names = [
+            response.headers&.[]("content-type").to_s[/charset\s*=\s*["']?([\w.:-]+)/i, 1],
+            raw.b[/<meta[^>]+charset\s*=\s*["']?([\w.:-]+)/i, 1],
+          ]
+          names.compact.each do |name|
+            encoding =
+              begin
+                Encoding.find(name)
+              rescue ArgumentError
+                next
+              end
+            return encoding unless encoding == Encoding::UTF_8
+          end
+          nil
+        end
+
+        # @param text [String] UTF-8
+        # @return [String] the C1 code points read back as windows-1252
+        def c1_to_cp1252(text)
+          return text unless text.match?(/\u0080-\u009f/)
+
+          text.gsub(/\u0080-\u009f/, CP1252_C1)
+        end
+
+        # @param html [String]
+        # @return [String] block boundaries turned into word breaks
+        def spaced(html)
+          html.gsub(BREAK_TAG, " ").gsub(BLOCK_TAG) { |tag| " #{tag} " }
         end
 
         # The catalogue carries non-publication pages whose heading becomes a

@@ -49,9 +49,15 @@ RSpec.describe Relaton::Fetch::Adapters::Omg do
     HTML
   end
 
-  # Every version page is the recorded page with its own version.
-  def spec_page_for(version)
-    spec_page.gsub("<span>1.0</span>", "<span>#{version}</span>")
+  # Every version page is the recorded AMI4CCM page with its own version, its
+  # own acronym and its own URL — a page's `This Document:` link names the
+  # version the page belongs to, which is the catalog's spelling of it.
+  def spec_page_for(version, acronym: "AMI4CCM", path: nil)
+    path ||= version.gsub(" ", "/")
+    spec_page
+      .gsub("<span>1.0</span>", "<span>#{version}</span>")
+      .gsub("AMI4CCM", acronym)
+      .gsub("/spec/#{acronym}/1.0", "/spec/#{acronym}/#{path}")
   end
 
   before do
@@ -59,9 +65,9 @@ RSpec.describe Relaton::Fetch::Adapters::Omg do
     stub_request(:get, "https://www.omg.org/spec/UML/About-UML").to_return(body: about_uml)
     stub_request(:get, "https://www.omg.org/spec/AMI4CCM/About-AMI4CCM").to_return(body: about_ami4ccm)
     stub_request(:get, "https://www.omg.org/spec/AMI4CCM/1.0").to_return(body: spec_page_for("1.0"))
-    stub_request(:get, "https://www.omg.org/spec/UML/2.0/beta/2").to_return(body: spec_page_for("2.0 beta 2"))
-    stub_request(:get, "https://www.omg.org/spec/UML/2.1.1").to_return(body: spec_page_for("2.1.1"))
-    stub_request(:get, "https://www.omg.org/spec/UML/2.5.1").to_return(body: spec_page_for("2.5.1"))
+    stub_request(:get, "https://www.omg.org/spec/UML/2.0/beta/2").to_return(body: spec_page_for("2.0 beta 2", acronym: "UML"))
+    stub_request(:get, "https://www.omg.org/spec/UML/2.1.1").to_return(body: spec_page_for("2.1.1", acronym: "UML"))
+    stub_request(:get, "https://www.omg.org/spec/UML/2.5.1").to_return(body: spec_page_for("2.5.1", acronym: "UML"))
     stub_request(:get, "https://www.omg.org/spec/UML/2.5").to_return(status: 404, body: "not found")
   end
 
@@ -183,6 +189,64 @@ RSpec.describe Relaton::Fetch::Adapters::Omg do
 
       expect(documents.map { |doc| adapter.file_name_for(doc) })
         .to eq(%w[ami4ccm-1.0 uml-2.0-beta-2 uml-2.1.1 uml-2.5.1])
+    end
+  end
+
+  describe "#index_aliases — the catalog spelling beside the page's own" do
+    # The catalog links a version it spells `2.5/Beta1` (`OMG UML 2.5 Beta1`);
+    # the page prints `2.5 beta` in its Version field. Six published records
+    # are like that, and the cutover dropped the 21 rows the legacy indexer had
+    # accumulated under the catalog spellings (261 rows to 240).
+    let(:beta_page) { spec_page_for("2.5 beta", acronym: "UML", path: "2.5/Beta1") }
+    let(:beta_record) do
+      Relaton::Fetch::Record.new(
+        id: "OMG UML 2.5 Beta1",
+        url: "https://www.omg.org/spec/UML/2.5/Beta1",
+        raw: { "acronym" => "UML", "version" => "2.5 Beta1", "slug" => "uml-2.5-beta1" },
+      )
+    end
+
+    before do
+      stub_request(:get, "https://www.omg.org/spec/UML/2.5/Beta1").to_return(body: beta_page)
+    end
+
+    it "answers the catalog's spelling, parsed, when the page prints another" do
+      item = adapter.fetch(beta_record, ctx).item
+
+      expect(item.docidentifier.find(&:primary).content).to eq("OMG UML 2.5 beta")
+      expect(adapter.index_aliases(item).map(&:to_s)).to eq(["OMG UML 2.5 Beta1"])
+    end
+
+    it "answers nothing when the page prints the catalog's own spelling" do
+      item = adapter.fetch(records.first, ctx).item
+
+      expect(adapter.index_aliases(item)).to be_empty
+    end
+
+    it "publishes the alias row beside the record's own row" do
+      stub_request(:get, "https://www.omg.org/spec").to_return(body: <<~HTML)
+        <html><head><script type="application/ld+json">[ {
+          "@id" : "https://www.omg.org/spec/About",
+          "http://www.w3.org/2002/07/owl#imports" : [ {
+            "@id" : "https://www.omg.org/spec/UML/About-UML"
+          } ]
+        } ]</script></head></html>
+      HTML
+      stub_request(:get, "https://www.omg.org/spec/UML/About-UML").to_return(body: <<~HTML)
+        <html><body>
+          <a href="https://www.omg.org/spec/UML/2.5/Beta1/About-UML">UML 2.5 Beta1</a>
+        </body></html>
+      HTML
+
+      described_class.new.run(build_context(described_class.new, crawl_options))
+
+      rows = YAML.safe_load_file(File.join(output_root, "index-v2.yaml"),
+                                 permitted_classes: [Date, Symbol])
+      expect(rows.map { |row| row[:file] }).to all(eq("data/uml-2.5-beta1.yaml"))
+      expect(rows.map { |row| row[:id] }).to contain_exactly(
+        { "_type" => "pubid:omg:specification", "acronym" => "UML", "version" => "2.5 beta" },
+        { "_type" => "pubid:omg:specification", "acronym" => "UML", "version" => "2.5 Beta1" },
+      )
     end
   end
 end
