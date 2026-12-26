@@ -131,6 +131,50 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       expect(records.map(&:printed_id)).not_to include(/LOOSELEAF|LAMINATED|- TC/)
     end
 
+    # The shop prints its product form after the designation (relaton-data-bsi#4):
+    # `(CD-ROM)`, `(Pack of 10 laminated)`, `CD-ROM`, `Series Kit`, `- SET`,
+    # `Version 1`. It is not part of the designation, and with it the grammar
+    # cannot read a row whose designation is plain.
+    def designator_for(code)
+      Relaton::Fetch::Adapters::Bsi::Build.designator_of(
+        "meta" => { "global" => { "primaryDesignator" => [code] } },
+      )
+    end
+
+    it "strips the product-form tails the catalogue prints, repeatedly" do
+      expect(designator_for("BS 1339-2:2009 (CD-ROM)")).to eq("BS 1339-2:2009")
+      expect(designator_for("BS 5261C:2005 (Pack of 100 laminated)")).to eq("BS 5261C:2005")
+      expect(designator_for("BS EN 61000-3-3:2013+A2:2021 SET")).to eq("BS EN 61000-3-3:2013+A2:2021")
+      expect(designator_for("BS EN 60512-11-8:1999 - SET")).to eq("BS EN 60512-11-8:1999")
+      expect(designator_for("BS ISO/IEC 17799 GERMAN - SET")).to eq("BS ISO/IEC 17799")
+      expect(designator_for("BS 8888:2017 CDROM")).to eq("BS 8888:2017")
+      expect(designator_for("BS 7998-3:2002 Version 1")).to eq("BS 7998-3:2002 v1")
+      expect(designator_for("PAS 9980:2022 - Hardcopy")).to eq("PAS 9980:2022")
+      expect(designator_for("BS 25999-1:2006 (Spanish) (Paperback)")).to eq("BS 25999-1:2006 (Spanish)")
+    end
+
+    it "keeps a parenthesised language, a reaffirmation and a revision" do
+      expect(designator_for("BS 499-2C:1999 (R12)")).to eq("BS 499-2C:1999 (R12)")
+      expect(designator_for("BS 381C SET:1996 (R2002)")).to eq("BS 381C SET:1996 (R2002)")
+      expect(designator_for("BS EN ISO 14001:2015 (Spanish)")).to eq("BS EN ISO 14001:2015 (Spanish)")
+    end
+
+    # relaton-bsi#22: the storefront now prefixes a shop publication's product
+    # code with `SPC-` (`SPC-BS EN ISO 13485 Expert Commentary`). It is not
+    # part of the designation and the BSI grammar cannot read it.
+    it "strips the SPC- product code prefix off the designator" do
+      hit = catalogue.first.merge(
+        "handle" => "expert-commentary-for-bs-en-iso-13485-2016",
+        "title" => "Expert Commentary for BS EN ISO 13485:2016",
+      )
+      hit["meta"] = { "global" => hit["meta"]["global"].merge(
+        "primaryDesignator" => ["SPC-BS EN ISO 13485 Expert Commentary"],
+      ) }
+      serve_catalogue([hit])
+
+      expect(records.map(&:printed_id)).to eq ["BS EN ISO 13485 Expert Commentary"]
+    end
+
     it "raises UpstreamChanged when the CDN answers something that is not a result page" do
       stub_request(:post, endpoint).to_return(body: "<html>gateway timeout</html>")
 
@@ -331,6 +375,20 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       expect { adapter.parse_pubid("ISO 13823:2008") }
         .to raise_error(Relaton::Fetch::Errors::Error, /not a BSI one/)
     end
+
+    it "routes a foreign publisher's designation by its prefix, before parsing" do
+      expect { adapter.parse_pubid("ASTM D4175 - 23a") }
+        .to raise_error(Relaton::Fetch::Errors::Error, /foreign publisher's designation/)
+      expect { adapter.parse_pubid("SAE J3117/2_202209:2022") }
+        .to raise_error(Relaton::Fetch::Errors::Error, /foreign publisher's designation/)
+      expect { adapter.parse_pubid("ISO/IEC 27001:2013") }
+        .to raise_error(Relaton::Fetch::Errors::Error, /foreign publisher's designation/)
+    end
+
+    it "refuses a designation that parses into another flavor's identifier" do
+      expect { adapter.parse_pubid("CWA 15455:2005") }
+        .to raise_error(Relaton::Fetch::Errors::Error, /parses as a Pubid::CenCenelec/)
+    end
   end
 
   describe "the indexes" do
@@ -349,7 +407,7 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       expect(data_files.size).to eq(written_ids.size + 1)
       expect(report["lists"]["unindexed"].map { |row| row["id"] })
         .to contain_exactly(unparseable_id, "ISO 13823:2008")
-      expect(log_io.string).to include("parses as a Pubid::Iso")
+      expect(log_io.string).to include("foreign publisher's designation")
     end
   end
 end

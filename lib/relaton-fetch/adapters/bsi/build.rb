@@ -31,6 +31,51 @@ module Relaton
           # A5 LAMINATED binding, and the technical-change marker.
           DESIGNATOR_SUFFIX = /\s?(?:LOOSELEAF|\(A5 LAMINATED\)|-\s?TC$)/.freeze
 
+          # The catalogue also prints the shop's **product form** after the
+          # designation — `(CD-ROM)`, `(Pack of 10 laminated)`, `CD-ROM`,
+          # `Series Kit`, `- SET`, `Version 1`. It is a product attribute, not
+          # part of the designation, and with it the grammar cannot read rows
+          # whose designation is otherwise plain: an extended, case-insensitive,
+          # repeated cleanup recovers 81 of the 109 BS-family rows pubid 2.0.98
+          # cannot index (relaton-data-bsi#4).
+          #
+          # A parenthesised **language** (`(Spanish)`) is not a product form —
+          # the grammar models it as `translation_lang` — and a `(R2002)`
+          # reaffirmation or a `(2R)` revision is a grammar face: both stay.
+          FORM_PAREN = /
+            \s*\(
+              (?!\s*(?:Spanish|French|German|Russian|Chinese)\s*\))
+              (?:CD[\s-]?ROM(?:\s*\+\s*PDF)?|CDROM|CAD\ files|Paperback|Hard\s?[Cc]opy
+                 |USA\ Edition|Pack\ of\ \d+(?:\s+laminated)?|A5\ [A-Za-z0-9\ ]+
+                 |pocket\ book\ a6|UPDATED\ POCKET\ BOOK\ A6|Laminated
+                 |large\ print(?:\ version)?|Edition\ \d+|EDTN\ \d+|AMD\ \d+
+                 |A5\ PK\d+|AS\ (?:ISO|BS)[^)]*)
+            \)\s*\z/xi.freeze
+          FORM_WORD = /
+            \s+(?:-\s+)?(?:CD[\s-]?ROM(?:\s*\(Format\))?|CDROM|Digital|Hardcopy|Hard\s?Copy|Handbook
+                   |Large\ Print|Audio\ format|Easyread\ Format|Students?\ Edition
+                   |User\ Desktop\ Version|HEALTH\ SAFETY\ ELECTRONIC\ BOOK|Series\ Kit
+                   |Combined\ IAM|Grey\ Colour\ Scales|Colour\ Scale|&?\ Revised\ NA
+                   |Series\ Part\ [\d-]+|GERMAN|WELSH\ TRANSLATION|Congolese\ French|Series)
+            \s*\z/xi.freeze
+          FORM_SET = /\s*,?\s*-?\s*SET\s*\z/i.freeze
+          VERSION_NUMBER = /\s+Version\s+(\d+)\s*\z/i.freeze
+
+          # The publishers BSI resells under their own designations. A row whose
+          # designator starts with one of these never reaches `Pubid::Bsi`: at
+          # the 2026-12-26 rebuild 85,062 of the 85,373 unindexed rows are these
+          # (99.6% — ASTM 38,148, ISO 31,5xx, SAE 10,244, ASME 1,557, API 1,215,
+          # IEC 1,290, the AAMI family ~300, …), and parsing each one as a BSI
+          # identifier is 85k failing parses per build and a grammar complaint
+          # that says nothing about the row (relaton-data-bsi#4).
+          FOREIGN_PREFIXES = %w[ASTM ISO SAE ASME API IEC ANSI AAMI CSA CEN CENELEC CLC IEEE EN].freeze
+
+          # The storefront prefixes a shop publication's product code with
+          # `SPC-` (`SPC-BS EN ISO 13485 Expert Commentary`, since December
+          # 2026). It is not part of the designation, the grammar cannot read
+          # it, and HitCollection strips it too (relaton-bsi#22).
+          PRODUCT_CODE_PREFIX = /\ASPC\s?-\s?/.freeze
+
           # The BSI organization record shared by every record's publisher and
           # copyright owner (the Scraper's bsi_org).
           BSI_ORG = Relaton::Bib::Organization.new(
@@ -48,13 +93,36 @@ module Relaton
           # entry the flavor's HitCollection takes. HitCollection also strips
           # the catalogue's non-identifier suffixes off the code it parses; the
           # same cleanup runs here, or every technical-change row would defeat
-          # the grammar.
+          # the grammar. The product-form tails the catalogue prints after the
+          # designation ({FORM_PAREN}, {FORM_WORD}, {FORM_SET}, {VERSION_NUMBER})
+          # are stripped as well, repeatedly — a row can carry two of them
+          # (`(Spanish) (Paperback)`).
           #
           # @param hit [Hash] a catalogue record
           # @return [String, nil]
           def designator_of(hit)
             code = Array(hit.dig("meta", "global", "primaryDesignator")).first
-            code&.sub(DESIGNATOR_SUFFIX, "")
+            return code if code.nil?
+
+            code = code.sub(PRODUCT_CODE_PREFIX, "").sub(DESIGNATOR_SUFFIX, "")
+            loop do
+              before = code
+              code = code.sub(FORM_PAREN, "").sub(FORM_WORD, "").sub(FORM_SET, "")
+              code = code.sub(VERSION_NUMBER) { " v#{Regexp.last_match(1)}" }
+              break if code == before
+            end
+            code.strip
+          end
+
+          # Whether a designator is a foreign publisher's, by its leading
+          # prefix: `ASTM D4175 - 23a`, `ISO/IEC 27001:2013`, `SAE AS 5652A:2025`.
+          # `ISO/IEC/IEEE` and `ANSI/AAMI/ISO` are matched on the first token.
+          #
+          # @param designator [String]
+          # @return [Boolean]
+          def foreign_prefix?(designator)
+            first = designator.to_s.strip.split(/\s+/).first.to_s
+            FOREIGN_PREFIXES.any? { |prefix| first == prefix || first.start_with?("#{prefix}/") }
           end
 
           #
