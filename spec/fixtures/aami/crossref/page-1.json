@@ -2,7 +2,7 @@
  "status": "ok",
  "message": {
   "next-cursor": null,
-  "total-results": 7,
+  "total-results": 13,
   "items": [
    {
     "indexed": {
@@ -481,120 +481,6 @@
        15
       ]
      ],
-     "date-time": "2026-11-15T13:40:06Z",
-     "timestamp": 1794750006514,
-     "version": "4.9.1"
-    },
-    "reference-count": 0,
-    "publisher": "AAMI",
-    "isbn-type": [
-     {
-      "value": "9781570208096",
-      "type": "print"
-     }
-    ],
-    "content-domain": {
-     "domain": [],
-     "crossmark-restriction": false
-    },
-    "published-print": {
-     "date-parts": [
-      [
-       2020,
-       1
-      ]
-     ]
-    },
-    "DOI": "10.2345/9781570208096",
-    "type": "book",
-    "created": {
-     "date-parts": [
-      [
-       2023,
-       2,
-       7
-      ]
-     ],
-     "date-time": "2023-02-07T16:55:51Z",
-     "timestamp": 1675788951000
-    },
-    "source": "Crossref",
-    "is-referenced-by-count": 0,
-    "title": [
-     "The HTM Succession Planning Guide"
-    ],
-    "prefix": "10.2345",
-    "member": "1193",
-    "published-online": {
-     "date-parts": [
-      [
-       2022,
-       6,
-       6
-      ]
-     ]
-    },
-    "language": "en",
-    "deposited": {
-     "date-parts": [
-      [
-       2023,
-       2,
-       13
-      ]
-     ],
-     "date-time": "2023-02-13T22:38:26Z",
-     "timestamp": 1676327906000
-    },
-    "score": 0.0,
-    "resource": {
-     "primary": {
-      "URL": "http://array.aami.org/doi/book/10.2345/9781570208096"
-     }
-    },
-    "issued": {
-     "date-parts": [
-      [
-       2020,
-       1
-      ]
-     ]
-    },
-    "ISBN": [
-     "9781570208096"
-    ],
-    "references-count": 0,
-    "alternative-id": [
-     "10.2345/9781570208096"
-    ],
-    "URL": "https://doi.org/10.2345/9781570208096",
-    "relation": {
-     "has-part": [
-      {
-       "id-type": "doi",
-       "id": "https://doi.org/10.2345/9781570208096.ch1",
-       "asserted-by": "subject"
-      }
-     ]
-    },
-    "published": {
-     "date-parts": [
-      [
-       2020,
-       1
-      ]
-     ]
-    }
-   },
-   {
-    "indexed": {
-     "date-parts": [
-      [
-       2026,
-       11,
-       15
-      ]
-     ],
      "date-time": "2026-11-15T13:59:36Z",
      "timestamp": 1794751176086,
      "version": "4.9.1"
@@ -813,6 +699,819 @@
       [
        2019,
        12
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       15
+      ]
+     ],
+     "date-time": "2026-11-15T13:58:22Z",
+     "timestamp": 1794751102201,
+     "version": "4.9.1"
+    },
+    "reference-count": 0,
+    "publisher": "AAMI",
+    "isbn-type": [
+     {
+      "value": "9781570207365",
+      "type": "print"
+     }
+    ],
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "published-print": {
+     "date-parts": [
+      [
+       2019,
+       7,
+       11
+      ]
+     ]
+    },
+    "DOI": "10.2345/9781570207365",
+    "type": "book",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       7
+      ]
+     ],
+     "date-time": "2023-02-07T16:32:11Z",
+     "timestamp": 1675787531000
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "ANSI/AAMI/ISO 80369-3:2016/A1:2019; Small-bore connectors for liquids and gases in healthcare applications\u2014Part 3: Connectors for enteral applications\u2014Amendment 1"
+    ],
+    "prefix": "10.2345",
+    "member": "1193",
+    "published-online": {
+     "date-parts": [
+      [
+       2022,
+       5,
+       16
+      ]
+     ]
+    },
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       13
+      ]
+     ],
+     "date-time": "2023-02-13T22:29:44Z",
+     "timestamp": 1676327384000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://array.aami.org/doi/book/10.2345/9781570207365"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2019,
+       7,
+       11
+      ]
+     ]
+    },
+    "ISBN": [
+     "9781570207365"
+    ],
+    "references-count": 0,
+    "alternative-id": [
+     "10.2345/9781570207365"
+    ],
+    "URL": "https://doi.org/10.2345/9781570207365",
+    "relation": {
+     "has-part": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.2345/9781570207365.ch1",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2019,
+       7,
+       11
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       15
+      ]
+     ],
+     "date-time": "2026-11-15T14:02:29Z",
+     "timestamp": 1794751349086,
+     "version": "4.9.1"
+    },
+    "reference-count": 0,
+    "publisher": "AAMI",
+    "isbn-type": [
+     {
+      "value": "9781570201325",
+      "type": "print"
+     }
+    ],
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "published-print": {
+     "date-parts": [
+      [
+       1999,
+       8,
+       18
+      ]
+     ]
+    },
+    "DOI": "10.2345/9781570201325",
+    "type": "book",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       7
+      ]
+     ],
+     "date-time": "2023-02-07T16:38:21Z",
+     "timestamp": 1675787901000
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "AAMI TIR24:1999(R)2019; Acquisition and use of physiologic waveform databases for testing of medical devices"
+    ],
+    "prefix": "10.2345",
+    "member": "1193",
+    "published-online": {
+     "date-parts": [
+      [
+       2022,
+       5,
+       9
+      ]
+     ]
+    },
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       13
+      ]
+     ],
+     "date-time": "2023-02-13T22:24:42Z",
+     "timestamp": 1676327082000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://array.aami.org/doi/book/10.2345/9781570201325"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       1999,
+       8,
+       18
+      ]
+     ]
+    },
+    "ISBN": [
+     "9781570201325"
+    ],
+    "references-count": 0,
+    "alternative-id": [
+     "10.2345/9781570201325"
+    ],
+    "URL": "https://doi.org/10.2345/9781570201325",
+    "relation": {
+     "has-part": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.2345/9781570201325.ch1",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       1999,
+       8,
+       18
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       15
+      ]
+     ],
+     "date-time": "2026-11-15T14:08:03Z",
+     "timestamp": 1794751683722,
+     "version": "4.9.1"
+    },
+    "reference-count": 0,
+    "publisher": "AAMI",
+    "isbn-type": [
+     {
+      "value": "9781570202414",
+      "type": "print"
+     }
+    ],
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "published-print": {
+     "date-parts": [
+      [
+       2005,
+       10,
+       17
+      ]
+     ]
+    },
+    "DOI": "10.2345/9781570202414",
+    "type": "book",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       7
+      ]
+     ],
+     "date-time": "2023-02-07T16:38:26Z",
+     "timestamp": 1675787906000
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "AAMI TIR11:2005/(R)2026; Selection and use of protective apparel and surgical drapes in health care facilities"
+    ],
+    "prefix": "10.2345",
+    "member": "1193",
+    "published-online": {
+     "date-parts": [
+      [
+       2022,
+       5,
+       9
+      ]
+     ]
+    },
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2026,
+       6,
+       2
+      ]
+     ],
+     "date-time": "2026-06-02T15:25:11Z",
+     "timestamp": 1780413911000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://array.aami.org/doi/book/10.2345/9781570202414"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2005,
+       10,
+       17
+      ]
+     ]
+    },
+    "ISBN": [
+     "9781570202414"
+    ],
+    "references-count": 0,
+    "alternative-id": [
+     "10.2345/9781570202414"
+    ],
+    "URL": "https://doi.org/10.2345/9781570202414",
+    "relation": {
+     "has-part": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.2345/9781570202414.ch1",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2005,
+       10,
+       17
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       15
+      ]
+     ],
+     "date-time": "2026-11-15T14:08:40Z",
+     "timestamp": 1794751720666,
+     "version": "4.9.1"
+    },
+    "reference-count": 0,
+    "publisher": "AAMI",
+    "isbn-type": [
+     {
+      "value": "9781570203497",
+      "type": "print"
+     }
+    ],
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "published-print": {
+     "date-parts": [
+      [
+       2009,
+       6,
+       18
+      ]
+     ]
+    },
+    "DOI": "10.2345/9781570203497",
+    "type": "book",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       7
+      ]
+     ],
+     "date-time": "2023-02-07T16:38:43Z",
+     "timestamp": 1675787923000
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "ANSI/AAMI/ISO TIR17665-2:2009/(R)2016; Sterilization of health care products - Moist Heat - Part 2: Guidance on the application of ANSI/AAMI/ISO 17665-1"
+    ],
+    "prefix": "10.2345",
+    "member": "1193",
+    "published-online": {
+     "date-parts": [
+      [
+       2022,
+       5,
+       16
+      ]
+     ]
+    },
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       13
+      ]
+     ],
+     "date-time": "2023-02-13T22:24:59Z",
+     "timestamp": 1676327099000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://array.aami.org/doi/book/10.2345/9781570203497"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2009,
+       6,
+       18
+      ]
+     ]
+    },
+    "ISBN": [
+     "9781570203497"
+    ],
+    "references-count": 0,
+    "alternative-id": [
+     "10.2345/9781570203497"
+    ],
+    "URL": "https://doi.org/10.2345/9781570203497",
+    "relation": {
+     "has-part": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.2345/9781570203497.ch1",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2009,
+       6,
+       18
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       15
+      ]
+     ],
+     "date-time": "2026-11-15T14:08:03Z",
+     "timestamp": 1794751683726,
+     "version": "4.9.1"
+    },
+    "reference-count": 0,
+    "publisher": "AAMI",
+    "isbn-type": [
+     {
+      "value": "9781570203336",
+      "type": "print"
+     }
+    ],
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "published-print": {
+     "date-parts": [
+      [
+       2008,
+       11,
+       20
+      ]
+     ]
+    },
+    "DOI": "10.2345/9781570203336",
+    "type": "book",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       7
+      ]
+     ],
+     "date-time": "2023-02-07T16:38:59Z",
+     "timestamp": 1675787939000
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "ANSI/AAMI/ISO 15882:2008/(R)2025; Sterilization of health care products\u2014Chemical indicators\u2014Guidance for selection, use and interpretation of results"
+    ],
+    "prefix": "10.2345",
+    "member": "1193",
+    "published-online": {
+     "date-parts": [
+      [
+       2022,
+       5,
+       16
+      ]
+     ]
+    },
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2025,
+       11,
+       13
+      ]
+     ],
+     "date-time": "2025-11-13T17:52:16Z",
+     "timestamp": 1763056336000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://array.aami.org/doi/book/10.2345/9781570203336"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2008,
+       11,
+       20
+      ]
+     ]
+    },
+    "ISBN": [
+     "9781570203336"
+    ],
+    "references-count": 0,
+    "alternative-id": [
+     "10.2345/9781570203336"
+    ],
+    "URL": "https://doi.org/10.2345/9781570203336",
+    "relation": {
+     "has-part": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.2345/9781570203336.ch1",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2008,
+       11,
+       20
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       15
+      ]
+     ],
+     "date-time": "2026-11-15T14:16:22Z",
+     "timestamp": 1794752182450,
+     "version": "4.9.1"
+    },
+    "reference-count": 0,
+    "publisher": "AAMI",
+    "isbn-type": [
+     {
+      "value": "9781570207273",
+      "type": "print"
+     }
+    ],
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "published-print": {
+     "date-parts": [
+      [
+       2019,
+       1
+      ]
+     ]
+    },
+    "DOI": "10.2345/9781570207273",
+    "type": "book",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       7
+      ]
+     ],
+     "date-time": "2023-02-07T16:40:54Z",
+     "timestamp": 1675788054000
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "ANSI/AAMI ST67:2019; Sterilization of health care products\u2014 Requirements and guidance for selecting a sterility assurance level (SAL) for products labeled \u201csterile\u201d"
+    ],
+    "prefix": "10.2345",
+    "member": "1193",
+    "published-online": {
+     "date-parts": [
+      [
+       2022,
+       5,
+       16
+      ]
+     ]
+    },
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       13
+      ]
+     ],
+     "date-time": "2023-02-13T22:28:18Z",
+     "timestamp": 1676327298000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://array.aami.org/doi/book/10.2345/9781570207273"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2019,
+       1
+      ]
+     ]
+    },
+    "ISBN": [
+     "9781570207273"
+    ],
+    "references-count": 0,
+    "alternative-id": [
+     "10.2345/9781570207273"
+    ],
+    "URL": "https://doi.org/10.2345/9781570207273",
+    "relation": {
+     "has-part": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.2345/9781570207273.ch1",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2019,
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       11,
+       15
+      ]
+     ],
+     "date-time": "2026-11-15T13:40:06Z",
+     "timestamp": 1794750006514,
+     "version": "4.9.1"
+    },
+    "reference-count": 0,
+    "publisher": "AAMI",
+    "isbn-type": [
+     {
+      "value": "9781570208096",
+      "type": "print"
+     }
+    ],
+    "content-domain": {
+     "domain": [],
+     "crossmark-restriction": false
+    },
+    "published-print": {
+     "date-parts": [
+      [
+       2020,
+       1
+      ]
+     ]
+    },
+    "DOI": "10.2345/9781570208096",
+    "type": "book",
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       7
+      ]
+     ],
+     "date-time": "2023-02-07T16:55:51Z",
+     "timestamp": 1675788951000
+    },
+    "source": "Crossref",
+    "is-referenced-by-count": 0,
+    "title": [
+     "The HTM Succession Planning Guide"
+    ],
+    "prefix": "10.2345",
+    "member": "1193",
+    "published-online": {
+     "date-parts": [
+      [
+       2022,
+       6,
+       6
+      ]
+     ]
+    },
+    "language": "en",
+    "deposited": {
+     "date-parts": [
+      [
+       2023,
+       2,
+       13
+      ]
+     ],
+     "date-time": "2023-02-13T22:38:26Z",
+     "timestamp": 1676327906000
+    },
+    "score": 0.0,
+    "resource": {
+     "primary": {
+      "URL": "http://array.aami.org/doi/book/10.2345/9781570208096"
+     }
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2020,
+       1
+      ]
+     ]
+    },
+    "ISBN": [
+     "9781570208096"
+    ],
+    "references-count": 0,
+    "alternative-id": [
+     "10.2345/9781570208096"
+    ],
+    "URL": "https://doi.org/10.2345/9781570208096",
+    "relation": {
+     "has-part": [
+      {
+       "id-type": "doi",
+       "id": "https://doi.org/10.2345/9781570208096.ch1",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2020,
+       1
       ]
      ]
     }
