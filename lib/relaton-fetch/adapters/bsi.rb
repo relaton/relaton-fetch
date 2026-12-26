@@ -29,8 +29,9 @@ module Relaton
       # Four behaviours are load-bearing and are kept: a record whose stored
       # `fetched:` date already covers the hit's `updated_at` is **not mapped
       # again** (so the daily run rebuilds only what changed upstream); the
-      # catalogue's printed-identifier suffixes (`LOOSELEAF`, `(A5 LAMINATED)`,
-      # the `- TC` marker) are **stripped** before the designator is parsed; a
+      # catalogue's printed-identifier decorations (the `SPC-` product-code
+      # prefix of a shop publication, and the `LOOSELEAF`, `(A5 LAMINATED)`,
+      # `- TC` suffixes) are **stripped** before the designator is parsed; a
       # designator the grammar cannot read **stays when the row is a standard**
       # and is reported, while a non-standard row with one (a marketing kit, a
       # publication) is **skipped**; and a designator that parses into another

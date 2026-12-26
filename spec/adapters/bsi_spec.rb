@@ -131,6 +131,22 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       expect(records.map(&:printed_id)).not_to include(/LOOSELEAF|LAMINATED|- TC/)
     end
 
+    # relaton-bsi#22: the storefront now prefixes a shop publication's product
+    # code with `SPC-` (`SPC-BS EN ISO 13485 Expert Commentary`). It is not
+    # part of the designation and the BSI grammar cannot read it.
+    it "strips the SPC- product code prefix off the designator" do
+      hit = catalogue.first.merge(
+        "handle" => "expert-commentary-for-bs-en-iso-13485-2016",
+        "title" => "Expert Commentary for BS EN ISO 13485:2016",
+      )
+      hit["meta"] = { "global" => hit["meta"]["global"].merge(
+        "primaryDesignator" => ["SPC-BS EN ISO 13485 Expert Commentary"],
+      ) }
+      serve_catalogue([hit])
+
+      expect(records.map(&:printed_id)).to eq ["BS EN ISO 13485 Expert Commentary"]
+    end
+
     it "raises UpstreamChanged when the CDN answers something that is not a result page" do
       stub_request(:post, endpoint).to_return(body: "<html>gateway timeout</html>")
 

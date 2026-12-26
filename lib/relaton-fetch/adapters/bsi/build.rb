@@ -31,6 +31,12 @@ module Relaton
           # A5 LAMINATED binding, and the technical-change marker.
           DESIGNATOR_SUFFIX = /\s?(?:LOOSELEAF|\(A5 LAMINATED\)|-\s?TC$)/.freeze
 
+          # The storefront prefixes a shop publication's product code with
+          # `SPC-` (`SPC-BS EN ISO 13485 Expert Commentary`, since December
+          # 2026). It is not part of the designation, the grammar cannot read
+          # it, and HitCollection strips it too (relaton-bsi#22).
+          PRODUCT_CODE_PREFIX = /\ASPC\s?-\s?/.freeze
+
           # The BSI organization record shared by every record's publisher and
           # copyright owner (the Scraper's bsi_org).
           BSI_ORG = Relaton::Bib::Organization.new(
@@ -54,7 +60,7 @@ module Relaton
           # @return [String, nil]
           def designator_of(hit)
             code = Array(hit.dig("meta", "global", "primaryDesignator")).first
-            code&.sub(DESIGNATOR_SUFFIX, "")
+            code&.sub(PRODUCT_CODE_PREFIX, "")&.sub(DESIGNATOR_SUFFIX, "")
           end
 
           #
