@@ -30,7 +30,20 @@ Relaton::Sae::DataFetcher.fetch "sae-crossref", prune: true   # what crawler.rb 
 
 sae.org answers a script with a CAPTCHA, and Crossref's text search does not find
 a standard by its identifier, but SAE deposits each edition with a DOI under
-prefix `10.4271` and type `standard`. The fetcher walks that set with Crossref's
+prefix `10.4271` and type `standard`.
+
+**No native source exists**, so the Crossref walk stays (checked 2026-12-26 for
+the five-native-publisher wave, relaton/relaton#951):
+
+* `https://www.sae.org/robots.txt` disallows `/search/`, and the standards pages
+  answer the CAPTCHA above;
+* `https://saemobilus.sae.org/standards` is an Angular application whose data
+  arrives by XHR behind the same challenge — `https://saemobilus.sae.org/api/standards`
+  answers the SPA's own 404 page, and no public JSON endpoint is reachable
+  without a session.
+
+The deposit set is also the larger one: **47,788 works of type `standard`**
+under `10.4271` against a catalogue that cannot be read at all. The fetcher walks that set with Crossref's
 deep-paging cursor (1000 records a request, about 48 requests, one a second),
 maps each record with `Relaton::Doi::Parser`, and writes one document per edition
 and the pubid `index-v2`.

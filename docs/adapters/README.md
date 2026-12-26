@@ -36,6 +36,10 @@ An adapter page records:
 | `Adapters::Gb` | `gb` | `:enumerable` | [gb.md](gb.md) |
 | `Adapters::Cen` | `cen` | `:enumerable` | [cen.md](cen.md) |
 | `Adapters::Bsi` | `bsi` | `:enumerable` | [bsi.md](bsi.md) |
+| `Adapters::Astm` | `astm` | `:enumerable` | [astm.md](astm.md) |
+| `Adapters::Asme` | `asme` | `:enumerable` | [asme.md](asme.md) |
+| `Adapters::Aami` | `aami` | `:enumerable` | [aami.md](aami.md) |
+| `Adapters::Api` | `api` | `:index_only` | [api.md](api.md) |
 | `Adapters::Easc` | `easc` | `:index_only` | [easc.md](easc.md) |
 | `Adapters::Gost` | `gost` | `:index_only` | [gost.md](gost.md) |
 | `Adapters::Iala` | `iala` | `:index_only` | [iala.md](iala.md) |

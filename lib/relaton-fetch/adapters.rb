@@ -145,6 +145,15 @@ module Relaton
       # no model, no index) — a tarball, an MD5 and nested zips unpacked into
       # `data/`, hosted for the pipeline's provenance, report and HTTP agent.
       autoload :BipmMetrologia, "relaton-fetch/adapters/bipm_metrologia"
+
+      # The five native BSI-resold publishers (relaton/relaton#951). The
+      # Crossref walk two of them share is a module, not an adapter — it declares
+      # no dataset, and the Registry's `adapter_classes` never sees it.
+      autoload :Crossref, "relaton-fetch/adapters/crossref"
+      autoload :Astm, "relaton-fetch/adapters/astm"
+      autoload :Aami, "relaton-fetch/adapters/aami"
+      autoload :Asme, "relaton-fetch/adapters/asme"
+      autoload :Api, "relaton-fetch/adapters/api"
     end
   end
 end
