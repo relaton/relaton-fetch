@@ -255,12 +255,22 @@ module Relaton
 
         # Tags are stripped **after** the entities are decoded: a heading that
         # states a literal `&lt;script&gt;` decodes to markup, and no record may
-        # carry an element.
+        # carry an element. The scan skips everything between a `<` and the `>`
+        # that closes it, nesting included, so text that decodes to
+        # `<scr<script>ipt>` leaves `ipt` and no element behind.
         #
         # @param text [String] decoded markup
         # @return [String]
         def strip_tags(text)
-          text.gsub(/<[^>]*>/, "")
+          depth = 0
+          text.each_char.with_object(+"") do |char, out|
+            if char == "<" then depth += 1
+            elsif char == ">"
+              depth -= 1 if depth.positive?
+            elsif depth.zero?
+              out << char
+            end
+          end
         end
 
         # @param text [String] a heading's eight-digit date, `20251118`

@@ -111,6 +111,17 @@ RSpec.describe Relaton::Fetch::Adapters::AsdStan do
       expect(WebMock).to have_requested(:get, "https://www.s-series.org/sx000i/").once
     end
 
+    it "strips a heading's tags after its entities are decoded" do
+      # `&lt;i&gt;` decodes to an element: the record's title carries its text
+      # and no markup.
+      site = body("sites/s1000d.html").sub("international", "&lt;i&gt;international&lt;/i&gt;")
+      stub_request(:get, "https://www.s-series.org/s1000d/")
+        .to_return(status: 200, body: site, headers: { "Content-Type" => "text/html" })
+
+      expect(records.find { |r| r.printed_id == "S1000D" }.raw["title"])
+        .to eq "S1000D is an international specification for technical publications development"
+    end
+
     it "raises UpstreamChanged for a listing page that carries no heading" do
       stub_request(:get, adapter_class::LISTINGS.fetch("sms"))
         .to_return(status: 200, body: "<html><body><main></main></body></html>")
