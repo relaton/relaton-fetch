@@ -213,10 +213,10 @@ RSpec.shared_examples "a relaton-fetch enumerable adapter" do
       # which has no `.parse` of its own: the adapter decides per designation
       # through its own `parse_pubid` hook.
       pubid_class = adapter_class.pubid_class
-      if pubid_class.respond_to?(:parse)
-        pubid_class.parse(printed)
-      else
+      if pubid_class == ::Pubid::Identifier
         adapter.parse_pubid(printed)
+      else
+        pubid_class.parse(printed)
       end
       true
     rescue StandardError
