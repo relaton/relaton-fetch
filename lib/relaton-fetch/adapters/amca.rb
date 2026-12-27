@@ -39,6 +39,24 @@ module Relaton
         # A sitemap entry, and a document page's own headline.
         LOCATOR = %r{<loc>\s*([^<]+?)\s*</loc>}i.freeze
         HEADLINE = %r{<h1[^>]*>(.*?)</h1>}mi.freeze
+        # The byte-order mark AMCA's sitemap carries **inside** one document
+        # address (`amca-﻿standard-210-07-…`): invisible junk, not part of the
+        # page's name.
+        BOM = "﻿".freeze
+
+        #
+        # A sitemap entry as a requestable address. Three of AMCA's document
+        # addresses are not ASCII — one carries a byte-order mark inside it,
+        # two an em dash in the page's own name — and no URI parser accepts
+        # either. The mark is dropped; a non-ASCII character is part of the
+        # address, and is percent-encoded the way a browser requests it.
+        #
+        # @param loc [String] a `<loc>` entry
+        # @return [String]
+        #
+        def self.address(loc)
+          URI::RFC3986_Parser.new.escape(loc.to_s.strip.delete(BOM))
+        end
 
         dataset "amca"
         pubid_flavor :Amca
@@ -58,7 +76,8 @@ module Relaton
         # @raise [Errors::UpstreamError] the sitemap could not be read
         def enumerate(ctx)
           urls = ctx.http.get(SITEMAP).body.to_s.scan(LOCATOR).flatten
-                                      .map(&:strip).grep(DOCUMENTS).uniq
+                                      .map { |loc| self.class.address(loc) }
+                                      .grep(DOCUMENTS).uniq
           if urls.empty?
             raise Errors::UpstreamChanged, "#{SITEMAP}: the sitemap names no document"
           end

@@ -180,11 +180,22 @@ module Relaton
         #   SHEAR, METRIC                               <- below (line 15)
         #
         class MailingText
-          # A table row: a designation and its six columns. The designation
-          # column is one of AIA's series tokens and everything up to the next
-          # column (`NASM45938/3` carries its style suffix inside the token);
-          # the date is the memorandum's own spelling of it.
-          ROW = /\A\s*((?:NASM|NAS|NAM|NA|MS)\S*)\s{2,}([A-Z][a-z]+\s+\d{1,2},\s+\d{4})\s+(\S+)\s+(\S+)\s+(\S+)\s+([YN])\b\s*(.*)\z/i.freeze
+          # A table row: a designation and its columns. The designation column is
+          # one of AIA's series tokens and everything up to the next column
+          # (`NASM45938/3` carries its style suffix inside the token). The date
+          # column is optional here because a mailing may wrap it: when the
+          # column is narrow the layout render splits the date across the lines
+          # above and below the row (`September 30,` / `2026`), so the row line
+          # carries the date's two neighbours and not the date itself — the
+          # memorandum's own date is read once, off its head ({MEMORANDUM_DATE}).
+          ROW = /\A\s*((?:NASM|NAS|NAM|NA|MS)\S*)\s{2,}(?:([A-Z][a-z]+\s+\d{1,2},\s+\d{4})\s+)?(\S+)\s+(\S+)\s+(\S+)\s+([YN])\b\s*(.*)\z/i.freeze
+
+          # A date, as every mailing prints it.
+          DATE = /\A[A-Z][a-z]+\s+\d{1,2},\s+\d{4}\z/.freeze
+
+          # The memorandum's own date, stated once under its title: the date of
+          # every row it carries.
+          MEMORANDUM_DATE = /\A\s*([A-Z][a-z]+\s+\d{1,2},\s+\d{4})\s*\z/i.freeze
 
           # The table's own header row, which states where the title column
           # starts: everything after its `3D` column is a title.
@@ -217,6 +228,7 @@ module Relaton
           def initialize(text)
             @lines = text.to_s.lines.map(&:chomp)
             @title_column = title_column
+            @date = memorandum_date
           end
 
           # @return [Array<Hash>] `designation`, `revision`, `title`, `date`,
@@ -232,7 +244,10 @@ module Relaton
               end
             end
             assign_titles
-            @rows.each { |row| row["title"] = row.delete("_title").to_s }
+            @rows.each do |row|
+              row["date"] ||= wrapped_date(row["_index"])
+              row["title"] = row.delete("_title").to_s
+            end
           end
 
           private
@@ -246,7 +261,39 @@ module Relaton
             { "designation" => designation, "revision" => revision,
               "date" => date, "status" => status, "project" => project,
               "_index" => index,
-              "_title" => Title.new(above: [], own: [index, title.strip], below: []) }
+              "_title" => Title.new(above: [], own: [index, title.to_s.strip], below: []) }
+          end
+
+          # A row whose date column wrapped (`September 30,` above it, `2026`
+          # below) takes its date from those two fragments; the memorandum's
+          # head is the last resort, and is only trustworthy for the mailings
+          # whose rows state no date of their own.
+          #
+          # @param index [Integer] the row's line
+          # @return [String, nil]
+          def wrapped_date(index)
+            parts = [@lines[index - 1], @lines[index + 1]].map { |line| column_text(line) }
+            text = parts.compact.join(" ").strip
+            text.match?(DATE) ? text : @date
+          end
+
+          # @param line [String, nil] a layout line
+          # @return [String, nil] its text left of the title column
+          def column_text(line)
+            return nil unless line
+
+            text = line[0, @title_column].to_s.strip
+            text.empty? ? nil : text
+          end
+
+          # The memorandum's own date: the line under its title that states
+          # one. Some mailings reuse the previous month's head, so a row's own
+          # date column is the date of record ({#wrapped_date}).
+          #
+          # @return [String, nil]
+          def memorandum_date
+            line = @lines.find { |l| l.match?(MEMORANDUM_DATE) }
+            line && line[MEMORANDUM_DATE, 1]
           end
 
           # Where the title column starts: after the header's `3D` column.
@@ -270,6 +317,8 @@ module Relaton
           #
           # @return [Array<Hash>]
           def assign_titles
+            return @rows if @rows.empty?
+
             carry = @titles.select { |index, _| index < @rows.first["_index"] }
             @rows.each_with_index do |row, position|
               row["_title"].above.concat(carry)
@@ -282,6 +331,7 @@ module Relaton
               row["_title"].below.concat(between.first(taken))
               carry = between.drop(taken)
             end
+            @rows
           end
         end
       end
