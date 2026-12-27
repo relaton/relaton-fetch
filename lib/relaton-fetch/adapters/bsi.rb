@@ -155,8 +155,9 @@ module Relaton
         # **Resold designations.** BSI resells other publishers' standards under
         # the publisher's own designation — `ASTM D5585 - 21`,
         # `SAE AS 5652A:2025`, `ISO 17097:2024`, `IEC 62629-1-2:2021`,
-        # `EN 13306:2016` — which is not a BSI identifier (85,062 of the 85,373
-        # unindexed rows at the 2026-12-26 rebuild). The designation is routed
+        # `EN 13306:2016` — which is not a BSI identifier (85,413 of the
+        # 189,523 records at the 2026-12-26 rebuild were unindexed; 99.6% of
+        # them resold designations). The designation is routed
         # to the publisher's grammar ({FOREIGN_FLAVORS}, in the declared order)
         # and the row is keyed by **that** pubid, pointing at the BSI record's
         # file, so a lookup for the standard finds the BSI realisation beside
@@ -167,10 +168,10 @@ module Relaton
         # (the catalogue's co-published `ISO 9001:2015`, `CWA 15455:2005` rows)
         # is routed the same way: the foreign parse is the key.
         #
-        # A designation no grammar reads (`BS T 48:1921`, `CP 1001:1947`) raises:
-        # the callers handle a raise the way they handle a parse miss — the
-        # record is kept, warned about, left out of `index-v2`, and stays in
-        # `index-v1` under its printed spelling.
+        # A designation no grammar reads (`CP 1001:1947`, `BSI Shade gauge`)
+        # raises: the callers handle a raise the way they handle a parse miss —
+        # the record is kept, warned about, left out of `index-v2`, and stays
+        # in `index-v1` under its printed spelling.
         #
         # @param printed [String]
         # @return [Pubid::Identifier] a `Pubid::Bsi` identifier, or the foreign
