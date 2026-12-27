@@ -21,6 +21,17 @@ RSpec.describe Relaton::Fetch::CLI do
     it "shows the repository slug an adapter also answers to" do
       expect { run("list") }.to output(/bipm-metrologia \(rawdata-bipm-metrologia\)/).to_stdout
     end
+
+    it "skips an adapter whose flavor the installed relaton does not carry" do
+      path = File.expand_path("../fixtures/adapters/missing_flavor.rb", __dir__)
+      Relaton::Fetch::Adapters.autoload(:MissingFlavorFixture, path)
+
+      expect { run("list") }
+        .to output(/adapter MissingFlavorFixture unavailable/).to_stderr
+        .and output(/DATASET\s+DISPLAY/).to_stdout
+    ensure
+      Relaton::Fetch::Adapters.module_eval { remove_const(:MissingFlavorFixture) }
+    end
   end
 
   describe "version" do
@@ -82,6 +93,18 @@ RSpec.describe Relaton::Fetch::CLI do
         run("reference", "--output", output_root, "--fixture", reference_fixture, "--delay", "0")
       end.to output(/crawled reference: 11 written/).to_stdout
       expect(output_files).to include("crawl-report.json", "index-v2.yaml", "provenance.json")
+    end
+
+    it "crawls a dataset whose flavor is available while another's is not" do
+      path = File.expand_path("../fixtures/adapters/missing_flavor.rb", __dir__)
+      Relaton::Fetch::Adapters.autoload(:MissingFlavorFixture, path)
+
+      expect do
+        run("reference", "--output", output_root, "--fixture", reference_fixture, "--delay", "0")
+      end.to output(/crawled reference: 11 written/).to_stdout
+        .and output(/adapter MissingFlavorFixture unavailable/).to_stderr
+    ensure
+      Relaton::Fetch::Adapters.module_eval { remove_const(:MissingFlavorFixture) }
     end
 
     it "takes the dataset in the first position (the fleet's fetch command)" do
