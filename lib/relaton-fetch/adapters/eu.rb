@@ -60,7 +60,7 @@ module Relaton
                                  "day of the month (UTC) or with no cellar-since.txt, " \
                                  "else updates"
         # The start time of the last finished run, which the next update run reads
-        # from one day before: the shared workflow stages `data/` and
+        # from seven days before: the shared workflow stages `data/` and
         # `index*.yaml` and nothing else, so `crawler.rb` ran `git add` itself.
         commit_paths "cellar-since.txt"
 
