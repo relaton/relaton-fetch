@@ -1,0 +1,47 @@
+---
+id: ASHRAEGuideline362018
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: High-Performance Sequences of Operation for HVAC Systems
+  type: title-main
+- language: en
+  script: Latn
+  content: High-Performance Sequences of Operation for HVAC Systems
+  type: main
+source:
+- type: src
+  content: https://www.ashrae.org/technical-resources/bookstore/guideline-36
+docidentifier:
+- content: ASHRAE Guideline 36-2018
+  type: ASHRAE
+  primary: true
+date:
+- type: published
+  at: '2018'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: en
+      script: Latn
+      content: American Society of Heating, Refrigerating and Air-Conditioning Engineers
+    abbreviation:
+      content: ASHRAE
+    identifier:
+    - type: uri
+      content: https://www.ashrae.org/
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: published
+ext:
+  doctype:
+    content: guideline
+  flavor: ashrae

@@ -1,0 +1,96 @@
+AIA STANDARDS MEMORANDUM
+
+October 31, 2025
+
+TO:       National Aerospace Standards Committee (A6)
+
+FROM: Drake McGregor
+SUBJ: NAS/NASM Mailing 25-10
+
+
+
+      NAS No.                   Date             Rev    Status    Project/Custodian    3D                      Title
+
+                                                                                             SCREW, CAPTIVE, PAN HEAD, OFFSET
+ NA0132                   October 31, 2025         3      **       P755AIA-17446        Y    CRUCIFORM RECESS, TITANIUM, 660 MPa
+                                                                                             SHEAR, METRIC
+
+                                                                                             NUT, J TYPE SHEET SPRING, FOR SELF-
+ NAS488                   October 31, 2025         6      **       P755AIA-17212        Y
+                                                                                             TAPPING SCREWS
+
+                                                                                             NUT, SELF-LOCKING, HEXAGON, LOW
+ NAS679                   October 31, 2025        12      **       P755AIA-18414        Y
+                                                                                             HEIGHT
+
+                                                                                             SCREW, MACHINE, FLAT FILLISTER HEAD,
+ NAS1121-NAS1128          October 31, 2025        15      **          P2133AIA          Y    CLOSE TOLERANCE, SHORT THREAD,
+                                                                                             OFFSET CRUCIFORM, 160 KSI FTU
+
+                                                                                             RADIOGRAPHIC STANDARD FOR
+ NAS1514                  October 31, 2025         3     R,S       P755AIA-22424S       N    CLASSIFICATION OF FUSION WELD
+                                                                                             DISCONTINUITIES
+                                                                                             WASHER, LOCK, SPRING, HELICAL, HI-
+ NAS1676                  October 31, 2025         4      **          P2247AIA          Y
+                                                                                             COLLAR
+                                                                                             RIVET, BLIND, SELF-PLUGGING,
+ NAS1722                  October 31, 2025         5      **         P2510HFS           N
+                                                                                             MECHANICALLY LOCKED SPINDLE
+
+                                                                                             RIVET, BLIND, SELF-PLUGGING,
+ NAS1740                  October 31, 2025        10      **       P755AIA-20210        N    MECHANICALLY LOCKED SPINDLE,
+                                                                                             BULBED
+
+
+                                                                                             SELF-LOCKING, PLATE, TWO LUG, LOW
+ NAS1773                  October 31, 2025         3      **       P755AIA-20101        Y    HEIGHT, CBORED, FLOATING, 160 KSI,
+                                                                                             450 °F, 800 °F
+
+
+                                                                                             NUT, SELF-LOCKING, PLATE, TWO LUG,
+ NAS1775                  October 31, 2025         4      **       P755AIA-22243        Y    LOW HEIGHT, C'BORED, REDUCED RIVET
+                                                                                             SPACING, 160 KSI, 450 °F, 800 °F
+
+
+                                                                                             BOLT, BRAZIER HEAD, RIBBED OFFSET
+ NAS2842-NAS2850          October 31, 2025         6      **          P2065AIA          Y    CRUCIFORM AND DOVETAIL SLOT, 180
+                                                                                             KSI
+
+
+ NASM320                  October 31, 2025         4      **          P2530AIA          Y    NUT, PLAIN, CASTELLATED, SHEAR
+
+                                                                                             NUT, SELF-LOCKING, PLATE, CORNER,
+ NASM21056                October 31, 2025         3      **       P755AIA-21321        Y    LOW HEIGHT, CRES, 125 KSI Ftu, 450 °F &
+                                                                                             800 °F
+
+
+
+
+                                                                    1
+                                             Aerospace Industries Association of America, Inc.
+                   1000 Wilson Boulevard, Suite 1700   Arlington, VA 22209-3901 (703) 358-1000   www.aia-aerospace.org
+                                                                                             FASTENERS, SNAP, STYLE 2 (REGULAR
+ NASM27980                October 31, 2025         3      **       P755AIA-21311        Y
+                                                                                             WIRE SPRING CLAMP TYPE)
+
+                                                                                             TAPPING, THREAD FORMING, TYPE AB,
+ NASM51862                October 31, 2025         3      **          P2403AIA          Y    FLAT 82° COUNTERSUNK HEAD, CROSS-
+                                                                                             RECESSED
+
+Status Legend:
+ **    New Revision              *     Inactive for New Design
+ +     New Standard              X     Cancelled
+ R     Reaffirmed                RA    Reactivated
+ S     Stabilized                A     Amendment
+
+
+Enclosures
+cc: NASC A1, A2, A3 (without enclosures)
+
+
+
+
+                                                                    2
+                                             Aerospace Industries Association of America, Inc.
+                  1000 Wilson Boulevard, Suite 1700    Arlington, VA 22209-3901 (703) 358-1000   www.aia-aerospace.org
+

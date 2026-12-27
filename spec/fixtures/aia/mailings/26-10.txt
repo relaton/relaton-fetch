@@ -1,0 +1,130 @@
+AIA STANDARDS MEMORANDUM
+
+October 31, 2026
+
+TO:     National Aerospace Standards Committee (A6)
+        Civil Aviation Regulatory and Safety Committee
+
+
+FROM: Drake McGregor
+SUBJ: NAS/NASM Mailing 26-10
+
+
+
+ NAS No.                       Date               Rev          Status        Project/Custodian     3D    Title
+
+                                                                                                         NUT, SELF-LOCKING, PLATE,
+ NAS1032                 October 31, 2026          8             **           P755AIA-20207         Y    ONE LUG, REGULAR HEIGHT,
+                                                                                                         NON-CSK, FLOATING
+                                                                                                         NUT, SELF-LOCKING, PLATE,
+ NAS1033                 October 31, 2026          8             **              P2308AIA           Y    RIGHT ANGLE, REGULAR
+                                                                                                         HEIGHT, CBORE, FLOATING
+                                                                                                         SHIM, MINIATURE ANCHOR
+ NAS1195                 October 31, 2026          6             **           P755AIA-26211         Y
+                                                                                                         NUT
+                                                                                                         RIVET, SOLID, 100° FLUSH
+                                                                                                         SHEAR HEAD, A286
+ NAS1200                 October 31, 2026         13             **           P755AIA-26308         Y
+                                                                                                         CORROSION RESISTANT
+                                                                                                         STEEL AND NICKEL-COPPER
+                                                                                                         BOLT, SHEAR, 100° FLUSH
+                                                                                                         REDUCED HEAD, OFFSET
+ NAS1581                 October 31, 2026         15             **           P755AIA-26311         Y    CRUCIFORM, OFFSET
+                                                                                                         CRUCIFORM - RIBBED AND
+                                                                                                         DOVETAIL SLOT, 95 KSI Fsu
+                                                                                                         PACKING, ETHYLENE
+                                                                                                         PROPYLENE, PREFORMED O-
+ NAS1611                 October 31, 2026         13             **           P755AIA-26320         Y    RING, PHOSPHATE ESTER
+                                                                                                         RESISTANT (-65 ºF TO 250 / 300
+                                                                                                         °F)
+                                                                                                         PACKING, ETHYLENE
+                                                                                                         PROPYLENE PREFORMED, O-
+                                                                                                         RING PHOSPHATE ESTER
+ NAS1612                 October 31, 2026          9             **           P755AIA-26321         Y
+                                                                                                         RESISTANT, STRAIGHT
+                                                                                                         THREAD TUBE FITTING BOSS
+                                                                                                         (-65 ºF TO 250/300 °F)
+                                                                                                         PACKING, PREFORMED,
+ NAS1613                 October 31, 2026          7             **           P755AIA-26322         N    ETHYLENE PROPYLENE
+                                                                                                         RUBBER
+                                                                                                         BOLT, TENSION, HEX HEAD,
+                                                                                                         CLOSE TOLERANCE, A286
+                                                                                                         CRES, SHORT THREAD,
+ NAS6303-NAS6320         October 31, 2026         11             **              P2227AIA           Y
+                                                                                                         REDUCED MAJOR THREAD
+                                                                                                         DIA., SELF-LOCKING AND
+                                                                                                         NONLOCKING, 160 KSI Ftu
+                                                                                                         BOLT, 100° HEAD, RIBBED
+                                                                                                         CRUCIFORM RECESS, CLOSE
+ NAS7203-NAS7216         October 31, 2026          8             **              P2218AIA           Y    TOLERANCE, A286 CRES,
+                                                                                                         LONG THREAD, SELF-
+                                                                                                         LOCKING AND NON-LOCKING
+                                                                                                         RIVET, BLIND, PROTRUDING
+                                                                                                         HEAD, MECHANICALLY
+ NAS9301                 October 31, 2026          8             **           P755AIA-26323         Y    LOCKED SPINDLE, BULBED,
+                                                                                                         5056 ALUMINUM SLEEVE,
+                                                                                                         NOMINAL DIAMETER
+
+
+
+                                                                   1
+                                            Aerospace Industries Association of America, Inc.
+                   1100 Wilson Boulevard, Suite 2600    Arlington, VA 22209-3901 (703) 358-1000   www.aia-aerospace.org
+                                                                                                        RIVET, BLIND, 100° FLUSH
+                                                                                                        HEAD, MECHANICALLY
+ NAS9302                 October 31, 2026          8             **          P755AIA-26324         Y    LOCKED SPINDLE, BULBED,
+                                                                                                        5056 ALUMINUM SLEEVE,
+                                                                                                        NOMINAL DIAMETER
+                                                                                                        RIVET, BLIND, 100° FLUSH
+                                                                                                        HEAD, MECHANICALLY
+ NAS9303                 October 31, 2026          8             **          P755AIA-26325         Y    LOCKED SPINDLE, BULBED,
+                                                                                                        5056 ALUMINUM SLEEVE,
+                                                                                                        NOMINAL DIAMETER
+                                                                                                        RIVET, BLIND, PROTRUDING
+                                                                                                        HEAD, MECHANICALLY
+ NAS9304                 October 31, 2026          8             **          P755AIA-26401         Y    LOCKED SPINDLE, BULBED,
+                                                                                                        5056 ALUMINUM SLEEVE,
+                                                                                                        OVERSIZE DIAMETER
+                                                                                                        RIVET, BLIND, 100° FLUSH
+                                                                                                        HEAD, MECHANICALLY
+ NAS9305                 October 31, 2026          8             **          P755AIA-26402         Y    LOCKED SPINDLE, BULBED,
+                                                                                                        5056 ALUMINUM SLEEVE,
+                                                                                                        OVERSIZE DIAMETER
+                                                                                                        SAFETY MANAGEMENT
+ NAS9927                 October 31, 2026          1             X             CARS1005            N    SYSTEM PRACTICES FOR
+                                                                                                        DESIGN AND PRODUCTION
+                                                                                                        AEROSPACE INDUSTRIES
+                                                                                                        ASSOCIATION BIRD
+ NAS9934                 October 31, 2026          1             X             CARS1008            N
+                                                                                                        INGESTION WORKING GROUP
+                                                                                                        REPORT
+                                                                                                        RIVET, SOLID, 120° FLUSH
+ NASM14218               October 31, 2026          3             **          P755AIA-19202         Y    SHEAR HEAD, INTERFERENCE
+                                                                                                        FIT
+
+ NASM16535               October 31, 2026          2             **          P755AIA-26303         Y    RIVET, TUBULAR, OVAL HEAD
+
+                                                                                                        NUT, PLAIN, CLINCH AND NUT,
+                                                                                                        SELF-LOCKING, CLINCH, SELF
+ NASM45938/3             October 31, 2026          2             **          P755AIA-26301         Y
+                                                                                                        CLINCHING, KNURLED
+                                                                                                        COLLAR, 450 ºF AND 600 °F
+
+
+Status Legend:
+ **    New Revision              *     Inactive for New Design
+ +     New Standard              X     Cancelled
+ R     Reaffirmed                RA    Reactivated
+ S     Stabilized                A     Amendment
+
+
+Enclosures
+cc: NASC A1, A2, A3 (without enclosures)
+
+
+
+
+                                                                   2
+                                            Aerospace Industries Association of America, Inc.
+                  1100 Wilson Boulevard, Suite 2600    Arlington, VA 22209-3901 (703) 358-1000   www.aia-aerospace.org
+
