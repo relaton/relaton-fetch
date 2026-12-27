@@ -209,10 +209,15 @@ RSpec.shared_examples "a relaton-fetch enumerable adapter" do
     end
 
     def parses?(printed)
-      # The dataset's own parse (`Adapter#parse_pubid`): a dataset whose rows
-      # mix flavors declares the base `Pubid::Identifier` class, which has no
-      # `.parse` of its own — the adapter decides per designation.
-      adapter.parse_pubid(printed)
+      # A dataset whose rows mix flavors declares the base `Pubid::Identifier`,
+      # which has no `.parse` of its own: the adapter decides per designation
+      # through its own `parse_pubid` hook.
+      pubid_class = adapter_class.pubid_class
+      if pubid_class.respond_to?(:parse)
+        pubid_class.parse(printed)
+      else
+        adapter.parse_pubid(printed)
+      end
       true
     rescue StandardError
       false
