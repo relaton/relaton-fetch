@@ -29,8 +29,8 @@ module Relaton
         # @return [Hash{String => Class}]
         #
         def adapters(include_spec_only: false)
-          validate!
           classes = adapter_classes
+          validate!(classes)
           classes = classes.reject { |klass| klass.settings[:spec_only] } unless include_spec_only
           classes.each_with_object({}) { |klass, out| out[klass.settings[:dataset]] = klass }
         end
@@ -57,8 +57,9 @@ module Relaton
         # @return [Hash{String => Class}]
         #
         def repo_slugs
-          validate!
-          adapter_classes.each_with_object({}) do |klass, out|
+          classes = adapter_classes
+          validate!(classes)
+          classes.each_with_object({}) do |klass, out|
             Array(klass.settings[:repo_slugs]).each { |slug| out[slug] = klass }
           end
         end
@@ -83,10 +84,12 @@ module Relaton
         # so a broken adapter is reported at the first lookup rather than
         # mid-crawl.
         #
+        # @param classes [Array<Class>] the loaded adapters, when the caller has
+        #   them already: reading {#adapter_classes} a second time would log the
+        #   unavailable-adapter warning twice
         # @raise [Errors::Error] a malformed or duplicated declaration
         #
-        def validate!
-          classes = adapter_classes
+        def validate!(classes = adapter_classes)
           raise Errors::Error, "no adapters are declared under Relaton::Fetch::Adapters" if classes.empty?
 
           datasets = classes.map { |klass| klass.settings[:dataset] }
@@ -185,10 +188,36 @@ module Relaton
 
         # @return [Array<Class>] every Adapter subclass under {Adapters}, in
         #   constant order
+        #
+        # Every adapter's file names the flavor's model at load time
+        # (`item_class Relaton::Api::Item`) and requires `relaton/<flavor>`, so
+        # an adapter whose flavor the installed `relaton` gem does not carry
+        # raises `LoadError` or `NameError` when the namespace is read. That is
+        # not the dataset's fault — a repository pins relaton, and a release
+        # may predate the flavor — and it must not take the rest of the fleet
+        # down with it: every dataset's crawl shares this enumeration. The
+        # adapter is skipped with a warning naming it and what it needs; the
+        # others stay.
         def adapter_classes
-          Adapters.constants(false).sort.map { |name| Adapters.const_get(name) }
-                    .select { |klass| klass.is_a?(Class) && klass < Adapter }
-                    .sort_by { |klass| klass.settings[:dataset].to_s }
+          Adapters.constants(false).sort.filter_map { |name| adapter_constant(name) }
+                  .select { |klass| klass.is_a?(Class) && klass < Adapter }
+                  .sort_by { |klass| klass.settings[:dataset].to_s }
+        end
+
+        private
+
+        # The adapter a constant names, or nil when its file cannot be loaded.
+        #
+        # @param name [Symbol] an autoload line under {Adapters}
+        # @return [Class, nil] nil when the installed relaton lacks its flavor
+        def adapter_constant(name)
+          Adapters.const_get(name)
+        rescue LoadError, NameError => e
+          version = defined?(::Relaton::VERSION) ? ::Relaton::VERSION : "unknown"
+          Kernel.warn "adapter #{name} unavailable: #{e.message} — skipped; it needs " \
+                      "a relaton release that carries its flavor (this relaton is " \
+                      "#{version})"
+          nil
         end
       end
     end

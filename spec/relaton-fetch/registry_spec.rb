@@ -31,6 +31,35 @@ RSpec.describe Relaton::Fetch::Registry do
     end
   end
 
+  describe ".adapter_classes when a flavor is unavailable" do
+    # The adapter under test raises LoadError when its file loads — what
+    # `require "relaton/api"` does on a relaton release that predates the
+    # flavor (relaton/relaton#958). The enumeration must skip it, not abort:
+    # every dataset's crawl shares it.
+    around do |example|
+      path = File.expand_path("../fixtures/adapters/missing_flavor.rb", __dir__)
+      Relaton::Fetch::Adapters.autoload(:MissingFlavorFixture, path)
+      example.run
+    ensure
+      Relaton::Fetch::Adapters.module_eval { remove_const(:MissingFlavorFixture) }
+    end
+
+    it "skips it with a warning, and keeps the adapters that can be loaded" do
+      classes = nil
+      expect { classes = described_class.adapter_classes }
+        .to output(/adapter MissingFlavorFixture unavailable: cannot load such file -- relaton\/no_such_flavor — skipped/)
+        .to_stderr
+
+      expect(classes).to include(Relaton::Fetch::Adapters::Reference)
+      expect(classes.map { |klass| klass.settings[:dataset] }).not_to include("missing-flavor")
+    end
+
+    it "still validates the datasets that can be loaded" do
+      expect { described_class.validate! }
+        .to output(/MissingFlavorFixture unavailable/).to_stderr
+    end
+  end
+
   describe ".validate!" do
     it "accepts the declared adapters" do
       expect(described_class.validate!).to be(true)
