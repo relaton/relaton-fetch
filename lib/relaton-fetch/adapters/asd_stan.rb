@@ -242,15 +242,25 @@ module Relaton
         end
 
         # @param markup [String] a heading's inner markup
-        # @return [String] its text, whitespace collapsed
+        # @return [String] its text, tags stripped and whitespace collapsed
         def text_of(markup)
-          unescape(markup.to_s.gsub(/<[^>]+>/, "")).gsub(/\s+/, " ").strip
+          strip_tags(unescape(markup.to_s)).gsub(/\s+/, " ").strip
         end
 
         # @param text [String] markup with HTML entities
         # @return [String]
         def unescape(text)
           Relaton::Core::Escape.unescape_html(text)
+        end
+
+        # Tags are stripped **after** the entities are decoded: a heading that
+        # states a literal `&lt;script&gt;` decodes to markup, and no record may
+        # carry an element.
+        #
+        # @param text [String] decoded markup
+        # @return [String]
+        def strip_tags(text)
+          text.gsub(/<[^>]*>/, "")
         end
 
         # @param text [String] a heading's eight-digit date, `20251118`
