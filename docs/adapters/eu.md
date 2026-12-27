@@ -52,7 +52,7 @@ system "git", "add", "--", "cellar-since.txt"
   index and the cursor are written — so a failed crawl leaves `data/` as it was.
   The index files are removed first (an update run adds to the index; a full run
   replaces it).
-* **Updates (`eu-cellar-updates`)** — the works CELLAR changed since one day
+* **Updates (`eu-cellar-updates`)** — the works CELLAR changed since seven days
   before the last finished run, 1 to about 12 pages. It cannot see a work CELLAR
   deleted, which is why the full crawl still runs monthly. It is handed
   `prune: false` whatever `--prune` says: the fetcher raises `ArgumentError`
