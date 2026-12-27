@@ -131,10 +131,20 @@ module Relaton
         end
 
         # @param markup [String] a headline's inner markup
-        # @return [String] its text, whitespace collapsed
+        # @return [String] its text, tags stripped and whitespace collapsed
         def text_of(markup)
-          Relaton::Core::Escape.unescape_html(markup.to_s.gsub(/<[^>]+>/, ""))
-                               .gsub(/\s+/, " ").strip
+          strip_tags(Relaton::Core::Escape.unescape_html(markup.to_s))
+            .gsub(/\s+/, " ").strip
+        end
+
+        # Tags are stripped **after** the entities are decoded: a heading that
+        # states a literal `&lt;script&gt;` decodes to markup, and no record may
+        # carry an element.
+        #
+        # @param text [String] decoded markup
+        # @return [String]
+        def strip_tags(text)
+          text.gsub(/<[^>]*>/, "")
         end
       end
     end
