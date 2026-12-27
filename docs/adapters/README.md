@@ -40,6 +40,11 @@ An adapter page records:
 | `Adapters::Asme` | `asme` | `:enumerable` | [asme.md](asme.md) |
 | `Adapters::Aami` | `aami` | `:enumerable` | [aami.md](aami.md) |
 | `Adapters::Api` | `api` | `:index_only` | [api.md](api.md) |
+| `Adapters::AsdStan` | `asd-stan` | `:enumerable` | [asd-stan.md](asd-stan.md) |
+| `Adapters::Aia` | `aia` | `:enumerable` | [aia.md](aia.md) |
+| `Adapters::Amca` | `amca` | `:enumerable` | [amca.md](amca.md) |
+| `Adapters::Ashrae` | `ashrae` | `:index_only` | [ashrae.md](ashrae.md) |
+| `Adapters::Csa` | `csa` | `:index_only` | [csa.md](csa.md) |
 | `Adapters::Easc` | `easc` | `:index_only` | [easc.md](easc.md) |
 | `Adapters::Gost` | `gost` | `:index_only` | [gost.md](gost.md) |
 | `Adapters::Iala` | `iala` | `:index_only` | [iala.md](iala.md) |

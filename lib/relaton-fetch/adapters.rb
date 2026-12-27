@@ -154,6 +154,17 @@ module Relaton
       autoload :Aami, "relaton-fetch/adapters/aami"
       autoload :Asme, "relaton-fetch/adapters/asme"
       autoload :Api, "relaton-fetch/adapters/api"
+
+      # The second wave of native publishers (relaton/relaton#951): three
+      # catalogues a crawler can read — ASD-STAN's listing pages, AIA's NAS/NASM
+      # mailings, AMCA's sitemap — and the two publishers whose sites answer
+      # every request with a Cloudflare challenge (ASHRAE, CSA), whose datasets
+      # are index-only until a source can read them.
+      autoload :AsdStan, "relaton-fetch/adapters/asd_stan"
+      autoload :Aia, "relaton-fetch/adapters/aia"
+      autoload :Amca, "relaton-fetch/adapters/amca"
+      autoload :Ashrae, "relaton-fetch/adapters/ashrae"
+      autoload :Csa, "relaton-fetch/adapters/csa"
     end
   end
 end
