@@ -46,9 +46,13 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
   # A row whose published date the catalogue spells wrongly: the mapping
   # cannot read it.
   let(:failing_id) { "BS EN 1993-1-1:2022" }
-  # A standard row whose designator the grammar cannot read: a foreign
-  # designation BSI resells, so the BSI grammar never accepts it. Kept, reported.
-  let(:unparseable_id) { "SAE AS 5652A:2025" }
+  # A standard row whose designator the BSI grammar cannot read: a foreign
+  # designation BSI resells. Kept and reported by `fetch`; in `index-v2` it is
+  # keyed by the foreign publisher's own pubid (see "the indexes").
+  let(:resold_id) { "SAE AS 5652A:2025" }
+  # Every designator in the fixture catalogue indexes: BSI's own under its BSI
+  # pubid, the resold SAE row under the SAE one.
+  let(:unparseable_id) { nil }
   # The catalogue's updated_at is the record's date, so `--since` is real.
   let(:since_date) { Date.new(2026, 1, 1) }
   let(:ids_since) do
@@ -82,8 +86,13 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     it "walks the Algolia index itself" do
       expect(adapter_class.settings[:mode]).to eq(:enumerable)
       expect(adapter_class.resolved_item_class).to eq(Relaton::Bsi::Item)
-      expect(adapter_class.pubid_class).to eq(::Pubid::Bsi::Identifier)
+      expect(adapter_class.pubid_class).to eq(::Pubid::Identifier)
       expect(adapter_class.settings[:default_prefix]).to eq("BSI")
+    end
+
+    it "indexes under the base class, because its rows mix flavors" do
+      expect(adapter_class.settings[:pubid_flavor]).to eq(:Bsi)
+      expect(adapter_class::FOREIGN_FLAVORS.first(2)).to eq(%i[Astm Sae])
     end
 
     it "derives the legacy index, which is the printed designation" do
@@ -311,7 +320,7 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     end
 
     it "keeps a standard row whose designator the grammar cannot read" do
-      odd = records.find { |r| r.printed_id == unparseable_id }
+      odd = records.find { |r| r.printed_id == resold_id }
 
       expect(adapter.fetch(odd, ctx).item.docidentifier.first.content).to eq("SAE AS 5652A:2025")
       expect(log_io.string).to include("keeping sae-as-5652a-2025: unparseable designator")
@@ -369,45 +378,125 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     it "answers a BSI identifier for the catalogue's own designators" do
       expect(adapter.parse_pubid("BS EN 50054:1999")).to be_a(::Pubid::Bsi::Identifier)
       expect(adapter.parse_pubid("BS ISO 9001:2015")).to be_a(::Pubid::Bsi::Identifier)
+      expect(adapter.parse_pubid("BSI Flex 8670:2019")).to be_a(::Pubid::Bsi::Identifier)
     end
 
-    it "refuses a designator that parses into another flavor's identifier" do
-      expect { adapter.parse_pubid("ISO 13823:2008") }
-        .to raise_error(Relaton::Fetch::Errors::Error, /not a BSI one/)
+    # BSI resells other publishers' standards under the publisher's own
+    # designation (relaton-data-bsi#4). The record stays BSI's; the index key
+    # is the foreign publisher's identifier.
+    it "routes a resold designation to its publisher's grammar" do
+      astm = adapter.parse_pubid("ASTM A0001-00R05")
+
+      expect(astm).to be_a(::Pubid::Astm::Identifiers::Standard)
+      expect(astm.to_s).to eq("ASTM A0001-00(R05)")
+      expect(adapter.parse_pubid("SAE J3117/2_202209:2022")).to be_a(::Pubid::Sae::Identifier)
+      expect(adapter.parse_pubid("ASME B5.50-2015")).to be_a(::Pubid::Asme::Identifiers::Standard)
+      expect(adapter.parse_pubid("API PUBL 4613:1994")).to be_a(::Pubid::Api::Identifiers::Publication)
+      expect(adapter.parse_pubid("AAMI TIR30:2011 (2016)")).to be_a(::Pubid::Aami::Identifiers::Standard)
+      expect(adapter.parse_pubid("UL 508A")).to be_a(::Pubid::Ul::Identifiers::Standard)
+      expect(adapter.parse_pubid("ISO 17097:2024")).to be_a(::Pubid::Iso::Identifiers::InternationalStandard)
+      expect(adapter.parse_pubid("IEC 62629-1-2:2021")).to be_a(::Pubid::Iec::Identifiers::InternationalStandard)
+      expect(adapter.parse_pubid("EN 13306:2016")).to be_a(::Pubid::CenCenelec::Identifiers::EuropeanNorm)
+      expect(adapter.parse_pubid("ANSI X9.62-2005")).to be_a(::Pubid::Ansi::Identifiers::Standard)
     end
 
-    it "routes a foreign publisher's designation by its prefix, before parsing" do
-      expect { adapter.parse_pubid("ASTM D4175 - 23a") }
-        .to raise_error(Relaton::Fetch::Errors::Error, /foreign publisher's designation/)
-      expect { adapter.parse_pubid("SAE J3117/2_202209:2022") }
-        .to raise_error(Relaton::Fetch::Errors::Error, /foreign publisher's designation/)
-      expect { adapter.parse_pubid("ISO/IEC 27001:2013") }
-        .to raise_error(Relaton::Fetch::Errors::Error, /foreign publisher's designation/)
+    # The BSI grammar reads a co-published row into another flavor's identifier
+    # (`Pubid::Bsi::Identifier.parse("ISO 13823:2008")` answers an ISO one):
+    # the row used to be refused for that, and is keyed by the foreign parse.
+    it "routes a designation the BSI grammar reads as another flavor's identifier" do
+      expect(adapter.parse_pubid("ISO 13823:2008")).to be_a(::Pubid::Iso::Identifiers::InternationalStandard)
+      expect(adapter.parse_pubid("CWA 15455:2005")).to be_a(::Pubid::CenCenelec::Identifiers::CenWorkshopAgreement)
     end
 
-    it "refuses a designation that parses into another flavor's identifier" do
-      expect { adapter.parse_pubid("CWA 15455:2005") }
-        .to raise_error(Relaton::Fetch::Errors::Error, /parses as a Pubid::CenCenelec/)
+    it "keeps the declared order where two grammars claim one designation" do
+      expect(adapter.parse_pubid("ISO/IEC 27001:2013")).to be_a(::Pubid::Iso::Identifiers::InternationalStandard)
+    end
+
+    it "raises for a designation no grammar reads" do
+      expect { adapter.parse_pubid("CP 1001:1947") }
+        .to raise_error(Relaton::Fetch::Errors::Error, /no reseller grammar reads it/)
+      expect { adapter.parse_pubid("BSI Shade gauge") }
+        .to raise_error(Relaton::Fetch::Errors::Error, /no reseller grammar reads it/)
     end
   end
 
   describe "the indexes" do
-    it "keep a co-published row in index-v1 and leave it out of index-v2" do
-      co_published = catalogue.first.dup
-      co_published["handle"] = "general-principles-on-the-design-of-structures-for-durability"
-      co_published["id"] = 7100000000001
-      co_published["title"] = "General principles on the design of structures for durability"
-      co_published["meta"] = { "global" => { "primaryDesignator" => ["ISO 13823:2008"], "publishedDate" => "2008-06-14",
-                                            "publisher" => "ISO", "status" => "Under Review" } }
-      serve_catalogue(catalogue + [co_published])
+    # A standard row BSI resells under the publisher's own designation, and one
+    # whose designator no grammar reads.
+    let(:resold) do
+      catalogue.first.dup.merge(
+        "handle" => "standard-specification-for-pipe-thread-identifiers",
+        "id" => 7100000000002,
+        "title" => "Standard Specification for Pipe, Thread Identifiers",
+        "meta" => { "global" => { "primaryDesignator" => ["ASTM A0001-00R05"], "publishedDate" => "2005-01-14",
+                                  "publisher" => "ASTM", "status" => "Current" } },
+      )
+    end
+    let(:unreadable) do
+      catalogue.first.dup.merge(
+        "handle" => "specification-for-brass-tubes",
+        "id" => 7100000000003,
+        "title" => "Specification for brass tubes",
+        "meta" => { "global" => { "primaryDesignator" => ["CP 1001:1947"], "publishedDate" => "1947-04-01",
+                                  "status" => "Withdrawn" } },
+      )
+    end
+    let(:co_published) do
+      catalogue.first.dup.merge(
+        "handle" => "general-principles-on-the-design-of-structures-for-durability",
+        "id" => 7100000000001,
+        "title" => "General principles on the design of structures for durability",
+        "meta" => { "global" => { "primaryDesignator" => ["ISO 13823:2008"], "publishedDate" => "2008-06-14",
+                                  "publisher" => "ISO", "status" => "Under Review" } },
+      )
+    end
+
+    def row_id(printed)
+      index_rows.find { |row| row[:file].include?(printed) }&.dig(:id)
+    end
+
+    before { serve_catalogue(catalogue + [resold, unreadable, co_published]) }
+
+    it "key a resold designation by its own publisher's pubid, and keep the BSI spelling in index-v1" do
       run_crawl
 
-      expect(index_rows.map { |row| row[:id].to_s }).not_to include("ISO 13823:2008")
-      expect(index_rows("index-v1").map { |row| row[:id] }).to include("ISO 13823:2008", unparseable_id)
-      expect(data_files.size).to eq(written_ids.size + 1)
-      expect(report["lists"]["unindexed"].map { |row| row["id"] })
-        .to contain_exactly(unparseable_id, "ISO 13823:2008")
-      expect(log_io.string).to include("foreign publisher's designation")
+      id = row_id("standard-specification-for-pipe-thread-identifiers")
+      expect(id["_type"]).to eq("pubid:astm:standard")
+      expect(id).to include("number" => "0001", "letter" => "A", "year" => "2000", "reapproval" => "R05")
+      # The record's own docidentifier is untouched: the record stays BSI's.
+      stored = Relaton::Bsi::Item.from_yaml(File.read(data_files.find { |f| f.include?("standard-specification-for-pipe") }))
+      expect(stored.docidentifier.first.content).to eq("ASTM A0001-00R05")
+      expect(stored.docidentifier.first.type).to eq("BSI")
+      # The printed BSI spelling is what index-v1 keeps.
+      expect(index_rows("index-v1").map { |row| row[:id] }).to include("ASTM A0001-00R05")
+    end
+
+    it "key a co-published row by the flavor its designation parses into" do
+      run_crawl
+
+      expect(row_id("general-principles-on-the-design-of-structures-for-durability")["_type"])
+        .to eq("pubid:iso:international-standard")
+      expect(index_rows("index-v1").map { |row| row[:id] }).to include("ISO 13823:2008")
+    end
+
+    it "key a true BSI designation by its Pubid::Bsi identifier" do
+      run_crawl
+
+      expect(row_id("electrical-apparatus-for-the-detection-and-measurement-of-combustible-gases")["_type"])
+        .to start_with("pubid:bsi:")
+      expect(index_rows("index-v1").map { |row| row[:id] }).to include("BS EN 50054:1999")
+    end
+
+    it "leave a designation no grammar reads unindexed, with the reason counted" do
+      run_crawl
+
+      expect(index_rows.map { |row| row[:file] }).not_to include(a_string_including("specification-for-brass-tubes"))
+      unindexed = report["lists"]["unindexed"]
+      expect(unindexed.map { |row| row["id"] }).to include("CP 1001:1947")
+      expect(unindexed.find { |row| row["id"] == "CP 1001:1947" }["error"])
+        .to include("no reseller grammar reads it")
+      expect(report["counts"]["records_unindexed"]).to eq(unindexed.size)
+      expect(log_io.string).to include("no reseller grammar reads it")
     end
   end
 end
