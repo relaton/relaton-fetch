@@ -191,6 +191,17 @@ RSpec.describe Relaton::Fetch::Adapters::Aia do
       expect(titles.join(" ")).not_to include("Aerospace Industries Association of America, Inc.")
     end
 
+    it "reads a wrapped date from the fragments its column carries" do
+      # 26-09 prints its date column narrow: the date is split across the lines
+      # above and below each row (`September 30,` / `2026`).
+      rows = described_class.rows(body("mailings/26-09.txt"))
+
+      expect(rows.size).to eq 15
+      expect(rows.first).to include("designation" => "NA0075-NA0076",
+                                    "date" => "September 30, 2026")
+      expect(rows.first["title"]).to start_with("NUT, CAPTIVE WASHER,")
+    end
+
     it "answers no row for a text that carries none" do
       expect(described_class.rows("AIA STANDARDS MEMORANDUM\n")).to be_empty
     end

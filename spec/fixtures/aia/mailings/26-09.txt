@@ -1,0 +1,109 @@
+AIA STANDARDS MEMORANDUM
+
+September 30, 2026
+
+TO:       National Aerospace Standards Committee (A6)
+          Export Controls Committee
+          Quality Assurance Committee
+
+
+FROM: Drake McGregor
+SUBJ: NAS/NASM Mailing 26-09
+
+
+
+ NAS No.                  Date                Rev              Status       Project/Custodian    3D    Title
+
+                                                                                                       NUT, CAPTIVE WASHER,
+                     September 30,                                                                     SHEAR TYPE, SELF-LOCKING,
+ NA0075-NA0076                                 4                 **           P755AIA-24202       Y
+                         2026                                                                          COUNTERBORED, 1100 MPa,
+                                                                                                       METRIC, 235 °C AND 425 °C
+                                                                                                       SCREW, CAP, SOCKET HEAD,
+                     September 30,
+       NA0274                                  2                 **           P755AIA-26318       Y    FULL THREAD, 300 SERIES
+                         2026
+                                                                                                       CRES, 500 MPa Ftu, METRIC
+                                                                                                       NUT, SELF-LOCKING, PLATE,
+                     September 30,
+      NAS1027                                  7                 **           P755AIA-17307       Y    CORNER, REGULAR HEIGHT,
+                         2026
+                                                                                                       NON-CSK
+                                                                                                       RIVET, SOLID, UNIVERSAL
+                     September 30,
+      NAS1198                                  8                 **           P755AIA-26305       Y    HEAD, A286 CORROSION
+                         2026
+                                                                                                       RESISTANT STEEL
+                                                                                                       TERMINAL, LUG, SINGLE HOLE
+                     September 30,
+      NAS1494                                  3                 **           P755AIA-19221       N    TONGUE, SINGLE BARREL,
+                         2026
+                                                                                                       PRESSURE GRIP TYPE
+                     September 30,                                                                     WASHER, PLAIN AND CSK,
+      NAS1587                                  7                 **             P2613AIA          Y
+                         2026                                                                          1200 °F
+                                                                                                       SCREW, HEX HEAD,
+                     September 30,                                                                     CRUCIFORM RECESS, FULL
+      NAS1801                                  5                 **              P2559AB          Y
+                         2026                                                                          THREAD, ALLOY STEEL, 160
+                                                                                                       KSI Ftu
+                                                                                                       TRADE COMPLIANCE STANDARD
+                                                                                                       PART 1: DOCUMENT MARKING,
+                     September 30,
+      NAS9400-1                              NEW                 S               ECC016           N    STORAGE, AND ELECTRONIC
+                         2026
+                                                                                                       TRANSMISSION OF TECHNICAL
+                                                                                                       DATA
+                                                                                                       TRADE COMPLIANCE STANDARD
+                     September 30,
+      NAS9400-2                              NEW                 S               ECC017           N    PART 2: JURISDICTIONAL
+                         2026
+                                                                                                       ANALYSIS AND
+                                                                                                       TRADE COMPLIANCE STANDARD
+                     September 30,
+      NAS9400-3                              NEW                 S               ECC018           N    PART 3: FACILITY VISITS BY
+                         2026
+                                                                                                       FOREIGN NATIONALS
+                                                                                                       NONDESTRUCTIVE
+                     September 30,
+       NAS999                           CANCELLATION             X                Q014            N    INSPECTION OF ADVANCED
+                         2026
+                                                                                                       COMPOSITE STRUCTURES
+                                                                                                       FASTENER TEST METHODS
+                     September 30,
+  NASM1312-17                                  2                 **           P755AIA-18107       N    METHOD 17 STRESS
+                         2026
+                                                                                                       RELAXATION
+                     September 30,                                                                     PIN, SPRING, TUBULAR,
+   NASM10971                                   2                 **           P755AIA-26302       N
+                         2026                                                                          COILED AND SLOTTED
+                                                                                                       PIN, QUICK RELEASE, SELF-
+                     September 30,                                                                     RETAINING, POSITIVE
+   NASM17985                                   3                 **           P755AIA-23171       Y
+                         2026                                                                          LOCKING, SINGLE ACTING, “T”
+                                                                                                       HANDLE
+                                                                                                       RIVET, BLIND, NON-
+                     September 30,
+   NASM20604                                   4                 **             P2235AIA          Y    STRUCTURAL, UNIVERSAL
+                         2026
+                                                                                                       HEAD, CLASS 1
+                                                                1
+                                         Aerospace Industries Association of America, Inc.
+                  1100 Wilson Boulevard, Suite 2600   Arlington, VA 22209-3901 (703) 358-1000   www.aia-aerospace.org
+Status Legend:
+ **    New Revision              *     Inactive for New Design
+ +     New Standard              X     Cancelled
+ R     Reaffirmed                RA    Reactivated
+ S     Stabilized                A     Amendment
+
+
+Enclosures
+cc: NASC A1, A2, A3 (without enclosures)
+
+
+
+
+                                                                  2
+                                           Aerospace Industries Association of America, Inc.
+                  1100 Wilson Boulevard, Suite 2600   Arlington, VA 22209-3901 (703) 358-1000   www.aia-aerospace.org
+
