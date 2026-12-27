@@ -34,10 +34,11 @@ module Relaton
       # `- TC` suffixes) are **stripped** before the designator is parsed; a
       # designator the grammar cannot read **stays when the row is a standard**
       # and is reported, while a non-standard row with one (a marketing kit, a
-      # publication) is **skipped**; and a designator that parses into another
-      # flavor's identifier (a co-published ISO/IEC/CEN row) is **skipped in
-      # index-v2** and kept in `index-v1`, because the structured index carries
-      # `Pubid::Bsi` identifiers only. The crawl **never deletes**.
+      # publication) is **skipped**; and a designator BSI resells under its own
+      # publisher's designation (ASTM, SAE, ISO, IEC, …) is **routed** to that
+      # publisher's grammar and keyed in `index-v2` by the parsed foreign
+      # identifier, so the standards BSI resells are found under their own
+      # flavour's key as well (relaton-data-bsi#4). The crawl **never deletes**.
       #
       # See docs/adapters/bsi.md.
       #
@@ -46,16 +47,34 @@ module Relaton
         # `Relaton::Bsi::HitCollection::DOMAIN`).
         SHOP = "https://shop.bsigroup.com".freeze
 
+        # The foreign publishers whose grammars a resold designation is routed
+        # to when the BSI grammar refuses it (relaton-data-bsi#4), in the order
+        # they are consulted. BSI resells these publishers' standards under the
+        # publisher's own designation (`ASTM D5585 - 21`, `SAE AS 5652A:2025`,
+        # `ISO 17097:2024`, `IEC 62629-1-2:2021`, `EN 13306:2016`, …), which is
+        # not a BSI identifier: keying the row on the foreign pubid keeps the
+        # record in the BSI dataset while filing it where a query for that
+        # standard will look.
+        FOREIGN_FLAVORS = %i[Astm Sae Asme Api Aami Ul Iso Iec CenCenelec Ansi].freeze
+
         dataset "bsi"
         pubid_flavor :Bsi
+        # The rows mix flavours — a BSI identifier for BSI's own documents, the
+        # foreign publisher's for a resold designation — so the index is built
+        # with the base class, which deserializes a row hash across flavours by
+        # its `_type` (the NISO pattern). Declaring `Pubid::Bsi` here would
+        # make the index writer's ordering check skip the root-number sort
+        # whenever the first row happened to be a foreign one.
+        pubid_class ::Pubid::Identifier
         item_class Relaton::Bsi::Item
         display "BSI"
         source_url SHOP
         default_prefix "BSI"
         index_name "index-v2"
         # The repository publishes both flavours: `index-v1` is the printed
-        # designation — co-published rows included — and `index-v2` the
-        # structured Pubid::Bsi id.
+        # designation — every row, resold rows under the BSI spelling
+        # included — and `index-v2` the structured identifier (the foreign
+        # publisher's, for a resold designation).
         derives_v1 true
         # The repository's crawl never deletes: `Build` writes and updates, and
         # `Indexer` rebuilds both indexes over whatever `data/` holds. A
@@ -123,34 +142,48 @@ module Relaton
         end
 
         #
-        # The index key of a record is a `Pubid::Bsi` identifier or none: a
-        # printed id that parses into another flavor's identifier (the
-        # catalogue's co-published `ISO 9001:2015`, `IEC 60068-2-1:2007` rows)
-        # is reported and left out of `index-v2`, exactly as the repository's
-        # indexer skips it — the ISO/CEN canonical records live in their own
-        # flavors' datasets. The callers handle a raise the way they handle a
-        # parse miss: the record is kept, warned about, never indexed.
+        # The index key of a record: a `Pubid::Bsi` identifier for BSI's own
+        # designations, the foreign publisher's identifier for a designation
+        # BSI resells.
         #
-        # A foreign publisher's designation (BSI resells ASTM, SAE, ISO, …) is
-        # routed by its prefix **before** any parse: 85,062 of the 85,373
-        # unindexed rows at the 2026-12-26 rebuild are these, so parsing each
-        # one as a BSI identifier only buys 85k failing parses and a grammar
-        # complaint about a row the grammar was never meant to read
-        # (relaton-data-bsi#4).
+        # **BSI's own.** A BSI designation (`BS EN ISO 9001:2015`,
+        # `BS 7671:2018+A1:2020`, `PAS 24:2016`) is keyed in `index-v2` by its
+        # `Pubid::Bsi` parse, as it always was. The BSI spelling is its own
+        # identifier and stays the structured key — the reseller forms BSI
+        # prints (`BS EN ISO …`, `BS ISO …`) match through it.
+        #
+        # **Resold designations.** BSI resells other publishers' standards under
+        # the publisher's own designation — `ASTM D5585 - 21`,
+        # `SAE AS 5652A:2025`, `ISO 17097:2024`, `IEC 62629-1-2:2021`,
+        # `EN 13306:2016` — which is not a BSI identifier (85,062 of the 85,373
+        # unindexed rows at the 2026-12-26 rebuild). The designation is routed
+        # to the publisher's grammar ({FOREIGN_FLAVORS}, in the declared order)
+        # and the row is keyed by **that** pubid, pointing at the BSI record's
+        # file, so a lookup for the standard finds the BSI realisation beside
+        # the publisher's own record (relaton-data-bsi#4). The stored record's
+        # docidentifier is never touched — the record stays BSI's.
+        #
+        # A designation the BSI grammar reads as another flavour's identifier
+        # (the catalogue's co-published `ISO 9001:2015`, `CWA 15455:2005` rows)
+        # is routed the same way: the foreign parse is the key.
+        #
+        # A designation no grammar reads (`BS T 48:1921`, `CP 1001:1947`) raises:
+        # the callers handle a raise the way they handle a parse miss — the
+        # record is kept, warned about, left out of `index-v2`, and stays in
+        # `index-v1` under its printed spelling.
         #
         # @param printed [String]
-        # @return [Pubid::Bsi::Identifier]
-        # @raise [Errors::Error] the designation is not a BSI identifier
+        # @return [Pubid::Identifier] a `Pubid::Bsi` identifier, or the foreign
+        #   publisher's identifier for a resold designation
+        # @raise [Errors::Error] no grammar reads the designation
         #
         def parse_pubid(printed)
-          if Build.foreign_prefix?(printed)
-            raise Errors::Error, "#{printed}: a foreign publisher's designation, not a BSI one"
-          end
+          text = printed.to_s
+          pubid = bsi_pubid(text) || foreign_pubid(text)
+          return pubid if pubid
 
-          pubid = super
-          return pubid if pubid.is_a?(::Pubid::Bsi::Identifier)
-
-          raise Errors::Error, "#{printed} parses as a #{pubid.class} identifier, not a BSI one"
+          raise Errors::Error, "#{text}: not a BSI identifier, and no reseller " \
+                               "grammar reads it"
         end
 
         # The repository's own file name: the catalogue handle.
@@ -162,6 +195,70 @@ module Relaton
         end
 
         private
+
+        # The BSI grammar's own read of a printed designation, or nil when it
+        # has none: a foreign publisher's leading prefix never reaches the
+        # grammar (the 85k resold rows bought nothing but failing parses before
+        # the prefix routing, relaton-data-bsi#4), and a parse that lands in
+        # another flavour's identifier is not a BSI key — {#foreign_pubid}
+        # routes those through the declared order instead.
+        #
+        # @param printed [String]
+        # @return [Pubid::Bsi::Identifier, nil]
+        #
+        def bsi_pubid(printed)
+          return if Build.foreign_prefix?(printed)
+
+          pubid = ::Pubid::Bsi::Identifier.parse(printed)
+          pubid if pubid.is_a?(::Pubid::Bsi::Identifier)
+        rescue ::Pubid::Errors::Error, ArgumentError, TypeError
+          nil
+        end
+
+        #
+        # The first reseller grammar that reads `printed`, in the declared
+        # order ({FOREIGN_FLAVORS}).
+        #
+        # The grammars whose declared prefixes claim the designation are
+        # consulted first, the rest afterwards: a co-published designation
+        # (`ISO/IEC 27001:2013`) is claimed by two grammars and the declared
+        # order still decides between them, while a designation no prefix table
+        # names (`IWA 26:2017`) keeps the full walk. A grammar that reads the
+        # string answers its identifier; one that cannot is skipped, exactly as
+        # a caller of `Pubid.parse` skips it — only a parse failure means "not
+        # this grammar's identifier".
+        #
+        # @param printed [String]
+        # @return [Pubid::Identifier, nil] nil when no grammar reads it
+        #
+        def foreign_pubid(printed)
+          claimed = FOREIGN_FLAVORS.select { |flavor| prefix_claims?(flavor, printed) }
+          (claimed + (FOREIGN_FLAVORS - claimed)).each do |flavor|
+            pubid = flavor_pubid(flavor, printed)
+            return pubid if pubid
+          end
+          nil
+        end
+
+        # @param flavor [Symbol] a `Pubid` flavor module
+        # @param printed [String]
+        # @return [Pubid::Identifier, nil] its parse, or nil when it cannot
+        #   read the designation
+        def flavor_pubid(flavor, printed)
+          ::Pubid.const_get(flavor)::Identifier.parse(printed)
+        rescue ::Pubid::Errors::Error, ArgumentError, TypeError
+          nil
+        end
+
+        # Whether one of a flavor's declared prefixes leads `printed` at a token
+        # boundary — the same rule `Pubid.parse` prunes its own dispatch with.
+        #
+        # @param flavor [Symbol]
+        # @param printed [String]
+        # @return [Boolean]
+        def prefix_claims?(flavor, printed)
+          ::Pubid.const_get(flavor).prefixes.any? { |prefix| ::Pubid.prefix_match?(printed, prefix) }
+        end
 
         # @param hit [Hash] a catalogue record
         # @return [Record]

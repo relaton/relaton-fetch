@@ -94,23 +94,42 @@ is `UpstreamChanged`: counted, listed, never fatal to the crawl.
 
 ## The index key of a record
 
-`index-v2` carries `Pubid::Bsi` identifiers only, exactly as the repository's
-indexer built it: a designator that parses into **another flavor's** identifier
-— the catalogue's co-published `ISO 9001:2015`, `IEC 60068-2-1:2007`,
-  `EN 13306:2016` rows — is refused by `Adapter#parse_pubid`, so the callers
-report it and leave the record out of the structured index, while `index-v1`
-keeps the row by its printed string. The canonical ISO/IEC/CEN records live in
-their own flavors' datasets.
+The dataset holds BSI's own documents **and** the standards BSI resells, and
+its `index-v2` rows are keyed by whichever identifier the printed designation
+names: `pubid_class` is the base `::Pubid::Identifier` (the NISO pattern), so a
+row may carry a `Pubid::Bsi` hash or a foreign publisher's hash.
 
-A **foreign publisher's** designation is routed by its leading prefix before
-any parse (`ASTM`, `ISO` and `ISO/…`, `SAE`, `ASME`, `API`, `IEC`, `ANSI`,
-`AAMI`, `CSA`, `CEN`, `CENELEC`, `CLC`, `IEEE`, `EN`): BSI resells those
-standards under their own designations, and at the 2026-12-26 rebuild 85,062 of
-the 85,373 unindexed rows (99.6%) are these — ASTM 38,148, ISO 31,5xx, SAE
-10,244, ASME 1,557, API 1,215, IEC 1,290, the AAMI family ~300. Parsing each
-one as a BSI identifier bought 85k failing parses per build and a grammar
-complaint that says nothing about the row; `parse_pubid` now names it as a
-foreign designation, and the record still stays in `index-v1` (relaton-data-bsi#4).
+* **BSI's own designations** (`BS EN ISO 9001:2015`, `BS 7671:2018+A1:2020`,
+  `PAS 24:2016`) are keyed by their `Pubid::Bsi` parse, as they always were.
+  The BSI spelling is its own identifier and stays the structured key — the
+  reseller forms BSI prints (`BS EN ISO …`, `BS ISO …`) match through it.
+* **Resold designations** — BSI sells another publisher's standard under that
+  publisher's own designation: `ASTM D5585 - 21`, `SAE AS 5652A:2025`,
+  `ISO 17097:2024`, `IEC 62629-1-2:2021`, `EN 13306:2016` — are routed to the
+  publisher's grammar (`FOREIGN_FLAVORS`: ASTM, SAE, ASME, API, AAMI, UL, ISO,
+  IEC, CenCenelec, ANSI — the declared order) and keyed by **that** pubid,
+  pointing at the BSI record's file (relaton-data-bsi#4). A lookup for the
+  standard therefore finds the BSI realisation beside the publisher's own
+  record. The stored record's docidentifier is never touched — the record
+  stays BSI's, and the printed BSI spelling stays in `index-v1`. A designation
+  the BSI grammar itself reads as another flavor's identifier (the co-published
+  `ISO 13823:2008`, `CWA 15455:2005` rows) is routed the same way.
+* **A designation no grammar reads** (`CP 1001:1947`, `BSI Shade gauge`) raises
+  from `parse_pubid`; the callers report it and leave the record out of
+  `index-v2` while `index-v1` keeps it by its printed string.
+
+A resold designation never reaches the BSI grammar: its leading prefix
+(`ASTM`, `ISO`/`ISO/…`, `SAE`, `ASME`, `API`, `IEC`, `ANSI`, `AAMI`, `CSA`,
+`CEN`, `CENELEC`, `CLC`, `IEEE`, `EN`) is recognised first, because parsing
+85k of them as BSI identifiers bought 85k failing parses per build and a
+grammar complaint about a row the grammar was never meant to read. The
+grammars whose declared prefixes claim a designation are tried before the rest
+of the declared order, so a co-published `ISO/IEC 27001:2013` is still decided
+by the order and no grammar is consulted that could not read the string.
+
+At the 2026-12-26 rebuild 85,413 of the 189,372 records were unindexed; 99.6%
+of them are resold designations (ASTM 38,148, ISO 31,5xx, SAE 10,244, ASME
+1,557, API 1,215, IEC 1,290, the AAMI family ~300).
 
 ## Pruning
 
