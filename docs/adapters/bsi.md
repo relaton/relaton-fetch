@@ -127,8 +127,8 @@ grammars whose declared prefixes claim a designation are tried before the rest
 of the declared order, so a co-published `ISO/IEC 27001:2013` is still decided
 by the order and no grammar is consulted that could not read the string.
 
-At the 2026-12-26 rebuild 85,413 of the 189,372 records were unindexed; 99.6%
-of them are resold designations (ASTM 38,148, ISO 31,5xx, SAE 10,244, ASME
+At the 2026-12-26 rebuild 85,413 of the 189,523 catalogue records were unindexed;
+99.6% of them are resold designations (ASTM 38,148, ISO 31,5xx, SAE 10,244, ASME
 1,557, API 1,215, IEC 1,290, the AAMI family ~300).
 
 ## Pruning
