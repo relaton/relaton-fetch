@@ -186,6 +186,64 @@ RSpec.describe Relaton::Fetch::Registry do
         .to raise_error(Relaton::Fetch::Errors::UnknownDataset) { |e| expect(e.dataset).to eq("nope") }
     end
 
+    it "loads only the adapter of the requested dataset" do
+      lib = File.expand_path("../../lib", __dir__)
+      script = 'require "bundler/setup"; require "relaton-fetch"; ' \
+               'Relaton::Fetch::Registry.fetch!("sae"); ' \
+               'print Relaton::Fetch::Adapters.autoload?(:Sae).inspect, " ", ' \
+               "Relaton::Fetch::Adapters.autoload?(:Api)"
+      out = IO.popen([RbConfig.ruby, "-I", lib, "-e", script], &:read)
+
+      expect(out).to eq("nil relaton-fetch/adapters/api")
+    end
+
+    it "checks the declarations of the adapter it returns, and of no other" do
+      malformed = Class.new(Relaton::Fetch::Adapter) do
+        dataset "malformed-fixture"
+        index_name "no-such-base"
+      end
+      Relaton::Fetch::Adapters.const_set(:MalformedFixture, malformed)
+
+      expect { described_class["malformed-fixture"] }
+        .to raise_error(Relaton::Fetch::Errors::Error, /declares index_name/)
+      expect(described_class["sae"]).to be(Relaton::Fetch::Adapters::Sae)
+    ensure
+      Relaton::Fetch::Adapters.module_eval { remove_const(:MalformedFixture) }
+    end
+
+    context "with an adapter whose flavor is unavailable" do
+      around do |example|
+        path = File.expand_path("../fixtures/adapters/missing_flavor.rb", __dir__)
+        Relaton::Fetch::Adapters.autoload(:MissingFlavor, path)
+        example.run
+      ensure
+        Relaton::Fetch::Adapters.module_eval { remove_const(:MissingFlavor) }
+      end
+
+      {
+        "sae" => :Sae,
+        "itu-r" => :ItuR,
+        "3gpp" => :ThreeGpp,
+        "rawdata-bipm-metrologia" => :BipmMetrologia,
+      }.each do |slug, constant_name|
+        it "finds `#{slug}` and prints no warning about the other adapter" do
+          adapter_class = Relaton::Fetch::Adapters.const_get(constant_name)
+
+          expect { expect(described_class.fetch!(slug)).to be(adapter_class) }
+            .not_to output.to_stderr
+        end
+      end
+
+      it "raises the load error when that adapter is the requested one" do
+        expect { described_class.fetch!("missing-flavor") }
+          .to raise_error(LoadError, %r{relaton/no_such_flavor})
+      end
+
+      it "answers nil for an unknown slug" do
+        expect(described_class["nope"]).to be_nil
+      end
+    end
+
     it "hides a spec-only adapter from the default dataset list" do
       expect(described_class.datasets).not_to include("reference")
       expect(described_class.datasets(include_spec_only: true)).to include("reference")

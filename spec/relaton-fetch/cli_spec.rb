@@ -100,9 +100,10 @@ RSpec.describe Relaton::Fetch::CLI do
       Relaton::Fetch::Adapters.autoload(:MissingFlavorFixture, path)
 
       expect do
-        run("reference", "--output", output_root, "--fixture", reference_fixture, "--delay", "0")
-      end.to output(/crawled reference: 11 written/).to_stdout
-        .and output(/adapter MissingFlavorFixture unavailable/).to_stderr
+        expect do
+          run("reference", "--output", output_root, "--fixture", reference_fixture, "--delay", "0")
+        end.to output(/crawled reference: 11 written/).to_stdout
+      end.not_to output(/unavailable/).to_stderr
     ensure
       Relaton::Fetch::Adapters.module_eval { remove_const(:MissingFlavorFixture) }
     end

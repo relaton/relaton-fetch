@@ -386,15 +386,17 @@ The Registry reads these constants: an adapter is registered because its line
 is here. `spec/relaton-fetch/registry_spec.rb` fails if a file under
 `adapters/` has no line.
 
-**An adapter whose flavor the installed `relaton` gem does not carry is
-skipped, not fatal.** The adapter file requires `relaton/<flavor>` and names
+**An adapter whose flavor the installed `relaton` gem does not carry does not
+stop the other datasets.** The adapter file requires `relaton/<flavor>` and names
 the flavor's model at load time, so on a relaton release that predates the
-flavor, reading the namespace raises `LoadError`. The Registry warns
+flavor, loading it raises `LoadError`. A crawl loads only the adapter of its own
+dataset, so only the crawl of that dataset fails, with that error. `list` reads
+every adapter: the Registry warns
 (`adapter <Name> unavailable: cannot load such file -- relaton/<flavor> —
 skipped; it needs a relaton release that carries its flavor (this relaton is
-<version>)`) and leaves that adapter out of the enumeration — the crawl of
-every other dataset, which shares the enumeration, runs unaffected. Declare
-the adapter as always; nothing else is needed.
+<version>)`) and leaves that adapter out of the list. Declare the adapter as
+always, and raise the `relaton` floor in `relaton-fetch.gemspec` to the first
+release that carries its flavor.
 
 ## 3. A spec with the shared examples
 

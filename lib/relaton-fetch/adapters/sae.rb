@@ -25,11 +25,6 @@ module Relaton
       # editions) behind the fetcher's own 90% ratio guard, so a crawl that stops
       # early leaves the corpus as it was. See docs/adapters/sae.md.
       #
-      # `relaton-data-sae` is the fleet's only repository on a **released**
-      # relaton (`~> 3.1`), so this adapter uses only the API that release has:
-      # the class method `fetch(source, prune:, output:, format:)` and the
-      # `SOURCES` check behind it.
-      #
       class Sae < Adapter
         dataset "sae"
         mode :passthrough

@@ -154,10 +154,7 @@ RSpec.describe Relaton::Fetch::Adapters::Sae do
   end
 
   describe "its source string" do
-    it "is the only one the released flavor's fetcher accepts" do
-      # relaton-data-sae pins a *released* relaton, so this is the check that
-      # keeps the adapter honest against it: the fetcher raises ArgumentError
-      # for any other source, and the adapter declares exactly this one.
+    it "is the only one the flavor's fetcher accepts" do
       expect(Relaton::Sae::DataFetcher::SOURCES).to eq(%w[sae-crossref])
       expect(adapter_class.settings[:sources]).to eq(Relaton::Sae::DataFetcher::SOURCES)
     end
