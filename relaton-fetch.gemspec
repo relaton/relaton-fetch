@@ -10,24 +10,27 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Ribose Inc."]
   spec.email         = ["open.source@ribose.com"]
 
-  spec.summary       = "Relaton producer framework: the crawlers, scrapers " \
-                       "and index builders that fill the relaton-data-* " \
-                       "repositories."
+  spec.summary       = "Build the Relaton datasets: crawl standards catalogues " \
+                       "into Relaton records and the machine index read by " \
+                       "the relaton gem."
   spec.description   = <<~DESCRIPTION
-    relaton-fetch is the producer side of relaton's fetch/client split
-    (relaton/relaton#873, #861). It exists ONLY to populate the
-    `relaton-data-*` repositories: it enumerates a standards body's
-    catalogue, fetches and validates each document, writes one Relaton
-    record per file under `data/`, and builds the `index-vN` machine index
-    (yaml, zip and release manifest) that the relaton gem consumes.
+    relaton-fetch builds the Relaton datasets: the machine-readable
+    bibliographic records and indexes of standards from the standards
+    bodies of the world (ISO, IEC, IEEE, ITU, BSI, ASTM, ASME, SAE, IETF
+    and more), as served at https://api.relaton.org.
 
-    A dataset is an adapter: one file under `lib/relaton-fetch/adapters/`
-    plus one `autoload` line. The pipeline — pacing, workers, the store,
-    pruning, tombstones, the index, telemetry — is shared and is never
-    edited for a flavor.
+    Given a standards body's catalogue, relaton-fetch enumerates its
+    documents, fetches and validates each one, writes a Relaton record per
+    document, and builds the published machine index (YAML, zip and a
+    release manifest) that the relaton gem reads.
 
-    Dependency direction is one-way: relaton-fetch depends on relaton (the
-    models) and pubid; relaton never depends on relaton-fetch.
+    Datasets are defined as adapters: enumeration, fetching, validation,
+    storage, pruning, indexing and telemetry share one pipeline, so adding
+    a standards body needs no pipeline code.
+
+    relaton-fetch is the producer side of Relaton. It depends on the
+    relaton gem (for the models) and pubid; consumers read the published
+    datasets through relaton and never need relaton-fetch.
   DESCRIPTION
 
   spec.homepage      = "https://github.com/relaton/relaton-fetch"
