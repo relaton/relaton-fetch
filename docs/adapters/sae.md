@@ -80,15 +80,10 @@ Two consequences, both of them the fetcher's own behaviour rather than new ones:
   the last one written, in path order. Both answer one row, and today they name
   the same file for every key in the corpus.
 
-## The fleet's only data repository on a released relaton
+## `--force` and `--limit`
 
-Every other `relaton-data-*` repository pins `relaton` to git `main`;
-`relaton-data-sae` pins the **released** gem (`~> 3.1`, with `pubid ~> 2.0,
->= 2.0.9`). The adapter therefore uses only the API that release has — the class
-method `fetch(source, prune:, output:, format:)` and the `SOURCES` check behind
-it — and nothing from a main-only change. `--force` and `--limit` stop at the
-pipeline: no flavor fetcher takes either, and in this mode `--limit` bounds the
-*sources*.
+`--force` and `--limit` stop at the pipeline: no flavor fetcher takes either, and
+in this mode `--limit` bounds the *sources*.
 
 ## No legacy index
 

@@ -135,10 +135,8 @@ leave `index-v2`, exactly as the repository's indexer did (`Adapter#parse_pubid`
 
 The wraps that need one thing more than a call: `calconnect` (a `--force` wipe in
 `prepare`, an empty-corpus refusal), `w3c` (the crawl-policy environment its
-fetcher reads, applied in `prepare` and restored in `after_crawl`), `sae` (the
-fleet's only data repository on a *released* relaton, so the adapter uses only the
-API that release has), `3gpp` (the fleet's largest dataset, whose cursor file
-`current.yaml` the shared workflow never staged — the first `commit_paths`
+fetcher reads, applied in `prepare` and restored in `after_crawl`), `3gpp` (the
+fleet's largest dataset, whose cursor file `current.yaml` the shared workflow never staged — the first `commit_paths`
 declaration) and `ccsds` (the dataset whose legacy index is a pubid-v1 **child
 process**, the repository's own `build_index_v1.rb`, spawned through
 `Context#run_subprocess`).
