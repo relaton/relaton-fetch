@@ -25,8 +25,9 @@ RSpec.describe Relaton::Fetch::Adapters::Astm do
   let(:records) { adapter.enumerate(ctx) }
   let(:fetchable_records) { records }
 
-  # The twelve deposits. The reaffirmed `D6973-14R24` is the one the grammar
-  # cannot read yet — written, and left out of the index.
+  # The twelve deposits. Every designation — the reaffirmed `D6973-14R24`
+  # included (pubid's grammar reads the glued reaffirmation, pubid#946) —
+  # is indexed, so no deposit exercises the unparseable path.
   let(:written_ids) do
     [
       "ASTM D6973-14R24",
@@ -47,7 +48,7 @@ RSpec.describe Relaton::Fetch::Adapters::Astm do
   # does, so the "failing record" is a shape, not a record — the pipeline half
   # is exercised with no failing record.
   let(:failing_id) { nil }
-  let(:unparseable_id) { "ASTM D6973-14R24" }
+  let(:unparseable_id) { nil }
   # A deposit's `created` date is when its DOI was registered, and that is what
   # `--since` filters on: four of the twelve were registered in 2020 or later.
   let(:since_date) { Date.new(2020, 1, 1) }

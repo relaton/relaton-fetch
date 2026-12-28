@@ -9,14 +9,9 @@ RSpec.describe Relaton::Fetch::Adapters::Sae do
 
   # The fixture corpus is the published corpus's own serialization, copied from
   # relaton-data-sae: an aerospace report, an air-information report and three
-  # revisions of one AIR.
-  #
-  # `SAE AE4L-78` is the corpus's one **unindexed** designation, and it is
-  # unindexed *because of the year*: the index key is the printed designation
-  # plus the record's approval year (`DoiCode#reference`), and `AE4L-78` cannot
-  # take that suffix — pubid reads the `-78` as the number and rejects what
-  # follows. The flavor's own fetcher drops the row for the same reason, and the
-  # published index omits it too.
+  # revisions of one AIR. Every record is indexed: pubid's SAE grammar reads
+  # `SAE AE4L-78` since the year-suffixed reference became parseable, so the
+  # corpus has no unparseable designation.
   let(:adapter_class) { described_class }
   let(:flavor_fetcher) { Relaton::Sae::DataFetcher }
 
@@ -29,7 +24,7 @@ RSpec.describe Relaton::Fetch::Adapters::Sae do
       "SAE AIR1047B",
     ]
   end
-  let(:unparseable_id) { "SAE AE4L-78" }
+  let(:unparseable_id) { nil }
   let(:crawl_options) { {} }
 
   it_behaves_like "a relaton-fetch adapter"
