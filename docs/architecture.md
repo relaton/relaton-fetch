@@ -115,6 +115,12 @@ that word resolve to the adapter. A repo slug must be shaped like a dataset slug
 and must not be one (`validate!` refuses both); the dataset slug always wins.
 `list` and the unknown-dataset error show the alias beside its dataset.
 
+A lookup loads only the adapter it needs. The Registry loads the constant that is
+named after the slug (`itu-r` → `ItuR`). If there is none (`3gpp` → `ThreeGpp`, a
+repo slug), it searches every adapter that loads. A lookup checks the declarations
+of the adapter it returns; `validate!` with no argument checks every adapter that
+loads.
+
 ## The pipeline
 
 `Adapter#run(ctx)` is a template method. **Subclasses never override it** —

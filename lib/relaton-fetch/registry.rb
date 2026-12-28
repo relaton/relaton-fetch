@@ -35,11 +35,23 @@ module Relaton
           classes.each_with_object({}) { |klass, out| out[klass.settings[:dataset]] = klass }
         end
 
+        #
+        # The adapter for one dataset. It loads only that adapter when the
+        # constant is named after the slug (`itu-r` => `ItuR`). Any other slug
+        # (`3gpp`, a repository's own slug) is searched for in every adapter
+        # that loads.
+        #
         # @param slug [String] a dataset slug, or a repository's own slug (see
         #   {repo_slugs})
         # @return [Class, nil] the adapter for a dataset, or nil
+        # @raise [LoadError, NameError] the constant named after the slug does
+        #   not load: the installed `relaton` does not have its flavor
+        # @raise [Errors::Error] the adapter has a malformed declaration
+        #
         def [](slug)
-          adapters(include_spec_only: true)[slug.to_s] || repo_slugs[slug.to_s]
+          klass = adapter_named_after(slug.to_s) || search_adapters(slug.to_s)
+          validate!([klass]) if klass
+          klass
         end
 
         #
@@ -68,6 +80,7 @@ module Relaton
         # @param slug [String]
         # @return [Class] the adapter for a dataset
         # @raise [UnknownDataset] no adapter declares that slug
+        # @raise [LoadError, NameError] see {[]}
         #
         def fetch!(slug)
           self[slug] or raise Errors::UnknownDataset, slug.to_s
@@ -80,12 +93,13 @@ module Relaton
         end
 
         #
-        # Check every declaration the pipeline relies on. Run by {#adapters},
-        # so a broken adapter is reported at the first lookup rather than
-        # mid-crawl.
+        # Check every declaration the pipeline relies on. Run by {#adapters}
+        # for every adapter that loads, and by {#[]} for the adapter it returns,
+        # so a malformed declaration is reported before the crawl starts.
         #
-        # @param classes [Array<Class>] the loaded adapters, when the caller has
-        #   them already: reading {#adapter_classes} a second time would log the
+        # @param classes [Array<Class>] the adapters to check. Duplicated slugs
+        #   are found only among these. A caller that has them already passes
+        #   them: reading {#adapter_classes} a second time would log the
         #   unavailable-adapter warning twice
         # @raise [Errors::Error] a malformed or duplicated declaration
         #
@@ -195,16 +209,43 @@ module Relaton
         # raises `LoadError` or `NameError` when the namespace is read. That is
         # not the dataset's fault — a repository pins relaton, and a release
         # may predate the flavor — and it must not take the rest of the fleet
-        # down with it: every dataset's crawl shares this enumeration. The
-        # adapter is skipped with a warning naming it and what it needs; the
-        # others stay.
+        # down with it: `list` reads this enumeration. The adapter is skipped
+        # with a warning naming it and what it needs; the others stay.
         def adapter_classes
           Adapters.constants(false).sort.filter_map { |name| adapter_constant(name) }
-                  .select { |klass| klass.is_a?(Class) && klass < Adapter }
+                  .select { |candidate| adapter?(candidate) }
                   .sort_by { |klass| klass.settings[:dataset].to_s }
         end
 
         private
+
+        def adapter_named_after(slug)
+          constant_name = Adapters.constants(false)
+            .find { |name| name.to_s.downcase == slug.delete("-") }
+          return unless constant_name
+
+          candidate = Adapters.const_get(constant_name)
+          candidate if adapter?(candidate) && candidate.settings[:dataset] == slug
+        end
+
+        def search_adapters(slug)
+          classes = loadable_adapters
+          classes.find { |klass| klass.settings[:dataset] == slug } ||
+            classes.find { |klass| klass.settings[:repo_slugs].include?(slug) }
+        end
+
+        def loadable_adapters
+          loaded = Adapters.constants(false).sort.filter_map do |name|
+            Adapters.const_get(name)
+          rescue LoadError, NameError
+            nil
+          end
+          loaded.select { |candidate| adapter?(candidate) }
+        end
+
+        def adapter?(candidate)
+          candidate.is_a?(Class) && candidate < Adapter
+        end
 
         # The adapter a constant names, or nil when its file cannot be loaded.
         #
