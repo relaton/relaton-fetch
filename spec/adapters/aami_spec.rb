@@ -35,7 +35,9 @@ RSpec.describe Relaton::Fetch::Adapters::Aami do
   let(:failing_id) { nil }
   let(:unparseable_id) { nil }
   let(:since_date) { Date.new(2020, 1, 1) }
-  let(:ids_since) { [] }
+  # Every deposit in the fixture page was registered on 2023-02-07, so a
+  # `--since 2020-01-01` crawl is expected to write all twelve.
+  let(:ids_since) { written_ids }
   # The twelve designated deposits, in the walk's order. Twelve is what the
   # prune examples need once the pubid grammar lands and the shared contract
   # groups run: one orphan is under the tenth the guard refuses, two are over it.
