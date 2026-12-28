@@ -59,7 +59,7 @@ Gem::Specification.new do |spec|
   # Relaton::Index, which builds the machine index. During bootstrap the
   # Gemfile pins relaton to git main; switch it to the released gem (drop
   # the Gemfile line) once a release carries everything this gem needs.
-  spec.add_dependency "relaton", "~> 3.1", ">= 3.1.65"
+  spec.add_dependency "relaton", "~> 3.1", ">= 3.1.69"
   # pubid: the flavor Identifier class an adapter declares with
   # `pubid_flavor`, which parses each record's primary docidentifier into
   # the structured id an index-v2 row carries.

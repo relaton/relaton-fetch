@@ -19,7 +19,7 @@ gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "569a6e18db93d47
 # BOOTSTRAP PIN — relaton main carries the fetch/client split this gem is the
 # producer half of (relaton/relaton#873, #861). Drop this line once a released
 # relaton carries everything `relaton-fetch` needs, and the gemspec's bounded
-# constraint (`~> 3.1`, `>= 3.1.65`) resolves the released gem instead.
+# constraint (`~> 3.1`, `>= 3.1.69`) resolves the released gem instead.
 gem "relaton", git: "https://github.com/relaton/relaton.git", branch: "main"
 
 group :development do
