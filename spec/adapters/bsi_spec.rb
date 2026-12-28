@@ -160,6 +160,8 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       expect(designator_for("BS 7998-3:2002 Version 1")).to eq("BS 7998-3:2002 v1")
       expect(designator_for("PAS 9980:2022 - Hardcopy")).to eq("PAS 9980:2022")
       expect(designator_for("BS 25999-1:2006 (Spanish) (Paperback)")).to eq("BS 25999-1:2006 (Spanish)")
+      expect(designator_for("BS EN 13306:2017 (PDF)")).to eq("BS EN 13306:2017")
+      expect(designator_for("BS ISO 9001:2015 (PDF Format)")).to eq("BS ISO 9001:2015")
     end
 
     it "keeps a parenthesised language, a reaffirmation and a revision" do

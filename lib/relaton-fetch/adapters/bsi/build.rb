@@ -49,7 +49,7 @@ module Relaton
                  |USA\ Edition|Pack\ of\ \d+(?:\s+laminated)?|A5\ [A-Za-z0-9\ ]+
                  |pocket\ book\ a6|UPDATED\ POCKET\ BOOK\ A6|Laminated
                  |large\ print(?:\ version)?|Edition\ \d+|EDTN\ \d+|AMD\ \d+
-                 |A5\ PK\d+|AS\ (?:ISO|BS)[^)]*)
+                 |PDF(?:\s+format)?|A5\ PK\d+|AS\ (?:ISO|BS)[^)]*)
             \)\s*\z/xi.freeze
           FORM_WORD = /
             \s+(?:-\s+)?(?:CD[\s-]?ROM(?:\s*\(Format\))?|CDROM|Digital|Hardcopy|Hard\s?Copy|Handbook
