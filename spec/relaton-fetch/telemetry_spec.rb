@@ -25,6 +25,36 @@ RSpec.describe Relaton::Fetch::Telemetry do
     expect(telemetry.list(:failed)).to eq([{ "id" => "ISO 1", "error" => "UpstreamChanged" }])
   end
 
+  describe "#mostly_failed?" do
+    def count_records(seen:, failed:)
+      telemetry.increment(:records_seen, seen)
+      failed.times { |i| telemetry.record(:failed, { "id" => i.to_s }) }
+    end
+
+    it "is false when nothing was seen" do
+      expect(telemetry).not_to be_mostly_failed
+    end
+
+    it "is false when exactly half of the records failed" do
+      count_records(seen: 4, failed: 2)
+
+      expect(telemetry).not_to be_mostly_failed
+    end
+
+    it "is true when more than half of the records failed" do
+      count_records(seen: 5, failed: 3)
+
+      expect(telemetry).to be_mostly_failed
+    end
+
+    it "counts the failures that the capped list drops" do
+      failed = described_class::LIST_MAX + 1
+      count_records(seen: failed + 1, failed: failed)
+
+      expect(telemetry).to be_mostly_failed
+    end
+  end
+
   it "caps a list and says it was truncated" do
     (described_class::LIST_MAX + 5).times { |i| telemetry.record(:failed, { "id" => i.to_s }) }
 

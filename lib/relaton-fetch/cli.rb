@@ -163,6 +163,7 @@ module Relaton
         telemetry = adapter.run(ctx)
         say(report_line(ctx, telemetry))
         raise Thor::Error, "the crawl was rate-limited and gave up" if ctx.throttled_out?
+        raise Thor::Error, failure_line(ctx, telemetry) if telemetry.mostly_failed?
       end
 
       desc "index DATASET [--output DIR]", "Rebuild DATASET's index over data/, without crawling"
@@ -308,6 +309,11 @@ module Relaton
             value = options[name.to_s] || options[name.to_sym]
             out[name.to_sym] = value unless value.nil?
           end
+        end
+
+        def failure_line(ctx, telemetry)
+          units = ctx.adapter.class.passthrough? ? "source(s)" : "records"
+          "#{telemetry.count(:records_failed)} of #{telemetry.count(:records_seen)} #{units} failed"
         end
 
         def report_line(ctx, telemetry)

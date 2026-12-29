@@ -281,6 +281,12 @@ Every error is a `Relaton::Fetch::Errors::Error`.
 error in the pipeline itself (an `IndexBuildError`, a broken enumeration, a
 governor give-up) is not swallowed.
 
+**A crawl that mostly failed is a failed crawl.** The run always finishes and
+writes its report. Then `relaton-fetch crawl` exits non-zero when
+`Telemetry#mostly_failed?` is true: more than half of `records_seen` failed. In
+`:passthrough` mode the unit is the source, so a dataset with one source fails
+when that source fails.
+
 **A skipped record is not a failure.** `fetch` may answer `nil` for a catalogue
 entry that is not a document at all (evs's non-publication pages): the pipeline
 counts it as `records_skipped`, writes nothing, and still counts it as seen so
