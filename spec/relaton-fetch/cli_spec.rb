@@ -124,6 +124,45 @@ RSpec.describe Relaton::Fetch::CLI do
       expect(Dir[File.join(output_root, "index-v*")]).to be_empty
     end
 
+    describe "when records fail" do
+      let(:available) { { "id" => "ISO 9001:2015", "file" => "iso-9001-2015.yaml" } }
+
+      def failing(number)
+        { "id" => "ISO #{number}:2026", "fail" => "the page changed" }
+      end
+
+      def crawl(*rows)
+        fixture = File.join(output_root, "catalogue", "rows.yml")
+        FileUtils.mkdir_p(File.dirname(fixture))
+        FileUtils.cp_r(File.join(File.dirname(reference_fixture), "records"), File.dirname(fixture))
+        File.write(fixture, { "rows" => rows }.to_yaml)
+        run("reference", "--output", output_root, "--fixture", fixture, "--delay", "0")
+      end
+
+      it "exits non-zero when more than half of them failed, after it wrote the report" do
+        expect do
+          expect { crawl(available, failing(1), failing(2)) }
+            .to raise_error(SystemExit) { |exit| expect(exit.status).to eq(1) }
+        end.to output(/crawled reference: 1 written, 0 skipped, 2 failed/).to_stdout
+           .and output(/2 of 3 records failed/).to_stderr
+        expect(output_files).to include("crawl-report.json", "index-v2.yaml")
+      end
+
+      it "succeeds when half of them failed" do
+        expect { crawl(available, failing(1)) }
+          .to output(/1 written, 0 skipped, 1 failed/).to_stdout
+      end
+    end
+
+    it "names the failed sources of a passthrough crawl" do
+      ctx = build_context(SpecAdapters::Bulk.new)
+      ctx.telemetry.increment(:records_seen)
+      ctx.telemetry.record(:failed, { "id" => "bulk" })
+
+      expect(described_class.new([], {}, {}).failure_line(ctx, ctx.telemetry))
+        .to eq("1 of 1 source(s) failed")
+    end
+
     it "reports a passthrough crawl in the units that mode counts" do
       # A passthrough source writes its own tree, so "records written" is not
       # what it did: the workflow log has to read files and sources.

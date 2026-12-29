@@ -108,6 +108,12 @@ module Relaton
         @mutex.synchronize { @counts[name] }
       end
 
+      # @return [Boolean] whether more than half of what the crawl saw — its
+      #   records, or a passthrough crawl's sources — failed
+      def mostly_failed?
+        @mutex.synchronize { @counts[:records_failed] * 2 > @counts[:records_seen] }
+      end
+
       #
       # Add an entry to one of the report's lists (a failed record, an
       # unparseable id, a pruned file) and count it.

@@ -19,6 +19,12 @@ A parse/validation failure is a non-zero exit (so a crawl that cannot start
 never looks like a green workflow run). An unknown dataset exits 1 and prints
 the list of datasets that do exist.
 
+A crawl also exits 1 when more than half of its records failed, or more than
+half of its sources in `:passthrough` mode. The command writes the records, the
+index and `crawl-report.json` first. The shared crawler workflow then stops
+before its commit step, so it does not publish that run. When half or fewer
+failed, the crawl exits 0 and reports each failure as a warning.
+
 `<DATASET>` may also be a **repository slug** an adapter declares with
 `repo_slug`. The shared crawler workflow derives its dataset from the repository
 name, which for a repository named any other way than `relaton-data-*` is the
