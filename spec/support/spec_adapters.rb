@@ -200,4 +200,27 @@ module SpecAdapters
       raise Relaton::Fetch::Errors::ValidationError.new("nothing was written", field: :corpus)
     end
   end
+
+  # A catalogue handle that is a whole product title: the record's file name
+  # must fit the file system (relaton-fetch#45).
+  class LongName < Relaton::Fetch::Adapter
+    dataset "long-name-fixture"
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Long name"
+
+    def enumerate(ctx)
+      [Relaton::Fetch::Record.new(id: "ISO 1000:2015")]
+    end
+
+    def fetch(record, ctx)
+      Relaton::Fetch::Document.new(item: SpecAdapters.iso_item(record.printed_id),
+                                   fetched_at: Date.today, source_url: record.url)
+    end
+
+    def file_name_for(_doc)
+      "product-standard-to-demonstrate-compliance-" * 8
+    end
+  end
 end
