@@ -142,6 +142,28 @@ module Relaton
         request(:post, url, headers, body: body)
       end
 
+      #
+      # Make a request that a flavor's own agent sends, under this agent's
+      # rules: the per-host gate, the shared pacer and cooldown, and the retry
+      # budget. The block sends one request, and raises {Errors::Throttled} for
+      # a 429 and {Errors::UpstreamError} for any other failure.
+      #
+      # @param url [String, URI] the address the block requests
+      # @yieldreturn [Object] what the flavor made of the response
+      # @return [Object] the block's value
+      # @raise [Throttled, UpstreamError] the failure that outlived the budget
+      #
+      def paced(url)
+        with_retries(parse(url)) do
+          answer = yield
+          @governor&.succeeded!
+          answer
+        rescue Errors::Throttled => e
+          record_throttle(e.retry_after)
+          raise
+        end
+      end
+
       # Nothing to release: every request builds its own connection and no
       # response history is kept. The seam stays so an adapter can shut its
       # agent down in `after_crawl` without knowing that.
@@ -151,6 +173,10 @@ module Relaton
 
       def request(method, url, headers, body: nil)
         uri = parse(url)
+        with_retries(uri) { perform(method, uri, headers, body: body) }
+      end
+
+      def with_retries(uri)
         attempts = 0
         loop do
           attempts += 1
@@ -158,7 +184,7 @@ module Relaton
           count_retry if attempts > 1
           pace(uri)
           begin
-            return perform(method, uri, headers, body: body)
+            return yield
           rescue Errors::UpstreamError => e
             raise if attempts >= @retries
             raise if e.is_a?(Errors::Throttled) && @governor&.exhausted?
@@ -217,9 +243,13 @@ module Relaton
       # decides whether to sleep the hint out or give up.
       def throttle!(response, uri)
         hint = build_response(response, uri).retry_after
+        record_throttle(hint)
+        raise Errors::Throttled.new(nil, retry_after: hint, status: response.code.to_i, url: uri.to_s)
+      end
+
+      def record_throttle(hint)
         @stats_mutex.synchronize { @throttled += 1 }
         @governor&.throttled!(retry_after: hint)
-        raise Errors::Throttled.new(nil, retry_after: hint, status: response.code.to_i, url: uri.to_s)
       end
 
       def send_request(method, uri, headers, body)

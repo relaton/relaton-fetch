@@ -69,7 +69,7 @@ directory unless `--output` says otherwise).
 | `--force` | off | rewrite records already on disk, let the prune guard delete, and rebuild the index whatever the crawl wrote (see **A crawl that changed nothing** below) |
 | `--[no-]prune` | the adapter's `prune` policy | delete records a complete crawl did not see. `--no-prune` never deletes — neither the records the crawl saw nor the ones it did not (`prune_unwritten`). Unset, the flag *is* the adapter's declaration (`prune :none` deletes nothing), which is what its repository's own crawler did. In `:passthrough` mode this reaches the flavor's fetcher, which owns the deletion |
 | `--workers N` | 4 | concurrent fetch workers |
-| `--delay SECONDS` | 0.5 | minimum seconds between request *starts*, shared by every worker |
+| `--delay SECONDS` | the adapter's `delay`, else 0.5 | minimum seconds between request *starts*, shared by every worker |
 | `--rows-file PATH` | — | cache the enumerated rows at PATH, or read them back |
 | `--since DATE` | — | crawl only records updated on or after DATE (`YYYY-MM-DD`) |
 | `--index-name NAME` | the adapter's | publish the index under this base name |

@@ -171,7 +171,7 @@ module Relaton
       # show them.
       DECLARATIONS = %i[dataset mode crawl pubid_flavor pubid_class item_class
                         display source_url default_prefix index_name derives_v1
-                        prune prune_unwritten tombstones spec_only sources
+                        prune prune_unwritten tombstones spec_only delay sources
                         positionals commit_paths extra_options].freeze
 
       # What an adapter gets when it declares nothing.
@@ -343,6 +343,14 @@ module Relaton
         def spec_only(flag = nil)
           value = declare(:spec_only, flag) { !!flag }
           value.nil? ? false : value
+        end
+
+        # `delay 1.2` — the crawl's default `--delay`, for a host that throttles
+        # the pipeline's own rate.
+        # @param seconds [Numeric, nil]
+        # @return [Float, nil] nil when the pipeline's default applies
+        def delay(seconds = nil)
+          declare(:delay, seconds) { |value| Float(value) }
         end
 
         # `skip_unchanged_index true` — a crawl that changed nothing may leave

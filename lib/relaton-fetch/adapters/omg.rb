@@ -26,10 +26,11 @@ module Relaton
       #
       # The enumeration, the file names and the record content are the
       # repository's; what moves is where the work happens. The listing requests
-      # go through `ctx.http`, so the shared pacer, the per-host gate and the
-      # governor apply to them. The spec page itself is read by
+      # go through `ctx.http`. The spec page itself is read by
       # `Relaton::Omg::Scraper`, which owns every per-page parse and its own
-      # agent — the flavor's parser is not re-implemented here.
+      # agent — the flavor's parser is not re-implemented here — so its request
+      # goes through `ctx.http.paced`. The shared pacer, the per-host gate and
+      # the governor apply to both.
       #
       # The repository's crawl **never deletes**: `Build` writes and updates,
       # `Indexer` rebuilds both indexes over whatever `data/` holds, and a
@@ -48,6 +49,7 @@ module Relaton
         index_name "index-v2"
         derives_v1 true
         prune :none
+        delay 1.2
         extra_options({
           "acronyms" => {
             type: :string,
@@ -84,10 +86,11 @@ module Relaton
         # @param ctx [Context]
         # @return [Document]
         # @raise [Errors::UpstreamChanged] the version page is gone
+        # @raise [Errors::Throttled] omg.org rate-limited the page's every attempt
         # @raise [Errors::UpstreamError] the page could not be read
         #
         def fetch(record, ctx)
-          item = Relaton::Omg::Scraper.scrape_page(record.printed_id)
+          item = ctx.http.paced(record.url) { scrape(record) }
           unless item
             raise Errors::UpstreamChanged,
                   "#{record.printed_id}: the specification page at #{record.url} has no document"
@@ -109,12 +112,6 @@ module Relaton
               "file_name" => record.raw["slug"],
             },
           )
-        rescue Errors::UpstreamChanged
-          raise
-        rescue Errors::UpstreamError
-          raise
-        rescue Relaton::RequestError => e
-          raise Errors::UpstreamError.new("#{record.printed_id}: #{e.message}", url: record.url)
         end
 
         #
@@ -167,6 +164,24 @@ module Relaton
         end
 
         private
+
+        def scrape(record)
+          Relaton::Omg::Scraper.scrape_page(record.printed_id)
+        rescue Relaton::RequestError => e
+          raise upstream_error(record, e)
+        end
+
+        def upstream_error(record, request_error)
+          message = "#{record.printed_id}: #{request_error.message}"
+          refusal = request_error.cause
+          return Errors::UpstreamError.new(message, url: record.url) unless refusal.is_a?(Relaton::Core::HttpError)
+
+          status = refusal.response_code.to_i
+          return Errors::UpstreamError.new(message, status: status, url: record.url) unless status == 429
+
+          hint = Pacing::Governor.seconds_from(refusal.page.response["retry-after"])
+          Errors::Throttled.new(message, retry_after: hint, url: record.url)
+        end
 
         # @return [Array<String>] every specification acronym in the catalog,
         #   or the ones `--acronyms` restricts the crawl to (a partial crawl)

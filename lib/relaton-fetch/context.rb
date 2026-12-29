@@ -109,7 +109,7 @@ module Relaton
           force: !!hash[:force],
           prune: prune_policy(adapter, hash[:prune]),
           workers: hash.fetch(:workers, DEFAULT_WORKERS),
-          delay: hash.fetch(:delay, DEFAULT_DELAY),
+          delay: hash[:delay] || adapter.class.delay || DEFAULT_DELAY,
           rows_file: hash[:rows_file],
           since: hash[:since],
           index_name: hash[:index_name],

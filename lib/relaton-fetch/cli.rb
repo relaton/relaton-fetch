@@ -41,7 +41,7 @@ module Relaton
         force: { type: :boolean, desc: "rewrite records already on disk, and let the prune guard delete" },
         prune: { type: :boolean, desc: "delete records a complete crawl did not see (default: the adapter's own prune policy; --no-prune never deletes)" },
         workers: { type: :numeric, default: 4, desc: "concurrent fetch workers" },
-        delay: { type: :numeric, default: 0.5, desc: "minimum seconds between request starts, shared by every worker" },
+        delay: { type: :numeric, desc: "minimum seconds between request starts, shared by every worker (default: the adapter's own, else 0.5)" },
         rows_file: { type: :string, desc: "cache the enumerated rows at PATH, or read them back" },
         since: { type: :string, desc: "crawl only records updated on or after DATE (YYYY-MM-DD)" },
         index_name: { type: :string, desc: "publish the index under this base name (default: the adapter's)" },

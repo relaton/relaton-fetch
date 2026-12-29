@@ -81,6 +81,13 @@ RSpec.describe Relaton::Fetch::CLI do
         .to output(/\[--index-name=INDEX_NAME\].*\[--no-index\].*\[--dry-run\].*\[--fixture=FIXTURE\]/m).to_stdout
     end
 
+    it "leaves an unset --delay to the adapter" do
+      cli = described_class.new([], {}, {})
+
+      expect(described_class.commands["crawl"].options[:delay].default).to be_nil
+      expect(cli.context_options(Relaton::Fetch::Adapters::Omg)[:delay]).to be_nil
+    end
+
     it "names the dataset's declared positional arguments" do
       expect { run("crawl", "reference", "--help") }
         .to output(/Crawl the Reference/).to_stdout

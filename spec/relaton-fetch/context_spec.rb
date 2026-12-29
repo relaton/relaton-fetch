@@ -53,6 +53,15 @@ RSpec.describe Relaton::Fetch::Context do
       expect(described_class.normalize_options(adapter, prune: false).prune).to be(false)
     end
 
+    it "takes the adapter's own delay as the default, and lets --delay win" do
+      omg = Relaton::Fetch::Adapters::Omg.new
+
+      expect(described_class.normalize_options(omg, {}).delay).to eq(1.2)
+      expect(described_class.normalize_options(omg, delay: nil).delay).to eq(1.2)
+      expect(described_class.normalize_options(omg, delay: 0.0).delay).to eq(0.0)
+      expect(described_class.normalize_options(adapter, delay: nil).delay).to eq(0.5)
+    end
+
     it "clamps the worker count to at least one and the delay to at least zero" do
       options = described_class.normalize_options(adapter, workers: 0, delay: -1)
 
