@@ -158,6 +158,15 @@ module Relaton
       # the corpus.
       PRUNE_GUARD_RATIO = 0.1
 
+      # The longest record base name, in bytes. NAME_MAX is 255 on ext4/APFS
+      # and the store appends ".yaml" plus the ".<pid>.tmp" of the atomic
+      # write, and a collision suffix "-<digest8>" adds nine more. A catalogue
+      # handle can be a whole product title (relaton-fetch#45: a BSI handle
+      # over 255 bytes raised Errno::ENAMETOOLONG from Store#write and
+      # crashed the crawl); a longer name is cut and suffixed with a digest
+      # of the full name, which keeps it stable and unique.
+      MAX_FILE_NAME_BYTES = 180
+
       # The declarations an adapter may make, in the order the CLI and the docs
       # show them.
       DECLARATIONS = %i[dataset mode crawl pubid_flavor pubid_class item_class
@@ -1233,10 +1242,14 @@ module Relaton
       # file can overwrite the other. Deterministic per document; a corpus
       # with colliding slugs should override #file_name_for to be injective.
       #
+      # A base name longer than the file system allows is cut and suffixed
+      # with a digest of the full name (relaton-fetch#45).
+      #
       # @return [String] the name the document was given
       #
       def unique_name_for(doc, ctx, claimed)
-        base = doc.file_name.to_s
+        base = bounded_name(doc.file_name.to_s)
+        doc.file_name = base if base != doc.file_name
         owner = claimed[base]
         if owner.nil? || owner == doc.printed_id
           claimed[base] = doc.printed_id
@@ -1251,6 +1264,18 @@ module Relaton
         doc.file_name = name
         claimed[name] = doc.printed_id
         name
+      end
+
+      # @param name [String] a record's base name
+      # @return [String] the name, cut with a digest suffix when it is longer
+      #   than {MAX_FILE_NAME_BYTES}
+      def bounded_name(name)
+        return name if name.bytesize <= MAX_FILE_NAME_BYTES
+
+        digest = Digest::SHA256.hexdigest(name)[0, 8]
+        head = name.byteslice(0, MAX_FILE_NAME_BYTES - digest.bytesize - 1)
+        head = head.byteslice(0, head.bytesize - 1) until head.empty? || head.valid_encoding?
+        "#{head}-#{digest}"
       end
 
       def failed(failure, ctx)

@@ -65,7 +65,20 @@ module Relaton
           producer = Thread.new { produce(items, queue, results) }
           workers = Array.new(@size) { Thread.new { consume(queue, results, block) } }
 
-          failure = drain(results, out)
+          failure = begin
+            drain(results, out)
+          rescue Exception # rubocop:disable Lint/RescueException
+            # The consumer raised (`out << value`): stop the workers from
+            # calling the block again and let them drain the queue, so the
+            # producer's pending push completes and the threads join. Left
+            # alone, the producer stays blocked on the full SizedQueue and
+            # the process hangs in thread termination at exit
+            # (relaton-fetch#45).
+            stop!
+            producer.join
+            workers.each(&:join)
+            raise
+          end
           producer.join
           workers.each(&:join)
           raise failure if failure

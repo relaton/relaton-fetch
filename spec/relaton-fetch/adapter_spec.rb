@@ -107,6 +107,19 @@ RSpec.describe Relaton::Fetch::Adapter do
     end
   end
 
+  describe "names longer than the file system allows" do
+    it "cuts the name and suffixes a digest of the full name (relaton-fetch#45)" do
+      adapter = SpecAdapters::LongName.new
+      ctx = build_context(adapter)
+      adapter.run(ctx)
+
+      name = ctx.store.names.first
+      expect(ctx.telemetry.count(:records_written)).to eq(1)
+      expect(name.bytesize).to be <= Relaton::Fetch::Adapter::MAX_FILE_NAME_BYTES
+      expect(name).to match(/-[0-9a-f]{8}\z/)
+    end
+  end
+
   describe "the stage file" do
     it "lists every path the run produced, relative to the output root" do
       ctx = crawl_reference_now_for_stage

@@ -58,6 +58,19 @@ RSpec.describe Relaton::Fetch::Workers::Pool do
     expect(checked.size).to be < 500
   end
 
+  it "stops and joins its threads when the consumer raises (relaton-fetch#45)" do
+    pool = described_class.new(4)
+
+    expect do
+      pool.map((1..500).to_a) { |n| n * 2 }.each { |_n| raise "consumer broke" }
+    end.to raise_error(RuntimeError, /consumer broke/)
+
+    leftover = Thread.list.select do |thread|
+      thread.alive? && (thread.backtrace || []).any? { |line| line.include?("workers/pool.rb") }
+    end
+    expect(leftover).to be_empty
+  end
+
   it "surfaces a broken enumeration on the consumer thread" do
     pool = described_class.new(2)
     broken = Enumerator.new do |y|
