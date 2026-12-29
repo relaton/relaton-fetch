@@ -124,6 +124,52 @@ RSpec.describe Relaton::Fetch::HTTP do
     end
   end
 
+  describe "#paced, for a request that a flavor's own agent makes" do
+    let(:governor) { Relaton::Fetch::Pacing::Governor.new(sleeper: sleeper, jitter: ->(_) { 0 }) }
+    let(:pacer) { Relaton::Fetch::Pacing::Pacer.new(gap: 0) }
+    let(:throttled) { Relaton::Fetch::Errors::Throttled.new(retry_after: 0, url: url) }
+
+    it "answers the block's value and takes a slot of the shared pacer" do
+      agent = http(pacer: pacer, governor: governor)
+
+      expect(agent.paced(url) { "page" }).to eq("page")
+      expect(pacer.requests).to eq(1)
+      expect(agent.requests).to eq(1)
+    end
+
+    it "opens the shared cooldown on a throttle, then retries" do
+      agent = http(pacer: pacer, governor: governor)
+      answers = [-> { raise throttled }, -> { "page" }]
+
+      expect(agent.paced(url) { answers.shift.call }).to eq("page")
+      expect(governor.throttle_count).to eq(1)
+      expect(slept.max).to be_within(1).of(Relaton::Fetch::Pacing::Governor::BASE_COOLDOWN)
+      expect(agent.throttled).to eq(1)
+      expect(pacer.requests).to eq(2)
+    end
+
+    it "tells the governor that a request succeeded" do
+      governor.throttled!(retry_after: 0)
+
+      http(governor: governor).paced(url) { "page" }
+
+      expect(governor.throttle_rounds).to eq(0)
+    end
+
+    it "raises the throttle when the retry budget is spent" do
+      expect { http(retries: 2).paced(url) { raise throttled } }
+        .to raise_error(Relaton::Fetch::Errors::Throttled)
+    end
+
+    it "does not retry a permanent failure" do
+      agent = http
+      gone = Relaton::Fetch::Errors::UpstreamError.new(status: 403, url: url)
+
+      expect { agent.paced(url) { raise gone } }.to raise_error(gone)
+      expect(agent.requests).to eq(1)
+    end
+  end
+
   describe "pacing and per-host serialization" do
     it "paces every request through the shared pacer, once per attempt" do
       sleeps = []

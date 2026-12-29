@@ -304,6 +304,8 @@ an existing record is not pruned away for not having been fetched.
   a per-host gate that serializes same-host request starts (responses are
   awaited concurrently, so workers hide latency but never raise the rate), and
   an identifying User-Agent (`relaton-fetch/<version> (+…)`).
+  `HTTP#paced(url) { … }` applies the same gate, pace, cooldown and retries to
+  a request that a flavor's own agent sends (omg).
 
 ## The output contract
 

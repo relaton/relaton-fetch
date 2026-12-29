@@ -19,6 +19,7 @@ index — instead of a private one.
 | `source_url` | `https://www.omg.org/spec` | the catalog landing page |
 | `default_prefix` | `"OMG"` | the primary docidentifier's type |
 | `index_name` | `"index-v2"` | the structured index |
+| `delay` | `1.2` | omg.org throttles the default rate (see **Politeness**) |
 | `derives_v1` | `true` | the repository publishes both flavours |
 | `prune` | `:none` | see below |
 | `extra_options` | `--acronyms A,B` | restrict the crawl to named specifications (a partial crawl) |
@@ -70,12 +71,17 @@ second row and gets none.
 ## Politeness
 
 The listing requests (the landing page and each About page) go through
-`ctx.http`, so the shared pacer, the per-host gate and the governor apply and
-`--delay`/`--workers` mean what they say everywhere else. The version page is
-read by `Relaton::Omg::Scraper` through its own agent: the flavor's parser owns
-both the parse and its request, and the adapter does not re-implement either.
-That is the trade this port makes; the listing — the part that can burst — is
-paced.
+`ctx.http`. `Relaton::Omg::Scraper` reads the version page through its own
+agent, because the flavor's parser owns both the parse and its request. The
+adapter makes that request inside `ctx.http.paced`. The shared pacer, the
+per-host gate, the governor and the retry budget thus apply to every page, and
+`--delay`/`--workers` mean what they say everywhere else.
+
+omg.org answers HTTP 429 when a crawl is too fast. The crawl of 2026-12-29
+sent two listing requests a second, and got a 429 after 33 seconds. That is
+about 70 requests a minute. The adapter declares `delay 1.2`, which is 50
+requests a minute. A full crawl at that rate sent 484 requests in 10 minutes
+and got no 429. The limit is an estimate, because the site does not publish it.
 
 ## Quirks
 

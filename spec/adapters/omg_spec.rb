@@ -107,6 +107,10 @@ RSpec.describe Relaton::Fetch::Adapters::Omg do
       expect(adapter_class.settings[:derives_v1]).to be(true)
     end
 
+    it "stays under the rate that omg.org throttles" do
+      expect(adapter_class.settings[:delay]).to eq(1.2)
+    end
+
     it "never deletes, because the repository's crawl never does" do
       # `Build` writes and updates; `Indexer` rebuilds both indexes over
       # whatever data/ holds. A document that disappeared from the catalog is a
@@ -173,6 +177,41 @@ RSpec.describe Relaton::Fetch::Adapters::Omg do
       document = adapter.fetch(records.first, ctx)
 
       expect(document.provenance).to include("record_id" => "OMG AMI4CCM 1.0")
+    end
+
+    it "paces the version page as one of the crawl's own requests" do
+      record = records.first
+
+      expect { adapter.fetch(record, ctx) }.to change(ctx.http, :requests).by(1)
+    end
+
+    it "retries a version page that omg.org throttled" do
+      record = records.first
+      stub_request(:get, record.url)
+        .to_return({ status: 429, headers: { "Retry-After" => "0" } }, { body: spec_page_for("1.0") })
+
+      expect(adapter.fetch(record, ctx).printed_id).to eq("OMG AMI4CCM 1.0")
+      expect(ctx.http.throttled).to eq(1)
+    end
+
+    it "raises Throttled with the server's hint when omg.org keeps throttling" do
+      record = records.first
+      stub_request(:get, record.url).to_return(status: 429, headers: { "Retry-After" => "0" })
+
+      expect { adapter.fetch(record, ctx) }
+        .to raise_error(Relaton::Fetch::Errors::Throttled, /OMG AMI4CCM 1\.0/) do |error|
+          expect(error).to have_attributes(retry_after: 0, status: 429, url: record.url)
+        end
+    end
+
+    it "raises UpstreamError with the status, without a retry, when omg.org refuses the page" do
+      record = records.first
+      stub_request(:get, record.url).to_return(status: 403)
+
+      expect { adapter.fetch(record, ctx) }
+        .to raise_error(an_instance_of(Relaton::Fetch::Errors::UpstreamError)
+          .and(having_attributes(status: 403)))
+      expect(WebMock).to have_requested(:get, record.url).once
     end
 
     it "raises UpstreamChanged when a version page has no document" do
