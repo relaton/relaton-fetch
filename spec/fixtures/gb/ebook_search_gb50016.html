@@ -1,0 +1,2324 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<!--包含通用样式-->
+	
+<link rel="shortcut icon" href="https://ebook.chinabuilding.com.cn//favicon.ico" type="image/x-icon">
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="renderer" content="webkit" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<script>
+	var frontAppContext = 'https://ebook.chinabuilding.com.cn/zbooklib/';
+	var siteID = "1";
+	var siteUrl = "https://ebook.chinabuilding.com.cn/";
+</script>
+
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/bootstrap.min.css" type="text/css" />
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/font-awesome.min.css" type="text/css" />
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/v3-framework.css" type="text/css" />
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/v3-common.css" type="text/css" />
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/v3-site.css" type="text/css" />
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/style.css" type="text/css" />
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/style-rel.css" type="text/css" />
+<!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+<!--[if lt IE 9]>
+  <script src="https://cdn.bootcss.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+  <script src="https://cdn.bootcss.com/respond.js/1.4.2/respond.min.js"></script>
+<![endif]-->
+
+<style>
+@media (max-width:767px) {
+.hidden-xs-headerbranchname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 180px;
+    display: inline-block;
+}
+.hidden-xs-headername {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 120px;
+    display: inline-block;
+}
+.other-xs-b {
+ float:right
+}
+#memberbranchname {
+    background: url(../../images/top-bg.png) no-repeat left 9px;
+}
+#headermembername {
+    background: url(../../images/top-bg.png) no-repeat left -29px;
+}
+}
+</style>
+<script src="https://ebook.chinabuilding.com.cn/js/zcms_require.js" contextpath="https://ebook.chinabuilding.com.cn/zbooklib/"></script>
+<script src="https://ebook.chinabuilding.com.cn/js/zcms_common.js"></script>
+<script src="https://ebook.chinabuilding.com.cn/v3/js/bootstrap.min.js"></script>
+<script>
+if(isIE8){
+
+}else{
+	importJS('../v3/js/hammer.min.js')
+}
+</script>
+<script src="https://ebook.chinabuilding.com.cn/v3/js/scroll/smoothscroll.js"></script>
+<script src="https://ebook.chinabuilding.com.cn/v3/js/v3_common.js"></script>
+<script src="https://ebook.chinabuilding.com.cn/v3/js/v3_site.js"></script>
+<script type="text/javascript" src="https://ebook.chinabuilding.com.cn/js/jquery.SuperSlide.2.1.js"></script>	
+<script>
+if(isIE && ieVersion<9 || isIE8){
+  importJS('../v3/js/ie/html5shiv.js')
+  if(!isIE6 && !isIE7){
+    importJS('../v3/js/ie/respond.min.js')
+  }
+  importJS('../v3/js/ie/excanvas.js')
+}
+if(/MSIE (6|7)\.0/.test(navigator.userAgent)){
+  importCSS('../v3/css/bootstrap-ie6.css')
+  importJS('../v3/js/ie/bootstrap-ie6.js')
+}
+if(inTouch){
+  importJS('../v3/js/ie/hammer.min.js')
+}
+window.jQuery.bootstrapFlag = true;
+</script>
+ <script type="text/javascript">
+ 		var preview="false";
+ 		if(preview!="true"){
+   		window.Membered={};
+   		window.Membered.info=null;
+   		window.Membered.loginSuccess=[];
+     	window.Membered.afterLogined=function(f){
+     		if(f&&(f instanceof Function)){
+     			window.Membered.loginSuccess.push(f);
+     		}
+     		if(window.Membered.info){
+     			for(var i=0;i<window.Membered.loginSuccess.length;i++){
+  					window.Membered.loginSuccess[i](window.Membered.info);
+     			}
+  			}
+     		var previewel=$("#readPDFPriv");
+     		var elnum=previewel.length;
+     		if(elnum>0){
+     			var muid=window.Membered.info.UID
+     			if(muid==0){
+     				if(!Cookie.get("TriedReflush")){
+	     				Cookie.set("TriedReflush","1");
+		     			window.location=window.location.href;
+     				}
+     			}
+     		}
+     	};
+  	 	var isLogin=false;
+      var ssoLogin=false;
+      loadJsonp("https://ebook.chinabuilding.com.cn/sso//online?ContentType=jsonp",function(info){
+        ssoLogin=info.Login;
+        var ssoname=info.Name;
+        var ssoType = info.AccessType
+        Server.sendRequest("member/logined",null,function(rep){
+          ipAddress = rep.IP;
+          if(true){
+        	  $("#IpAddress").text("您的IP地址为："+ipAddress)
+        	  //内网ip 显示菜单
+        	  if (isInPrivateRange(ipAddress)) {
+        		  $("#epshow").show();
+        	  }
+          }
+      	  isLogin=rep.IsLogin;
+      	  var shopname=rep.UserName;
+    		  var sameuser = false;
+    		  if(ssoname == shopname){
+    			  sameuser=true;
+    		  }
+    		  if (ssoType == 2) {
+    			  sameuser=true;
+    		  }
+      	  if(isLogin&&ssoLogin&&sameuser){
+      			window.Membered.info=rep;
+      			window.Membered.afterLogined();
+      	  }else if(isLogin){
+      		  Cookie.set("TriedIPLogin","");
+      		  window.location=frontAppContext+"member/login?Action=logout&Referer="+encodeURIComponent(window.location.href);
+      	  }else if(ssoLogin){
+      		  window.location=frontAppContext+"member/login?SiteID="+siteID+"&Referer="+encodeURIComponent(window.location.href);
+      	  }else{
+      		  if(Cookie.get("TriedIPLogin")){
+        			//已经尝试过IP登录
+  		      	$("#headermemberelogin").show();
+  			  		$("#headermemberregist").show();
+  			  	$("#headeriplogin").show();
+  			  		window.Membered.info={};
+        			window.Membered.afterLogined();
+      		  }else{
+      			  var callback="_callback_"+Date.now();
+              	window[callback]=function(data){
+                Cookie.set("TriedIPLogin","1");
+                if(data.IsLogin){
+              		window.Membered.info=data;
+        					window.Membered.afterLogined();
+                } else {
+                	$("#headermemberelogin").show();
+    			  			$("#headermemberregist").show();
+    			  			$("#headeriplogin").show();
+	    						var message=data.Message;
+        			  	if(false){
+    	    			  	if(message && "机构并发数已达上限！"==message){
+    		    			  	alert("机构并发数已达上限，请联系管理员！");
+    	    			  	}
+        			  	} else {
+        			  		if(message && message.startsWith("超过最大登录限制")){
+        			  			if (true) {
+        			  				loadJsonp("https://ebook.chinabuilding.com.cn/sso//memberConcurrent/log");
+        			  			}
+    		    			  	alert("机构并发数已达上限，请联系管理员！");
+    	    			  	}
+        			  	}
+        			  	window.Membered.info={};
+            			window.Membered.afterLogined();
+                }
+                window[callback]=null;
+              };
+              loadJsonp("https://ebook.chinabuilding.com.cn/sso//doLogin?plat=IP&ContentType=jsonp&client_id=18c90d15c753481496b266de0da02698&response_type=code&scope=user_info&redirect_uri=https://ebook.chinabuilding.com.cn/zbooklib/member/login?callback="+callback,function(data){
+              	window[callback](data);
+              });
+      		  }
+      	  }
+        });
+      });
+    }else{
+    	window.Membered={'afterLogined':function(){}};
+    }
+	function isInPrivateRange(ip) {
+	    // 将IP地址转换为32位数字 
+	    function ipToInt(ip) {
+	        return ip.split('.').reduce((acc,  octet) => (acc << 8) + parseInt(octet, 10), 0) >>> 0;
+	    }
+	    const ipInt = ipToInt(ip);
+	    // 检查10.0.0.0/8 (10.0.0.0 - 10.255.255.255)
+	    if ((ipInt >>> 24) === 10) return true;
+	    // 检查172.16.0.0/12 (172.16.0.0 - 172.31.255.255)
+	    if ((ipInt >>> 20) === (0xAC1 << 4)) return true;
+	    // 检查192.168.0.0/16 (192.168.0.0 - 192.168.255.255)
+	    if ((ipInt >>> 16) === 0xC0A8) return true;
+	    return false;
+	}	
+  </script>
+  <script type="text/javascript">
+    function doiplogin() {
+       Cookie.set("TriedIPLogin","");
+       var callback="_callback_"+Date.now();
+       window[callback]=function(data){
+	       Cookie.set("TriedIPLogin","1");
+	       if(data.IsLogin){
+	     		window.Membered.info=data;
+	     		window.Membered.afterLogined();
+	       } else {
+	    	   $("#headermemberelogin").show();
+	 			$("#headermemberregist").show();
+	 			$("#headeriplogin").show();
+	 			var message=data.Message;
+	 		  	if(message){
+	     			alert(message);
+	    		}
+	 		  	window.Membered.info={};
+	    		window.Membered.afterLogined();
+	       }
+	       window[callback]=null;
+      };
+      loadJsonp("https://ebook.chinabuilding.com.cn/sso//doLogin?plat=IP&ContentType=jsonp&client_id=18c90d15c753481496b266de0da02698&response_type=code&scope=user_info&redirect_uri=https://ebook.chinabuilding.com.cn/zbooklib/member/login?callback="+callback,function(data){
+     	  window[callback](data);
+      });
+    }
+    function dologin(){
+    	var reffer = window.location.href;
+    	if(false){
+    		window.location = "https://ebook.chinabuilding.com.cn/zbooklib/branchUser/login?SiteID=" + siteID + "&Referer=" + encodeURIComponent(reffer);
+    	} else {
+    	    window.location="https://ebook.chinabuilding.com.cn/zbooklib/member/login?SiteID=&Referer=" + encodeURIComponent(reffer);
+    	}
+    }
+    function logout(reffer){
+      //未登录
+      if(!isLogin){
+        return;
+      }
+      if(!reffer){
+        reffer=window.location.href;
+      }
+      Cookie.set("TriedIPLogin","");
+      Cookie.set("TriedCheckMobile","");
+      Cookie.set("TriedCheckMobile","",10,"/");
+      Cookie.remove("TriedCheckMobile");
+      Cookie.remove("TriedCheckMobile","/");
+      var loginout="https://ebook.chinabuilding.com.cn/zbooklib/member/login?SiteID=" + siteID + "&Action=logout&Referer="+encodeURIComponent(reffer);
+      window.location="https://ebook.chinabuilding.com.cn/sso/ssoLogout?AppID=1&Referer="+encodeURIComponent(loginout);
+    }
+    function regist(reffer){
+      if(!reffer){
+        reffer=window.location.href;
+      }
+      window.location="https://ebook.chinabuilding.com.cn/sso/regist?AppID=1&Referer="+encodeURIComponent(reffer);
+    }
+    function loginswitch(reffer){
+      if(!reffer){
+        reffer=window.location.href;
+      }
+      Cookie.set("TriedIPLogin","");
+      if(false){
+    	  var loginurl = "https://ebook.chinabuilding.com.cn/zbooklib/branchUser/login?SiteID=" + siteID + "&Referer=" + encodeURIComponent(reffer);
+      }else{
+    	  var loginurl = "https://ebook.chinabuilding.com.cn/zbooklib/member/login?SiteID=1&Referer="+encodeURIComponent(reffer);
+    	  loginurl = "https://ebook.chinabuilding.com.cn/sso/ssoLogout?AppID=1&Referer="+encodeURIComponent(loginurl);
+      }
+      window.location = loginurl;
+    }
+    function check(form) {
+       if(form.SearchKey.value=='') {
+           form.SearchKey.focus();
+           return false;
+       }
+       showdiv();
+       return true;
+    }
+    //刷新sso登录票据，保持sso登录状态
+    $(function(){
+    	var reflushticket=function(){
+    		setTimeout(function(){
+    				if(!Membered||!Membered.info||!Membered.info.IsLogin){
+    					return;
+    				}
+      			loadJsonp("https://ebook.chinabuilding.com.cn/sso//online?time="+Date.now()+"&ContentType=jsonp",function(data){
+      				if(data.Login){
+        				reflushticket();
+        			}else{
+        				window.location=frontAppContext+"member/login?Action=logout&Referer="+encodeURIComponent(window.location.href);
+        			}
+          	});
+    		},10*60*1000);
+    	};
+    	var bid = ''//定制机构不刷新ticket
+    	var configBranchIDs = '7521'
+    	var refFlag = false
+    	if (configBranchIDs != '' && bid != '') {
+    		var ids = configBranchIDs.split(",")
+            var result= $.inArray(bid, ids);
+            if (result >= 0) {
+                refFlag = true
+            }
+    	}
+    	if (!refFlag) {
+    		reflushticket();
+    	}
+    });
+    
+    $(function(){
+    	if(false){
+	    	var refreshBranchSession=function(){
+	    		setTimeout(function(){
+	    			loadJsonp(frontAppContext + "maintainLogin?time="+Date.now()+"&ContentType=jsonp",function(data){});
+	    			refreshBranchSession();
+				},30*1000);
+	    	}
+	    	refreshBranchSession();
+    	}
+    });
+    	
+  </script> 
+  <script src="https://ebook.chinabuilding.com.cn/js/spin.min.js"></script>
+	<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/v3/css/v3-search.css" type="text/css" />
+   	<title>国标电子书库-搜索结果</title>
+	<meta name="description" content="检索列表页" />
+    <script>
+        var initHandler = function(){
+        	$("#abolish").delegate("a","click",function(){
+        		$("#frm-PageIndex").val(1);
+        		$("#frm-abolish").val( $(this).attr("_value"));
+        		sumitSearch();
+        	})
+        	$("#zylxInnercode").delegate("a","click",function(){
+        		$("#frm-PageIndex").val(1);
+        		$("#frm-zylxInnercode").val( $(this).attr("_value"));
+        		sumitSearch();
+        	})
+        	$("#fieldEx").delegate("a","click",function(){
+        		$("#frm-PageIndex").val(1);
+        		$("#frm-field").val( $(this).attr("_value"));
+        		sumitSearch();
+        	})
+        	$("#leftNav").delegate("a.link_leaf","click",function(){
+        		$("#frm-PageIndex").val(1);
+        		$("#frm-sublibInnercode").val( $(this).attr("_value"));
+        		sumitSearch();
+        	});
+        	$("#search-order").delegate("li","click",function(){
+        		var orderby=$V("#frm-orderBy");
+        		if($(this).attr("_value")=='default'){
+        			$S("#frm-orderBy","");
+        		}else{
+        			if(orderby.indexOf("_down")>0){
+            			orderby=orderby.replace("_down","");
+            			if(orderby==$(this).attr("_value")){
+            				$("#frm-orderBy").val($(this).attr("_value")+"_up");
+            			}else{
+            				if($(this).attr("_value")=="bookcode"||$(this).attr("_value")=="title"){
+                				$("#frm-orderBy").val($(this).attr("_value")+"_down");
+                			}else{
+                				$("#frm-orderBy").val($(this).attr("_value")+"_up");
+                			}
+            			}
+            		}else if(orderby.indexOf("_up")>0){
+            			orderby=orderby.replace("_up","");
+            			if(orderby==$(this).attr("_value")){
+            				$("#frm-orderBy").val($(this).attr("_value")+"_down");
+            			}else{
+            				if($(this).attr("_value")=="bookcode"||$(this).attr("_value")=="title"){
+                				$("#frm-orderBy").val($(this).attr("_value")+"_down");
+                			}else{
+                				$("#frm-orderBy").val($(this).attr("_value")+"_up");
+                			}
+            			}
+            		}else{
+            			if($(this).attr("_value")=="bookcode"||$(this).attr("_value")=="title"){
+            				$("#frm-orderBy").val($(this).attr("_value")+"_down");
+            			}else{
+            				$("#frm-orderBy").val($(this).attr("_value")+"_up");
+            			}
+            		}
+        		}
+	    		sumitSearch();
+    		});
+        	$("#pageEx").delegate("a","click",function(){
+        		$("#frm-PageIndex").val(1);
+        		$("#frm-PageIndex").val($(this).attr("page"));
+        		sumitSearch();
+        	});
+        	$("#suggestWords").delegate("a","click",function(){
+        		$("#frm-PageIndex").val(1);
+       		 	$("#frm-searchKey").val($(this).attr("_value"));
+       			sumitSearch();
+       		});
+        }
+        
+        var sumitSearch = function(){
+        	$("#frm-search").submit();
+        }
+        
+        function search(){
+        	//$S("#frm-abolish","");
+        	//$S("#frm-zylxInnercode","");
+        	$S("#frm-field","");
+        	//$S("#frm-sublibInnercode","");
+        	$S("#frm-orderBy","");
+        	$S("#frm-PageIndex",1);
+        	$("#frm-searchInner").val($("#txt-searchInner").val());
+        	$("#frm-search").submit();
+        }
+        
+        var initOrder = function(){
+        	var orderby='';
+        	if(orderby.indexOf("_down")>0){
+        		orderby=orderby.replace("_down","");
+        		$("#search-order li[_value='"+orderby+"']").addClass("cur");
+        	}else if(orderby.indexOf("_up")>0){
+        		orderby=orderby.replace("_up","");
+        		$("#search-order li[_value='"+orderby+"']").addClass("up cur");
+        	}else{
+        		$("#search-order li[_value='default']").addClass("Default");
+        	}
+        }
+        
+       	$(document).ready(function(){
+       		initOrder();
+       		initHandler();
+	        var proverb_list_template='<a href="javascript:void(0);" _value="@(value)" class="@(cur)">@(name)<font>（@(count)）</font></a>';
+	        var suggest_list_template='<span><a href="javascript:void(0);" _value="@(name)">@(name)</a></span>';
+	        var data = {"fieldType":[{"name":"全部","value":"","count":""},{"name":"名称","value":"Title","count":1},{"name":"简介","value":"AbstractCH","count":1},{"name":"强制性条文","value":"AandatoryProvision","count":41}],"zylxInnercode":[{"name":"全部","value":"","count":48},{"name":"国家标准","value":"GJBZ","count":46},{"name":"政策法规","value":"ZZCFG","count":1},{"name":"技术文件","value":"ZJSWJ","count":1}],"abolish":[{"name":"全部","value":"","count":48},{"value":"2","name":"现行","count":30},{"value":"3","name":"废止","count":18}],"sublibInnercode":[{"id":"2246","pid":"0","name":"标准规范","level":"0","innercode":"0030","count":"46","children":[{"id":"2247","pid":"2246","name":"工程建设标准规范","level":"1","innercode":"00300001","count":"46","children":[{"id":"2248","pid":"2247","name":"工程建设国家标准","level":"2","innercode":"003000010001","count":"46","children":[{"id":"2249","pid":"2248","name":"房屋建筑（建筑设计）","level":"3","innercode":"0030000100010001","count":"32","children":[{"id":"2251","pid":"2249","name":"民用建筑","level":"4","innercode":"00300001000100010002","count":"1"},{"id":"2252","pid":"2249","name":"建筑防火","level":"4","innercode":"00300001000100010003","count":"11"},{"id":"2256","pid":"2249","name":"建筑给水排水","level":"4","innercode":"00300001000100010007","count":"2"},{"id":"2258","pid":"2249","name":"建筑结构","level":"4","innercode":"00300001000100010009","count":"1"},{"id":"2263","pid":"2249","name":"工业建筑","level":"4","innercode":"00300001000100010014","count":"17"}]},{"id":"2273","pid":"2248","name":"城乡建设","level":"3","innercode":"0030000100010003","count":"3","children":[{"id":"2274","pid":"2273","name":"城镇给水排水","level":"4","innercode":"00300001000100030001","count":"1"},{"id":"2275","pid":"2273","name":"城镇燃气及设备","level":"4","innercode":"00300001000100030002","count":"1"},{"id":"2278","pid":"2273","name":"城市轨道交通","level":"4","innercode":"00300001000100030005","count":"1"}]},{"id":"2285","pid":"2248","name":"城乡规划","level":"3","innercode":"0030000100010004","count":"1"},{"id":"2287","pid":"2248","name":"建材工程","level":"3","innercode":"0030000100010006","count":"1"},{"id":"2289","pid":"2248","name":"有色金属工业工程","level":"3","innercode":"0030000100010008","count":"1"},{"id":"2293","pid":"2248","name":"化工工程","level":"3","innercode":"0030000100010012","count":"1"},{"id":"2294","pid":"2248","name":"电子工程","level":"3","innercode":"0030000100010013","count":"2"},{"id":"2298","pid":"2248","name":"矿山工程","level":"3","innercode":"0030000100010017","count":"3"},{"id":"2301","pid":"2248","name":"交通运输工程","level":"3","innercode":"0030000100010020","count":"1"},{"id":"2302","pid":"2248","name":"电力工程","level":"3","innercode":"0030000100010021","count":"1"}]},{"id":"2907","pid":"2247","name":"废止工程建设标准规范","level":"2","innercode":"003000010009","count":"8","children":[{"id":"2908","pid":"2907","name":"废止工程建设国家标准","level":"3","innercode":"0030000100090001","count":"8"}]}]}]},{"id":"2398","pid":"0","name":"政策法规","level":"0","innercode":"0031","count":"1","children":[{"id":"2406","pid":"2398","name":"地方政策法规","level":"1","innercode":"00310008","count":"1","children":[{"id":"2430","pid":"2406","name":"贵州","level":"2","innercode":"003100080024","count":"1"}]}]},{"id":"2441","pid":"0","name":"技术文件","level":"0","innercode":"0032","count":"1","children":[{"id":"2442","pid":"2441","name":"技术措施","level":"1","innercode":"00320001","count":"1"}]},{"id":"2481","pid":"0","name":"专项体系","level":"0","innercode":"0033","count":"3","children":[{"id":"2566","pid":"2481","name":"海绵城市建设","level":"1","innercode":"00330002","count":"1","children":[{"id":"2573","pid":"2566","name":"标准规范","level":"2","innercode":"003300020002","count":"1","children":[{"id":"2574","pid":"2573","name":"国家标准","level":"3","innercode":"0033000200020001","count":"1"}]}]},{"id":"2650","pid":"2481","name":"城市综合管廊","level":"1","innercode":"00330003","count":"2","children":[{"id":"2657","pid":"2650","name":"标准规范","level":"2","innercode":"003300030002","count":"2","children":[{"id":"2658","pid":"2657","name":"国家标准","level":"3","innercode":"0033000300020001","count":"2"}]}]}]}]};
+	        if(data.showStat=="false"){
+		    	$("#ul_stat").hide();
+		    }else{
+		    	$("#ul_stat").show();
+		    }
+	        var curNavId = '';
+			$.each(data,function(fl,flCode) {
+				if("abolish"==fl){
+					var html = '';
+					$.each(flCode,function(i,j) {
+						var temp=proverb_list_template;
+						if("全部"==j.name){
+							temp=temp.replace(/@\(name\)/, j.name).replace(/@\(value\)/, j.value).replace("<font>（@(count)）</font>"," ");
+						}else{
+							temp=temp.replace(/@\(name\)/, j.name).replace(/@\(count\)/, j.count).replace(/@\(value\)/, j.value);
+						}
+						if($V('#frm-abolish')==j.value){
+							temp=temp.replace(/@\(cur\)/, "cur")
+						}
+						html+=temp;
+					});
+					$("#abolish").html(html)
+					$("#li_abolish").show();
+				}
+				if("zylxInnercode"==fl){
+					var html = '';
+					$.each(flCode,function(i,j) {
+						var temp=proverb_list_template;
+						if("全部"==j.name){
+							temp=temp.replace(/@\(name\)/, j.name).replace(/@\(value\)/, j.value).replace("<font>（@(count)）</font>"," ");
+						}else{
+							temp=temp.replace(/@\(name\)/, j.name).replace(/@\(count\)/, j.count).replace(/@\(value\)/, j.value);
+						}
+						if($V('#frm-zylxInnercode')==j.value){
+							temp=temp.replace(/@\(cur\)/, "cur")
+						}
+						html+=temp;
+					});
+					$("#zylxInnercode").html(html)
+					$("#li_zylxInnercode").show();
+				}
+				if("fieldType"==fl){
+					var html = '';
+					$.each(flCode,function(i,j) {
+						var temp=proverb_list_template;
+						if("全部"==j.name){
+							temp=temp.replace(/@\(name\)/, j.name).replace(/@\(value\)/, j.value).replace("<font>（@(count)）</font>"," ");
+						}else{
+						temp=temp.replace(/@\(name\)/, j.name).replace(/@\(count\)/, j.count).replace(/@\(value\)/, j.value);
+						}
+						if($V('#frm-field')==j.value){
+							temp=temp.replace(/@\(cur\)/, "cur")
+						}
+						html+=temp;
+					});
+					$("#fieldEx").html(html)
+				}
+				
+			});
+			var navHtml = getsubLibNavHtml(data);
+			$("#leftNav").html(navHtml);
+		    if(curNavId!=""){
+		    	var $curNode = $("#leftNav").find("a[_value='"+curNavId+"']");
+		        $curNode.addClass("cur")
+		        $curNode.parents(".subNav").siblings("p").addClass("open")
+		        if($curNode.parent().hasClass("pNode")){
+		        	$curNode.parent().removeClass("open").siblings(".subNav").hide();
+		        }
+		    }else{
+		    	$(".menu_root>.subNav>li>p").addClass("open");
+		    	$(".menu_root>.subNav>li>ul.subNav>li>ul.subNav").hide();
+		    }
+		    
+		    var suggestWords = {"result":[]};
+		    $.each(suggestWords,function(fl,flCode) {
+		    	if("result"==fl){
+		    		if(flCode!=''){
+		    			var html = '';
+						$.each(flCode,function(i,j) {
+							var temp=suggest_list_template;
+							temp=temp.replace(/@\(name\)/, j).replace(/@\(name\)/, j);
+							html+=temp;
+						});
+						$("#suggestWords").html(html)
+						$("#li_suggestWords").show();
+		    		}
+				}
+		    });
+       	});
+        		
+   		//获取左侧导航树的html
+   		var getsubLibNavHtml = function(datas){
+   	    var leftNavDatas = datas.sublibInnercode||[];
+
+		//获取子级菜单数据
+		var getsubLibNavStr = function(children){
+			children=children||[];
+			var arr = [];
+			arr.push('<ul class="subNav">');
+			for(var i = 0;i<children.length;i++){
+				var item = children[i];
+	            var hasChildren = (typeof item.children !="undefined" && item.children.length>0)
+	            if(hasChildren){
+	                arr.push("<li>")
+	                arr.push('<p class="pNode"><span class="help_arrow" onClick="toggleExpand(this)"></span><a href="javascript:void(0)" class="link_leaf" _id="'+item.id+'" _value="'+item.innercode+'">'+item.name+'<font color="#c2c2c2">('+item.count+')</font></a></p>');
+	            }else{
+	                arr.push("<li class='nav_leaf'>");
+	                arr.push('<a href="javascript:void(0);" class="link_leaf" _id="'+item.id+'" _value="'+item.innercode+'"><span class="help_arrow"></span>'+item.name+'<font color="#c2c2c2">('+item.count+')</font></a>');
+	            }
+				
+				
+				if(typeof item.children != 'undefined' &&item.children.length>0){
+					arr.push(getsubLibNavStr(item.children));
+				}
+				arr.push("</li>")
+			}
+			arr.push('</ul>')
+			return arr.join('');
+		}
+		var htmlArr = [];
+		for(var i = 0;i<leftNavDatas.length;i++){
+			var rootItem = leftNavDatas[i];
+			htmlArr.push('<li class="menu_root">');
+			htmlArr.push('<p class="open"><span  onClick="toggleExpand(this)" class="help_arrow"></span><a href="javascript:void(0);" class="link_leaf" _id="'+rootItem.id+'" _value="'+rootItem.innercode+'">'+rootItem.name+'<font color="#c2c2c2">('+rootItem.count+')</font></a></p>');
+			htmlArr.push(getsubLibNavStr(rootItem.children));
+			htmlArr.push('</li>');
+		}
+		return htmlArr.join('');
+	}
+    </script>
+    <style>
+    .vertical_nav.catalogBookNav{max-height:none;overflow-y:auto;}
+    .matchall span {
+        background: url(../../images/tips.png) no-repeat left center;
+        font-size: 16px;
+        padding-left: 45px;
+        line-height: 34px;
+        display: inline-block;
+        color:#02a5d6;
+      }
+      .matchall {
+        text-align: center;
+       }
+    </style>
+</head>
+<body>
+	<!-- 头部 -->
+ 	
+	<!--- 移动端导航菜单 --->
+	<!-- 头部 -->
+    <div class="head">
+    	<div class="dead_top">
+            <div class="container">
+                <div class="row">
+	                <div class="col-md-4 hidden-xs">
+                  	
+	                	<a target="_blank" href="http://www.chinabuilding.com.cn/">国标网</a>
+	                	&nbsp;&nbsp;&nbsp;&nbsp;
+	                	<a target="_blank" href="https://shop.chinabuilding.com.cn">国标电子书库商城</a>
+	                	&nbsp;&nbsp;&nbsp;&nbsp;
+	                	<a target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/index?SiteID=1&IsSiteUrl=Y">国标电子书库</a>
+                    
+	                </div>
+	                <div class="col-md-8 text-right rightSpace">
+	                     <span class="hidden-xs" style="margin-right: 10px;" id="IpAddress"></span>
+                    	 <a href="javascript:void(0)"  class="p-r-md hidden-xs-headerbranchname" style="display:none;" id="memberbranchname">
+                    	 </a>
+                    	 <a href="javascript:void(0)"  class="p-l-sm p-r-sm hidden-xs-headername" style="display:none;" id="headermembername">
+	                     </a>
+		                 <a href="javascript:void(0)"  class="p-r-md hidden-xs-headerbranchname" style="display:none;"  id="memberbranchname">
+                    	 </a>
+                    	 <a href="javascript:logout()" style="display:none;" class="p-l-sm other-xs-b" id="headermemberelogout">[退出]</a>
+                      	 <a href="javascript:doiplogin()" style="display:none;" class="p-l-sm" id="headeriplogin">IP登录</a>
+		                <a href="javascript:dologin()" style="display:none;" class="p-l-sm other-xs-b" id="headermemberelogin">登录</a>
+                    	<a href="javascript:regist()" style="display:none;" class="p-l-md other-xs-b" id="headermemberregist">注册</a>
+	                </div>
+                </div>
+                <script type="text/javascript">
+                var isMirror='N'
+				window.Membered.afterLogined(function(member){
+				    if(member.IsLogin){
+						if(member.UID>0){
+							$("#headermembername").text(member.UserName);
+							if(member.IsBranchAdmin=="true"){
+								$("#headermembername").attr("href",frontAppContext+"enterprise/index?SiteID="+siteID).show();
+							}else{
+								if(isMirror||isMirror=='Y'){
+									$("#headermembername").attr("href",frontAppContext+"memberManager/favoriteManager?SiteID="+siteID).show();
+								}else{
+									$("#headermembername").attr("href",frontAppContext+"personallyBooklib/view?SiteID="+siteID).show();
+								}
+							}
+							if(member.BID>0){
+								$("#memberbranchname").text(member.BranchName).attr("href",frontAppContext+"enterprise/bookSublibIndex?SiteID="+siteID).show();
+							}else{
+								$("#memberbranchname").hide();
+							}
+							$("#headermemberregist").hide();
+							$("#headermemberelogout").text("[退出]").attr("href","javascript:logout();");
+							$("#headermemberelogout").show();
+							if(isMirror && isMirror=='Y'){
+							}else{
+								if(Cookie.get("TriedCheckMobile")){
+								} else {
+									Cookie.set("TriedCheckMobile","1",12*60*60*1000,"/");
+									Cookie.set("TriedCheckMobile","1");
+									Server.sendRequest("member/mobilerelainfo",null,function(rep){
+										var r = rep.BindMobile;
+										if(r || member.UserName.endWith('_wx')|| member.UserName.startWith('7507_')){
+										} else {
+											var diag = new Dialog();
+											diag.width = 370;
+											diag.height = 100;
+											diag.title = "提示";
+											diag.url = "https://ebook.chinabuilding.com.cn/zbooklib/CheckMobileMSGDialog?SiteID=1";
+											diag.show();
+										}
+									});
+								}
+							}
+							$("#headeriplogin").hide();
+						}else{
+							$("#memberbranchname").text(member.UserName).attr("href",frontAppContext+"enterprise/bookSublibIndex?SiteID="+siteID).show();
+							$("#headermemberelogin").attr("href","javascript:loginswitch();").show();
+							$("#headermemberregist").show();
+							if(member.BID>0){
+								$("#headeriplogin").hide();
+							} else {
+								$("#headeriplogin").show();
+							}
+						}
+					}
+				});
+                </script>
+            </div>
+        </div>
+        <div class="container hidden-xs ">
+        	<div class="row p-t-md p-b-md">
+            	<div class="col-md-5"><a href="https://ebook.chinabuilding.com.cn/zbooklib/index?SiteID=1&IsSiteUrl=Y"><img src="https://ebook.chinabuilding.com.cn/images/logo.png" class="img-responsive" style="height: 69px;" /></a></div>
+                <div class="col-md-6 cancelRig">
+                    <div class="search-query clear m-t">
+                    	<form action="https://ebook.chinabuilding.com.cn/zbooklib/search" onsubmit="return check(this);">
+                    		<div id="secondpane" class="menu_list">
+	                        	<div style="">
+	                                <span class="menu_head" id="parSelected"><a href="javascript:void(0);" _value="">全部</a></span>
+	                                <ul class="menu_body list-unstyled"  id ="search_sub" style="display:none;">
+	                                	<li><a href="javascript:void(0);" _value="">全部</a></li>
+	                                    <li><a href="javascript:void(0);" _value="Bookcode">编号</a></li>
+	                                    <li><a href="javascript:void(0);" _value="Title">名称</a></li>
+	                                    <li><a href="javascript:void(0);" _value="AbstractCH">简介</a></li>
+	                                    <li><a href="javascript:void(0);" _value="KeyWord">关键词</a></li>
+	                                    <li><a href="javascript:void(0);" _value="AandatoryProvision">强制性条文</a></li>
+	                                    <li><a href="javascript:void(0);" _value="Directory">目录</a></li>
+	                                </ul>
+	                            </div>
+                        	</div>
+	                        <input id="search-text" class="search-text pull-left" type="text" name="SearchKey"  placeholder="全库搜索" value="GB&#32;50016"/>
+	                        <input type="hidden" name="SiteID" value="1"/>
+	                        <input type="hidden" name="contentType" value="book"/>
+	                        <input type="hidden" value="" name="fieldType" id="head-field" />
+	                        <input class="search-submit pull-right" type="submit" />
+	                    </form>  
+                    </div>
+                </div>
+                <div class="col-md-1 advanceLink text-left"><a href="https://ebook.chinabuilding.com.cn/zbooklib/advsearch?SiteID=1">高级搜索</a></div>
+            </div>
+        </div>
+        <div class="nav hidden-xs ">
+        	<div class="container">
+                <ul class="list-unstyled">
+                    <li class="allClassical showMenu">
+                    	<a href="https://ebook.chinabuilding.com.cn/zbooklib/sublibBook/resultlist?SiteID=1">全部资源分类</a>
+                    </li>
+                    <li class="m-l-md"><a href="https://ebook.chinabuilding.com.cn/zbooklib/index?SiteID=1&IsSiteUrl=Y">首页</a></li>
+                    <li innercode="0029" ><a href="https://ebook.chinabuilding.com.cn/zbooklib/sublibBook/resultlist?SiteID=1&sublibID=2118">标准图集</a></li>
+                    <li innercode="0030"><a href="https://ebook.chinabuilding.com.cn/zbooklib/sublibBook/resultlist?SiteID=1&sublibID=2246">标准规范</a></li>
+                    <!-- 服务资讯 -->
+                    
+                      <li innercode="000027"><a href="https://ebook.chinabuilding.com.cn/fwzx/">服务资讯</a></li>
+                    
+                    	<!-- 关于书库 -->
+                    
+                       <li innercode="000028"><a  href="https://ebook.chinabuilding.com.cn/gysk/">关于书库</a></li>
+						        
+						        <li id="epshow" style="display:none">
+                      <a target="_blank" href="https://ep.chinabuilding.com.cn/">标准化数字平台</a>
+                    </li>
+					<li class="mobile-download top-menu hidden-md hidden-sm">
+                		<a href="https://shop.chinabuilding.com.cn/xzdzskydd/"  target="_blank" >下载电子书库移动端</a>
+                	</li> 
+                </ul>
+            </div>
+    	</div>
+    </div>
+
+	<!-- 移动端头部 -->
+    <div class="visible-xs  head_xs">
+        <div class="head_xs">
+            <div class="logo_xs clearfix">
+                <div class="col-xs-7"><a class="logo" href="https://ebook.chinabuilding.com.cn/zbooklib/index?SiteID=1&IsSiteUrl=Y"><img src="https://ebook.chinabuilding.com.cn/images/logo.png" onClick="toggleSidebar(this);" class="img-responsive v-middle" alt=""></a></div>
+                <div class="col-xs-5"><a class="btn_xs pull-right" onClick="$('#catalogNav').toggleClass('hidden')" href="#;"></a><span class="soBtn open"></span></div>
+            </div>
+            <div class="col-md-12">
+                <div class="search-query clear m-t">
+                    <form action="https://ebook.chinabuilding.com.cn/zbooklib/search" onsubmit="return check(this);">
+                        <input class="search-text pull-left" placeholder="请输入关键词" value="GB&#32;50016" type="text" name="SearchKey"/>
+                        <input type="hidden" name="SiteID" value="1"/>
+                        <input type="hidden" name="contentType" value="book"/>
+                        <input class="search-submit pull-right" type="submit" />
+                    </form>  
+                </div>
+            </div>
+            <div class="hidden catalogNav clearfix" id="catalogNav">
+              <ul class="list-unstyled catalogNav_list col-xs-12">
+                    <li><a href="https://ebook.chinabuilding.com.cn/zbooklib/index?SiteID=1&IsSiteUrl=Y">首页</a></li>
+                    <li innercode="0029" ><a href="https://ebook.chinabuilding.com.cn/zbooklib/sublibBook/resultlist?SiteID=1&sublibID=2118">标准图集</a></li>
+                    <li innercode="0030"><a href="https://ebook.chinabuilding.com.cn/zbooklib/sublibBook/resultlist?SiteID=1&sublibID=2246">标准规范</a></li>
+                    <!-- 服务资讯 -->
+                    
+                      <li innercode="000027"><a target="_blank" href="https://ebook.chinabuilding.com.cn/fwzx/">服务资讯</a></li>
+                    
+                    	<!-- 关于书库 -->
+                    
+                       <li innercode="000028"><a target="_blank" href="https://ebook.chinabuilding.com.cn/gysk/">关于书库</a></li>
+						        
+						        <li id="epshow" style="display:none">
+                      <a target="_blank" href="https://ep.chinabuilding.com.cn/">标准化数字平台</a>
+                    </li>
+					<li>
+                		<a href="https://shop.chinabuilding.com.cn/xzdzskydd/"  target="_blank" >下载电子书库移动端</a>
+                	</li> 
+                </ul>
+            </div>
+        </div>
+    </div>
+  <script>
+  
+  	  $("#search-text").focus(function(){
+	    $("#search-text").attr("placeholder","");
+	  });
+	  $("#search-text").blur(function(){
+	    $("#search-text").attr("placeholder","全库搜索");
+	  });
+  
+  	$(function(){	
+  		var hlinnercode=$("#HighLightInnerCode").val();
+  		$(".nav>.container>ul>li:gt(0)").each(function(){
+  			var innercode=$(this).attr("innercode");
+  			if(innercode&&hlinnercode&&hlinnercode.startsWith(innercode)){
+  				$(this).addClass("on");
+  				return false;
+  			}
+  		});
+  		
+  		$("#search_sub").delegate("a","click",function(){
+    		$("#head-field").val($(this).attr("_value"));
+    	});
+  		var value=$("#head-field").val();
+  		if(value){
+  			$("#parSelected").text($("#search_sub a[_value='"+value+"']").text());
+  		}
+  	});
+  </script>
+  <!-- 搜索遮罩层 s-->
+  <style>
+			#bg {
+				display: none;
+				position: fixed;
+				top: 0;
+				left: 0;
+				bottom: 0;
+				right: 0;
+				background-color: black;
+				z-index: 1001;
+				-moz-opacity: 0.6;
+				opacity: .60;
+				filter: alpha(opacity=60);
+			}
+			#show {
+				display: none;
+				position: absolute;
+				top: 20%;
+				left: 22%;
+				width: 53%;
+				height: 49%;
+				padding: 8px;
+				z-index: 1002;
+			}
+			.rotate{
+				position: absolute;
+				left: 50%;
+				top: 10%;
+				z-index: 1003;
+			}
+			.rotate p{
+				color: #12b7f5;
+				font-size: 16px;
+				margin-top: 50px;
+				margin-left: -32px;
+				font-weight: bold;
+			}
+		</style>
+  
+		<div id="bg"></div>
+		<div id="show" >
+				<div id="foo" class="rotate" >
+					<p class="">正在搜索...</p>
+				</div>
+		</div>
+			
+			<script>
+			$(function() {
+	        	var opts = {
+	        		lines: 13, // 要绘制的行数 
+	        		length: 0, // 每一行的长度 
+	        		width: 10, // 线厚度
+	        		radius: 30, // 内圆的半径 
+	        		corners: 1, // Corner roundness (0..1)
+	        		rotate: 0, // 旋转偏移量
+	        		color: '#02a5d6', // #rgb or #rrggbb 颜色
+	        		speed: 1, // 每秒轮
+	        		trail: 60, // 余辉百分比 
+	        		shadow: false, // 是否要渲染一个阴影
+	        		hwaccel: false, // 是否使用硬件加速 
+	        		className: 'spinner', // 要分配给转轴器的css类
+	        		zIndex: 2e9, // z指数（默认为20000000000） 
+	        		top: 'auto', // 在px中相对于父母的顶部位置
+	        		left: 'auto' // 在px中相对于父本的左位置
+	        	};
+	        	var target = document.getElementById('foo');
+	        	var spinner = new Spinner(opts).spin(target);
+	        })
+			
+			// 遮罩
+			function showdiv() {
+	            document.getElementById("bg").style.display ="block";
+	            document.getElementById("show").style.display ="block";
+				// 阻止页面body滚动
+	            $('body').css("overflow", "hidden")
+	        }
+			</script>
+			
+<!-- 搜索遮罩层 e-->
+
+	
+
+    <!-- 主内容 -->
+    <div class="main">
+        <div class="container clearfix">
+            <div class="h10"></div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="search-left updateBorder hidden-xs hidden-sm">
+                        <h4 class="search-tit p-l">分类</h4>
+                        <ul class="vertical_nav catalogBookNav" id="leftNav">
+                            
+                        </ul>
+                    </div>
+                    <div class="h15"></div>
+                </div>
+                <div class="col-md-9">
+                    <ul id="ul_stat" class="condition-box vertical_nav">
+                        <li class="clearfix" id="li_zylxInnercode" style="display:none">
+                        	<div class="condition-tit pull-left hidden-xs hidden-sm">资源类型：</div>
+                        	<div class="condition-nr pull-right" id="zylxInnercode"></div>
+                        </li>
+                        <li class="clearfix hidden-xs hidden-sm" id="li_abolish" style="display:none">
+                            <div class="condition-tit pull-left">资源状态：</div>
+                            <div class="condition-nr pull-right" id="abolish"></div>
+                        </li>
+                        <li id="li_fieldEx" class="clearfix hidden-xs hidden-sm">
+                        	<div class="condition-tit pull-left">检索范围：</div>
+                            <div class="condition-nr pull-right" id="fieldEx"></div>
+                        </li>
+                    </ul>
+                    <div class="h15"></div>
+                    <div class="similaritySearch" id="li_suggestWords" style="display:none">
+                        <div class="condition-tit">相似词搜索：</div>
+                        <div class="condition-nr" id="suggestWords">
+                        	
+                        </div>
+                    </div>
+                    <div class="h15"></div>
+                    <div class="search-box1">
+                        <div class="search-box1-top">
+                            <div class="row">
+                                <div class="col-md-7 col-xs-6">
+                                    <ul class="search-condition" id="search-order">
+	                                    <li _value="default" class="">默认</li>
+	                                    <li _value="bookcode" class="">编号</li>
+	                                    <li _value="title" class="">名称</li>
+	                                    <li _value="publishdate" class="hidden-xs hidden-sm">发布日期</li>
+	                                    <li _value="impleydate" class="hidden-xs hidden-sm">实施日期</li>
+	                                    <li _value="abolish" class="hidden-xs hidden-sm">废止日期</li>
+                                    </ul>
+                                </div>
+
+                                <div class="col-md-4 tab-tit col-xs-6">
+                                    <div class="input-group">
+                                        <input type="text" id="txt-searchInner" value="" class="form-control">
+                                        <span class=" input-group-addon">
+                                            <input type="button" onclick="search()">
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 search-choice1  hidden-sm hidden-xs">
+                                    <ul class="search-choice">
+                                        <li class="cur"><span class="imgTab"></span></li>
+                                        <li class=""><span class="listTab"></span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+					<div class="searListConOut">
+					
+					
+					
+					<div class="searListCon clearfix" style="" >
+                        <!-- 图书搜索列表start -->
+                        
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=92162"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20171011/173042522/GZ-JZSJFHGF-2015.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=92162">GZ-JZSJFHGF-2015：关于实施《建筑设计防火规范》(<font color=red>GB</font><font color=red><font color=red>50016</font></font>-2014)有关问题的通知</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2015-04-29</div>
+                                            <div class="col-md-4">实施日期：2015-04-29</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=92162">查看</a></span>
+                                            <span class="search-collection-btn" name="92162">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104559"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20180523/094242561/GB50016-2014.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104559"><font color=red>GB</font><font color=red>50016</font>-2014(2018年版)：建筑设计防火规范(2018年版)</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2018-03-30</div>
+                                            <div class="col-md-4">实施日期：2018-10-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104559">查看</a></span>
+                                            <span class="search-collection-btn" name="104559">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=130109"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20200715/105853934/std_1545163.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=130109"><font color=red>GB</font><font color=red>50016</font>-2014（2018）英文版：建筑设计防火规范（英文版）</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2018-03-30</div>
+                                            <div class="col-md-4">实施日期：2018-10-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=130109">查看</a></span>
+                                            <span class="search-collection-btn" name="130109">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=115663"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20191205/130346921/1575522226921.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=115663"><font color=red>GB</font><font color=red>50016</font>-2014(2019年局部修订征求意见稿)：建筑设计防火规范(2019年局部修订征求意见稿)</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2014-08-27</div>
+                                            <div class="col-md-4">实施日期：2015-05-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=115663">查看</a></span>
+                                            <span class="search-collection-btn" name="115663">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61037"><img src="https://ebook.chinabuilding.com.cn//html/uploads/images/2016-09/2016092615360237377_s.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61037"><font color=red>GB</font><font color=red>50016</font>-2014：建筑设计防火规范</a><span class="abolish">废止</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2014-08-27</div>
+                                            <div class="col-md-4">实施日期：2015-05-01</div>
+                                            
+                                            
+                                            	<div class="col-md-4">废止日期：2018-10-01</div>
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="本规范共分12章和3个附录,主要内容有:生产和储存的火灾危险性分类、高层建筑的分类要求,厂房、仓库、住宅建筑和公共建筑等工业与民用建筑的建筑耐火等级分级及其建筑构件的耐火极限、平面布置、防火分区、防火分隔、建筑防火构造、防火间距和消防设施设置的基本要求,工业建筑防爆的基本措施与要求;工业与民用建筑的疏散距离、疏散宽度、疏散楼梯设置形式、应急照明和疏散指示标志以及安全出口和疏散门设置的基本要求;甲、乙、丙类..." >本规范共分12章和3个附录,主要内容有:生产和储存的火灾危险性分类、高层建筑的分类要求,厂房、仓库、住宅建筑和公共建筑等工业与民用建筑的建筑耐火等级分级及其建筑构件的耐火极限、平面布置、防火分区、防火分隔、建筑防火构造、防火间距和消防设施设置的基本要求,工业建筑防爆的基本措施与要求;工业与民用建筑的疏散距离、疏散宽度、疏散楼梯设置形式、应急照明和疏散指示标志以及安全出口和疏散门设置的基本要求;甲、乙、丙类...</span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61037">查看</a></span>
+                                            <span class="search-collection-btn" name="61037">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55970"><img src="https://ebook.chinabuilding.com.cn//html/uploads/images/2015-04/2015041714015016901_s.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55970"><font color=red>GB</font><font color=red>50016</font>-2006：建筑设计防火规范</a><span class="abolish">废止</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2006-07-12</div>
+                                            <div class="col-md-4">实施日期：2006-12-01</div>
+                                            
+                                            
+                                            	<div class="col-md-4">废止日期：2015-05-01</div>
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="本规范共分12&#32;章，其主要内容有：总则，术语，厂房（仓库)&#32;,甲、乙、丙类液体、气体储罐〈区〉与可燃材料堆场，民用建筑，消防车道，建筑构造，消防给水和灭火设施，防烟与排烟，采暖、通凤和空气调节，电气，城市交通隧道等." >本规范共分12 章，其主要内容有：总则，术语，厂房（仓库) ,甲、乙、丙类液体、气体储罐〈区〉与可燃材料堆场，民用建筑，消防车道，建筑构造，消防给水和灭火设施，防烟与排烟，采暖、通凤和空气调节，电气，城市交通隧道等.</span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55970">查看</a></span>
+                                            <span class="search-collection-btn" name="55970">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55759"><img src="https://ebook.chinabuilding.com.cn//html/uploads/images/1815/2009JSCS-J.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55759">09JSCS-J：《全国民用建筑工程设计技术措施－规划·建筑·景观》(2009年版)</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2010-02-01</div>
+                                            <div class="col-md-4">实施日期：2010-02-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="-2008&#32;+&#32;（3）引用的正在修编中的标准、规范有：《建筑设计防火规范》GB&#32;50016《中小学校设计规范》GB&#32;500××报批稿《严寒和寒冷地区居住建筑节能设计标准》JGJ26-2009报批稿《夏热冬冷地区居住建筑节能设计标准》JGJ134-2009报批稿&#32;2、第一部分“总平面设计”中增加了部分常用公共建筑设计的相关内容；并将“道路”、“停车场”合为一节；将“广场、商业步行区及室外活动运动..." >-2008 + （3）引用的正在修编中的标准、规范有：《建筑设计防火规范》<font color=red><font color=red>GB</font></font> <font color=red><font color=red>50016</font></font>《中小学校设计规范》<font color=red><font color=red>GB</font></font> 500××报批稿《严寒和寒冷地区居住建筑节能设计标准》JGJ26-2009报批稿《夏热冬冷地区居住建筑节能设计标准》JGJ134-2009报批稿 2、第一部分“总平面设计”中增加了部分常用公共建筑设计的相关内容；并将“道路”、“停车场”合为一节；将“广场、商业步行区及室外活动运动...</span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55759">查看</a></span>
+                                            <span class="search-collection-btn" name="55759">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=133282"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20200903/165639759/GB50028-2006.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=133282"><font color=red>GB</font>50028-2006（2020年版）：城镇燃气设计规范（2020年版）</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2020-04-09</div>
+                                            <div class="col-md-4">实施日期：2020-06-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=133282">查看</a></span>
+                                            <span class="search-collection-btn" name="133282">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=124392"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20200412/163735286/GB51283-2020.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=124392"><font color=red>GB</font>51283-2020：精细化工企业工程设计防火标准</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2020-01-16</div>
+                                            <div class="col-md-4">实施日期：2020-10-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=124392">查看</a></span>
+                                            <span class="search-collection-btn" name="124392">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110958"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20190403/114520731/GB50229-2019.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110958"><font color=red>GB</font>50229-2019：火力发电厂与变电站设计防火标准</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2019-02-13</div>
+                                            <div class="col-md-4">实施日期：2019-08-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110958">查看</a></span>
+                                            <span class="search-collection-btn" name="110958">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57954"><img src="https://ebook.chinabuilding.com.cn//html/uploads/images/2016-04/2016042316021312824_s.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57954"><font color=red>GB</font>50073-2013：洁净厂房设计规范</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2013-01-28</div>
+                                            <div class="col-md-4">实施日期：2013-09-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57954">查看</a></span>
+                                            <span class="search-collection-btn" name="57954">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=59001"><img src="https://ebook.chinabuilding.com.cn//html/uploads/images/2015-07/2015070313182911383_s.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=59001"><font color=red>GB</font>51034-2014：多晶硅工厂设计规范</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2014-08-27</div>
+                                            <div class="col-md-4">实施日期：2015-05-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="本规范共分12章和3个附录,主要内容包括:总则,术语,基本规定,厂址选择及厂区规划,工艺设计,电气及自动化,辅助设施,建筑结构,给水、排水和消防,采暖、通风与空气调节,环境保护、安全和卫生,节能、余热回收等。" >本规范共分12章和3个附录,主要内容包括:总则,术语,基本规定,厂址选择及厂区规划,工艺设计,电气及自动化,辅助设施,建筑结构,给水、排水和消防,采暖、通风与空气调节,环境保护、安全和卫生,节能、余热回收等。</span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=59001">查看</a></span>
+                                            <span class="search-collection-btn" name="59001">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110358"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20190225/151834342/GB50089-2018.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110358"><font color=red>GB</font>50089-2018：民用爆炸物品工程设计安全标准</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2018-07-10</div>
+                                            <div class="col-md-4">实施日期：2019-03-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110358">查看</a></span>
+                                            <span class="search-collection-btn" name="110358">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=114643"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20191018/150339755/GB50457-2019.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=114643"><font color=red>GB</font>50457-2019：医药工业洁净厂房设计标准</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2019-08-12</div>
+                                            <div class="col-md-4">实施日期：2019-12-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=114643">查看</a></span>
+                                            <span class="search-collection-btn" name="114643">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=113509"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20190802/111203770/GB50013-2018.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=113509"><font color=red>GB</font>50013-2018：室外给水设计标准</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2018-12-26</div>
+                                            <div class="col-md-4">实施日期：2019-08-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=113509">查看</a></span>
+                                            <span class="search-collection-btn" name="113509">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=109852"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20181228/141708258/GB51276-2018.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=109852"><font color=red>GB</font>51276-2018：煤炭企业总图运输设计标准</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2018-03-16</div>
+                                            <div class="col-md-4">实施日期：2018-11-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=109852">查看</a></span>
+                                            <span class="search-collection-btn" name="109852">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104065"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20180511/090548964/GB51249-2017.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104065"><font color=red>GB</font>51249-2017：建筑钢结构防火技术规范</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2017-07-31</div>
+                                            <div class="col-md-4">实施日期：2018-04-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="" ></span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104065">查看</a></span>
+                                            <span class="search-collection-btn" name="104065">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=58994"><img src="https://ebook.chinabuilding.com.cn//html/uploads/images/2015-07/2015070311002923440_s.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=58994"><font color=red>GB</font>51009-2014：火炸药生产厂房设计规范</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2014-08-27</div>
+                                            <div class="col-md-4">实施日期：2015-05-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="本规范共分为11章和3个附录,主要技术内容包括:总则,术语,基本规定,工艺布置,建筑,结构,给水、消防与排水,采暖、通风和空气调节,动力,电气,自动控制等" >本规范共分为11章和3个附录,主要技术内容包括:总则,术语,基本规定,工艺布置,建筑,结构,给水、消防与排水,采暖、通风和空气调节,动力,电气,自动控制等</span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=58994">查看</a></span>
+                                            <span class="search-collection-btn" name="58994">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61702"><img src="https://ebook.chinabuilding.com.cn//html/uploads/images/2017-04/2017041717112750374_s.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61702"><font color=red>GB</font>50360-2016：水煤浆工程设计规范</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2016-08-18</div>
+                                            <div class="col-md-4">实施日期：2017-04-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="本规范共分18章，主要内容有:总则，基本规定，厂址选择，原料煤系统，制浆系统，水煤浆储存与运输，计量与质量检测，水煤浆供应系统，水煤浆燃烧系统，总平面布置及地面运输，电气，控制及自动化，给水与排水，供暖、通风与空气调节，&#32;建筑与结构，环境保护，劳动安全与工业卫生，消防。" >本规范共分18章，主要内容有:总则，基本规定，厂址选择，原料煤系统，制浆系统，水煤浆储存与运输，计量与质量检测，水煤浆供应系统，水煤浆燃烧系统，总平面布置及地面运输，电气，控制及自动化，给水与排水，供暖、通风与空气调节， 建筑与结构，环境保护，劳动安全与工业卫生，消防。</span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61702">查看</a></span>
+                                            <span class="search-collection-btn" name="61702">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        	<div class="img-search-list b-b m-t-sm p-b-sm">
+                            <div class="row">
+                                <div class="col-md-3 p-r-none text-center">
+                                    <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57815"><img src="https://ebook.chinabuilding.com.cn//upload/resources/pdfextend/20210326/153324101/GB50472-2008.jpg" onerror="src='https://ebook.chinabuilding.com.cn/images/book_default.png'" alt="暂无图书封面" /></a>
+                                </div>
+                                <div class="col-md-9">
+                                    <h4 class="search-tit clearfix">
+                                        <a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57815"><font color=red>GB</font>50472-2008：电子工业洁净厂房设计规范</a><span class="active">现行</span>
+                                    </h4>
+                                    <div class="bookDet p-t-sm clearfix">
+                                        <div class="row">
+                                            <div class="col-md-4">发布日期：2008-12-15</div>
+                                            <div class="col-md-4">实施日期：2009-07-01</div>
+                                            
+                                            	<div class="col-md-4">废止日期：-</div>
+                                            
+                                            
+                                        </div>
+                                        <div class="book-brief">
+                                        <span>简介：</span><span title="本规范共分15章和4个附录。主要内容有:总则、术语、电子产品生产环境设计要求、总体设计、工艺设计、洁净建筑设计、空气净化和空调通风设计、给水排水设计、纯水供应、气体供应、化学品供应、电气设计、防静电与接地设计、噪声控制、微振控制等。" >本规范共分15章和4个附录。主要内容有:总则、术语、电子产品生产环境设计要求、总体设计、工艺设计、洁净建筑设计、空气净化和空调通风设计、给水排水设计、纯水供应、气体供应、化学品供应、电气设计、防静电与接地设计、噪声控制、微振控制等。</span>
+                                        </div>
+                                        <div class="searcy-Key-word m-t-xs">关键词：
+                                            <span></span> 
+                                        </div>
+                                    </div>
+                                    <div class=" but-group">
+                                        <div class="">
+                                            <span class="search-read-btn"><a  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57815">查看</a></span>
+                                            <span class="search-collection-btn" name="57815">收藏</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        	</div>
+                        <!-- 图书搜索列表end -->
+                    </div>
+                    <div class="searListCon search-list clearfix" style="display:none;">
+                        <div class="menuTit hidden-xs hidden-sm">
+                            <div class="widthPrencent14">编号</div>
+                            <div class="widthPrencent28">名称</div>
+                            <div class="borderGray widthPrencent7">资源状态</div>
+                            <div class="borderGray">发布日期</div>
+                            <div class="borderGray">实施日期</div>
+                            <div class="borderGray">废止日期</div>
+                            <div class="widthPrencent8">操作</div>
+                        </div>
+                        
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=92162" target="_blank" title="GZ-JZSJFHGF-2015" >GZ-JZSJFHGF-2015</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=92162" target="_blank" title="关于实施《建筑设计防火规范》(GB50016-2014)有关问题的通知" >关于实施《建筑设计防火规范》(<font color=red>GB</font><font color=red><font color=red>50016</font></font>-2014)有关问题的通知</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2015-04-29</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2015-04-29</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=92162" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="92162" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104559" target="_blank" title="GB50016-2014(2018年版)" >GB50016-2014(2018年版)</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104559" target="_blank" title="建筑设计防火规范(2018年版)" >建筑设计防火规范(2018年版)</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2018-03-30</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2018-10-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104559" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="104559" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=130109" target="_blank" title="GB50016-2014（2018）英文版" >GB50016-2014（2018）英文版</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=130109" target="_blank" title="建筑设计防火规范（英文版）" >建筑设计防火规范（英文版）</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2018-03-30</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2018-10-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=130109" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="130109" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=115663" target="_blank" title="GB50016-2014(2019年局部修订征求意见稿)" >GB50016-2014(2019年局部修订征求意见稿)</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=115663" target="_blank" title="建筑设计防火规范(2019年局部修订征求意见稿)" >建筑设计防火规范(2019年局部修订征求意见稿)</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2014-08-27</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2015-05-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=115663" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="115663" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61037" target="_blank" title="GB50016-2014" >GB50016-2014</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61037" target="_blank" title="建筑设计防火规范" >建筑设计防火规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="abolish">废止</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2014-08-27</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2015-05-01</div>
+	                            
+                                
+                                	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>2018-10-01</div>
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61037" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="61037" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55970" target="_blank" title="GB50016-2006" >GB50016-2006</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55970" target="_blank" title="建筑设计防火规范" >建筑设计防火规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="abolish">废止</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2006-07-12</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2006-12-01</div>
+	                            
+                                
+                                	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>2015-05-01</div>
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55970" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="55970" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55759" target="_blank" title="09JSCS-J" >09JSCS-J</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55759" target="_blank" title="《全国民用建筑工程设计技术措施－规划·建筑·景观》(2009年版)" >《全国民用建筑工程设计技术措施－规划·建筑·景观》(2009年版)</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2010-02-01</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2010-02-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=55759" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="55759" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=133282" target="_blank" title="GB50028-2006（2020年版）" >GB50028-2006（2020年版）</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=133282" target="_blank" title="城镇燃气设计规范（2020年版）" >城镇燃气设计规范（2020年版）</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2020-04-09</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2020-06-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=133282" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="133282" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=124392" target="_blank" title="GB51283-2020" >GB51283-2020</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=124392" target="_blank" title="精细化工企业工程设计防火标准" >精细化工企业工程设计防火标准</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2020-01-16</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2020-10-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=124392" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="124392" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110958" target="_blank" title="GB50229-2019" >GB50229-2019</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110958" target="_blank" title="火力发电厂与变电站设计防火标准" >火力发电厂与变电站设计防火标准</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2019-02-13</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2019-08-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110958" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="110958" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57954" target="_blank" title="GB50073-2013" >GB50073-2013</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57954" target="_blank" title="洁净厂房设计规范" >洁净厂房设计规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2013-01-28</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2013-09-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57954" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="57954" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=59001" target="_blank" title="GB51034-2014" >GB51034-2014</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=59001" target="_blank" title="多晶硅工厂设计规范" >多晶硅工厂设计规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2014-08-27</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2015-05-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=59001" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="59001" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110358" target="_blank" title="GB50089-2018" >GB50089-2018</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110358" target="_blank" title="民用爆炸物品工程设计安全标准" >民用爆炸物品工程设计安全标准</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2018-07-10</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2019-03-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=110358" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="110358" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=114643" target="_blank" title="GB50457-2019" >GB50457-2019</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=114643" target="_blank" title="医药工业洁净厂房设计标准" >医药工业洁净厂房设计标准</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2019-08-12</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2019-12-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=114643" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="114643" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=113509" target="_blank" title="GB50013-2018" >GB50013-2018</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=113509" target="_blank" title="室外给水设计标准" >室外给水设计标准</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2018-12-26</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2019-08-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=113509" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="113509" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=109852" target="_blank" title="GB51276-2018" >GB51276-2018</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=109852" target="_blank" title="煤炭企业总图运输设计标准" >煤炭企业总图运输设计标准</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2018-03-16</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2018-11-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=109852" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="109852" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104065" target="_blank" title="GB51249-2017" >GB51249-2017</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104065" target="_blank" title="建筑钢结构防火技术规范" >建筑钢结构防火技术规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2017-07-31</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2018-04-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=104065" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="104065" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=58994" target="_blank" title="GB51009-2014" >GB51009-2014</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=58994" target="_blank" title="火炸药生产厂房设计规范" >火炸药生产厂房设计规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2014-08-27</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2015-05-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=58994" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="58994" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61702" target="_blank" title="GB50360-2016" >GB50360-2016</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61702" target="_blank" title="水煤浆工程设计规范" >水煤浆工程设计规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2016-08-18</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2017-04-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=61702" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="61702" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+	                        <div class="bz_list clearfix">
+	                            <div class="widthPrencent14 textOverflow"><span class="visible-xs">编号：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57815" target="_blank" title="GB50472-2008" >GB50472-2008</a></div>
+	                            <div class="widthPrencent28 textOverflow"><span class="visible-xs">名称：</span><a href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57815" target="_blank" title="电子工业洁净厂房设计规范" >电子工业洁净厂房设计规范</a></div>
+	                            <div class="borderGray search-resources widthPrencent7"><span class="visible-xs">资源状态：</span><span class="active">现行</span></div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">发布日期：</span>2008-12-15</div>
+	                            <div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">实施日期:</span>2009-07-01</div>
+	                            
+	                            	<div class="borderGray  hidden-xs hidden-sm"><span class="visible-xs">废止日期：</span>-</div>
+                                
+                                
+	                            <div class="widthPrencent8  hidden-xs hidden-sm"><span class="visible-xs">操作：</span>
+	                            <a class="m-l-xs"  target="_blank" href="https://ebook.chinabuilding.com.cn/zbooklib/book/detail/show?SiteID=1&bookID=57815" ><img src="https://ebook.chinabuilding.com.cn/images/search-read-btn.png" /></a>
+	                            <a class="m-l-xs text-Collection" href="javascript:void(0)" name="57815" ><img src="https://ebook.chinabuilding.com.cn/images/search-collection-btn.png" /></a>
+	                            </div>
+	                        </div>
+                        <div class="clear"></div>
+                    </div>
+					
+					
+                    
+					</div>
+					<div id="pageEx" class="page-bar text-center clearfix m-b-md m-t-lg">
+					
+            <a href="javascript:void(0);" page="1">首页</a>
+						
+						
+					    
+					      
+					        <a href="javascript:void(0);" page="1" class=" hidden-xs hidden-sm pageNum cur">1</a>
+					      
+					        <a href="javascript:void(0);" page="2" class=" hidden-xs hidden-sm pageNum ">2</a>
+					      
+					        <a href="javascript:void(0);" page="3" class=" hidden-xs hidden-sm pageNum ">3</a>
+					      
+					    
+				    	
+				    		 <a href="javascript:void(0);" page="2">下一页</a>
+				    	 
+              <a href="javascript:void(0);" page="3">末页</a>
+				    	<span class="pageTotal">共48 条结果</span>
+					
+                    </div>
+                </div>
+            </div>     
+        </div>
+    </div>
+    <!-- 底部 -->
+	
+<!--style>
+html {
+    -webkit-filter: grayscale(100%);
+    -moz-filter: grayscale(100%);
+    -ms-filter: grayscale(100%);
+    -o-filter: grayscale(100%);
+    filter: grayscale(100%);
+    filter: progid:DXImageTransform.Microsoft.BasicImage(grayscale=1);
+}
+</style-->	
+<div class="foot">
+		<div class="footTop p-t-lg p-b-lg">
+        	<div class="container">
+            	<div class="row">
+                    <div class="col-md-4 footInfo">
+                        <div class="m-t-sm"><a href="http://www.cbs.com.cn/" target="_blank"><img src="https://ebook.chinabuilding.com.cn/images/footLogo.png"/></a></div>
+                        <div class="m-t-md m-l-sm icons_one">北京市海淀区首体南路9号主语国际2号楼</div>
+                        <div class="m-t-xs m-l-sm icons_two">100048</div>
+                        <div class="m-t-xs m-l-sm icons_three">010-68799100</div>
+                    </div>
+                    <div class="col-md-4 footLink">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h4>关于书库</h4>
+                                <ul class="list-unstyled m-t-sm">
+                                    <li><a href="https://ebook.chinabuilding.com.cn/gysk/" target="_blank">书库介绍</a></li> 
+                                    <li><a href="https://ebook.chinabuilding.com.cn/zbooklib/conciseCatalogueList?SiteID=1" target="_blank">简明目录</a></li>
+                                  <li style="display:none;"><a href="https://ebook.chinabuilding.com.cn/cgal/" target="_blank">成功案例</a></li> 
+                                    <li><a href="https://ebook.chinabuilding.com.cn/yxwl/" target="_blank">营销网络</a></li> 
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h4>客户服务</h4>
+                                <ul class="list-unstyled m-t-sm">
+                                  <li><a href="https://ebook.chinabuilding.com.cn/khfw/jszc/" target="_blank">技术支持</a></li>
+                                    
+                                    <li><a href="https://ebook.chinabuilding.com.cn/zbooklib/trialApplication/apply?SiteID=1" target="_blank">试用申请</a></li>
+                                    <li><a href="https://ebook.chinabuilding.com.cn/zbooklib/suggestions?SiteID=1" target="_blank">意见反馈</a></li>
+                                    
+                                    <li><a href="https://ebook.chinabuilding.com.cn/khfw/bzzx/" target="_blank">帮助中心</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h4>特色业务</h4>
+                                <ul class="list-unstyled m-t-sm">
+                                  <li><a href="https://ebook.chinabuilding.com.cn/tsyw/xgpx/" target="_blank">宣贯培训</a></li>
+                                  <li><a href="https://ebook.chinabuilding.com.cn/tsyw/jszx/" target="_blank">咨询服务</a></li>
+                                  <li><a href="https://ebook.chinabuilding.com.cn/tsyw/jsfw/" target="_blank">参编图集</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 footEwm">
+                        <dl>
+                            <dt><img src="https://ebook.chinabuilding.com.cn/images/ewm_one.png" class="img-responsive center-block"/></dt>
+                            <dd class="text-center m-t-sm">关注国标电子书库</dd>
+                        </dl>
+                        <dl>
+                            <dt><img src="https://ebook.chinabuilding.com.cn/images/ewm_two.png" class="img-responsive center-block"/></dt>
+                            <dd class="text-center m-t-sm" style="white-space: nowrap;" >关注国家标准建筑设计</dd>
+                        </dl>
+                        <dl>
+                            <dt><img src="https://ebook.chinabuilding.com.cn/images/ewm_three.png" class="img-responsive center-block"/></dt>
+                            <dd class="text-center m-t-sm">关注国标平台</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footBot">
+        	<div class="footBox text-center">
+        		<span>©国标电子书库平台V3.0,中国建筑标准设计研究院 版权所有</span>
+        		<a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010802025072" target="_blank" ><span class="foot-item">京公网安备 11010802025072号</span></a>
+        		<a href="https://beian.miit.gov.cn/" target="_blank" >京ICP备05012122号-8</a>
+              		   <a href="https://dxzhgl.miit.gov.cn/" target="_blank" style="margin-left: 5px;" >增值电信业务经营许可证：京B2-20214260</a>
+        		<span class="hidden-xs hidden-sm  foot-link">友情链接：<a href="http://www.mohurd.gov.cn/" target="_blank" class="p-l-xs p-r-xs">中华人民共和国住房和城乡建设部</a>|<a href="http://www.ccsn.gov.cn/" target="_blank" class="p-l-xs p-r-xs">国家工程建设标准化信息网</a>|<a href="https://bjjzts.tmall.com/" target="_blank" class="p-l-xs p-r-xs">标准院天猫官方自营店</a>|<a href="http://www.jc315.com/" target="_blank" class="p-l-xs p-r-md">鉴材315网</a></span>
+        	</div>
+        </div>
+	</div>
+<!-- start 收藏 -->
+		<div class="m-keep"  >
+		    <div class="top" >收藏成功！选择收藏夹<em class="close"></em></div>
+		    <input type="hidden" id="favoriteID">
+		    <ul class="g-ul" id="favoriteType" >
+		    </ul>
+		    <div class="new">
+		       <p id="new-input" class="add">新建收藏夹</p>
+		       <div class="new-inp">
+		           <input type="text" id="favoriteName" placeholder="请输入收藏夹名称" class="g-inp">
+		       </div>
+		    </div>
+		    <button class="botn" id="addFavorite">确定</button>
+		</div>
+<!-- end 收藏 -->
+
+  <script type="text/javascript">
+  var book_target = "";
+  var book_id="";
+  var book_pro="";
+  $(".text-Collection").on("click",function(){
+		if(book_id!= $(this).attr("name")){
+			 $(".m-keep").hide();
+		}
+		book_id = $(this).attr("name");
+		book_target = $(this).offset();
+		book_pro=1;
+		btnCollection();
+	});
+  $(".search-collection-btn").on("click",function(){
+		if(book_id!= $(this).attr("name")){
+			 $(".m-keep").hide();
+		}
+		book_id = $(this).attr("name");
+		book_target = $(this).offset();
+		book_pro=2;
+		btnCollection();
+	});
+  $(".next-collection-btn").on("click",function(){
+	  	if(book_id!= $(this).attr("name")){
+	  		 $(".m-keep").hide();
+	  	}
+	  	book_id = $(this).attr("name");
+	  	book_target = $(this).offset();
+	  	book_pro=3;
+	  	btnCollection();
+  });
+  
+  $("#collection-btn").on("click",function(){
+	  	if(book_id!= $(this).attr("name")){
+	  		 $(".m-keep").hide();
+	  	}
+	  	book_id = $(this).attr("name");
+	  	book_target = $(this).offset();
+	  	book_pro=4;
+	  	btnCollection();
+  });
+  $("#detailCollection-btn").on("click",function(){
+	  	if(book_id!= $(this).attr("name")){
+	  		 $(".m-keep").hide();
+	  	}
+	  	book_id = $(this).attr("name");
+	  	book_target = $(this).offset();
+	  	book_pro=5;
+	  	btnCollection();
+});
+ 
+  function btnCollection(){
+	  $("#favoriteName").val("");
+	  var keep = $(".m-keep").prop("style");
+      if(keep.display=='block'){
+      	$(".m-keep").hide();
+      	return ;
+      } 
+      $(".m-keep").hide();
+      Server.sendRequest("MemberFavorites/memberCheckLogin","",function(data){
+      	if(!data.success){
+      		var a=Dialog.alert("登录后才可以收藏哦！");
+      		a.setTitle("提示");
+      		return false;
+      	}
+  	    var dc = new DataCollection();
+  		dc.add("BookID",book_id);
+  		Server.sendRequest("MemberFavorites.addMemberFavorite",dc,function(response){
+  			if(response.Status==1){
+  				 if(book_pro!=5){
+  					collectSuccessDialog('sc');
+			    }
+  				$("#favoriteID").val(response.favoriteID);
+  				var str="";
+  				if(response.favoriteList!=null){
+  					   var list = response.favoriteList;
+  					   for(var i =0 ;i<list.length; i++){
+  						   str+='<li>';
+  						   str+='<label for="k3">';
+  						   str+='<input type="checkbox"  name="checke" value="'+list[i].ID+'">'+list[i].FavoriteName+'';
+  						   str+='</label>';
+  						   str+='</li>';
+  					   }
+  				}
+  				$("#favoriteType").html(str);
+  			 	var keep = $(".m-keep").prop("style");
+  			    if(keep.display=='block'){
+  			    	$(".m-keep").hide();
+  			    	return ;
+  			    }
+  			    else{
+  			    	if(book_pro==5){
+  			    		$(".m-keep").css("top",book_target.top+20);
+  	  			    	$(".m-keep").css("left",book_target.left+50); 
+  	  			    	$(".m-keep").show();
+  			    	}
+  			    }
+  			  }else{
+  				var a=Dialog.warn(response.Message);
+  				a.setTitle("提示");
+  			}
+  	});
+  	});
+  }
+
+  $(function(){
+  	$('.m-keep .new p').click(function(event) {
+          $(this).hide().next('.m-keep .new-inp').show();
+      });
+      $('.m-keep #new-input button').click(function(event) {
+          $(this).parent('.m-keep #new-input').hide().prev('.m-keep .new p').show();
+      });
+      $('.m-keep .close').click(function(event) {
+          $(this).parents('.m-keep').hide();
+      });
+      $('.m-keep .botn').click(function(event) {
+          $(this).parents('.m-keep').hide();
+      });
+  })
+
+  $("#addFavorite").on("click",function(){
+  		var attr ="";
+  		$("#favoriteType input[name='checke']").each(function(){
+  			if($(this).prop("checked")){
+  				attr+=$(this).val()+",";
+  			}
+  		});
+  		var name = $("#favoriteName").val();
+  		if(name.trim().length ==0 && attr.trim().length==0){
+  			var str = "sc";
+  			collectSuccessDialog(str);
+  			return false; 
+  		}
+  		var dc = new DataCollection();
+  		dc.add("favoriteID",$("#favoriteID").val());
+  		dc.add("name",name);
+  		dc.add("BookID",book_id);
+  		dc.add("arr",attr.substring(0,attr.length-1));
+  		Server.sendRequest("MemberFavorites.addFavorite",dc,function(data){
+  				if(data.status ==1 ){
+  					var str = "sc";
+  					collectSuccessDialog(str);
+  					$(".m-keep").hide();
+  					
+  				}else{
+  					Dialog.alert(data.message);					
+  				}
+  		});
+  });
+  $(document).on("click",function(){
+	  
+	  $(".m-keep").hide();
+  })
+  $(".m-keep").click(function(event){
+	    event.stopPropagation();
+	});
+  
+  
+  /**
+	 操作成功弹出窗
+	*/
+	function collectSuccessDialog(str){
+		var diag = new Dialog();
+		diag.width = 370;
+		diag.height = 170;
+		diag.title = "提示";
+		diag.url = "https://ebook.chinabuilding.com.cn/zbooklib/successDialog?SiteID=1&fun="+str;
+		diag.show();
+	}
+  
+	var _hmt = _hmt || [];
+	(function() {
+	  var hm = document.createElement("script");
+	  hm.src = "https://hm.baidu.com/hm.js?290d35a74732af62e8d8c6b14e204d5e";
+	  var s = document.getElementsByTagName("script")[0]; 
+	  s.parentNode.insertBefore(hm, s);
+	})();
+
+  </script>
+<link rel="stylesheet" href="https://ebook.chinabuilding.com.cn/css/popUp.css" type="text/css" />
+	<form id="frm-search" method="get">
+		<input type="hidden" value="1" name="SiteID" id="frm-siteID" />
+		<input type="hidden" value="book" name="contentType" id="frm-contentType" />
+		<input type="hidden" value="" name="fieldType" id="frm-field" />
+		<input type="hidden" value="" name="zylxInnercode" id="frm-zylxInnercode" />
+		<input type ="hidden" value="" name="sublibInnercode" id="frm-sublibInnercode" />
+		<input type="hidden" value="" name="abolish" id="frm-abolish" />
+		<input type="hidden" value="GB&#32;50016" name="SearchKey" id="frm-searchKey" />
+		<input type="hidden" value="" name="SearchInner" id="frm-searchInner" />
+		<input type="hidden" value="" name="orderBy" id="frm-orderBy" />
+		<input type="hidden" value="" name="PageIndex" id="frm-PageIndex" />
+		<input type="hidden" value="" name="viewType" id="frm-viewType" />
+	</form>
+	
+<script type="text/javascript">
+$(function(){
+	if( $(window).width()>992 ){
+		$(".search-choice li").click(function(){ 
+			$(this).addClass("cur").siblings().removeClass("cur");
+			$(".searListConOut .searListCon").eq($(".search-choice li").index(this)).show().siblings().hide();
+			var viewType="";
+			if($(this).index()==1){
+				viewType="listView";
+			}else{
+				viewType="imgView";
+			}
+			$("#frm-viewType").val(viewType);
+		});
+	}else{
+		$(".searListConOut .searListCon").eq(1).show().siblings().hide();
+	}
+	
+	$(".search-list .bz_list").last().find("div").css("border-bottom","none");
+	$(".searListCon .img-search-list").last().removeClass("b-b");
+});
+
+$("#txt-searchInner").on("keydown",function(evt){
+	if (evt.keyCode == 13) {
+		if($("#txt-searchInner").val().trim()!=""){
+			search();
+		}
+	}
+});
+
+//帮助中心左侧菜单
+function toggleExpand(obj){
+    var ul = $(obj).parent().next();
+    if(!ul.length || ul[0].tagName!="UL"){return;}  
+    ul.toggle();
+    $(obj).parent().toggleClass("open");
+}
+        
+</script>
+
+<script src="https://ebook.chinabuilding.com.cn/zbooklib/stat/front/stat.js" type="text/javascript"></script>
+<script>
+if(window._zcms_stat)_zcms_stat("SiteID=1&Dest=https://ebook.chinabuilding.com.cn/zbooklib/stat/dealer");
+</script>
+
+<!-- App=ZBOOKLIB(国标电子书库) 2.4.27378,CostTime=4163,PublishDate=2026-12-30 17:18:44 -->
+</body>
+</html>

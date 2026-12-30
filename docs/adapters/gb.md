@@ -3,17 +3,18 @@
 `Relaton::Fetch::Adapters::Gb` populates `relaton/relaton-data-gb` from two
 sources: China's national standards catalogue on openstd.samr.gov.cn (GB, GB/T
 and GB/Z) and, for the engineering-construction national standards (the
-GB/GB-T/GB-Z 5xxxx series openstd excludes) that catalogue's second source,
-jianbiaoku.com (建标库, `Adapters::Gb::Jianbiaoku`).
+GB/GB-T/GB-Z 5xxxx series openstd excludes), the official sources — the
+住房和城乡建设部 标准公告 archive (`Adapters::Gb::Mohurd`) reconciled with the
+中国建筑标准设计研究院 国标电子书库 catalogue (`Adapters::Gb::Ebook`).
 
 It is a **ported** dataset (`mode :enumerable`): the repository's own
-`GbFetcher` (its `Catalog`, `Build`, `YamlStore`, `Jianbiaoku` and `Indexer`)
-is this adapter now. All per-page parsing stays in the gem's
+`GbFetcher` (its `Catalog`, `Build`, `YamlStore`, `Mohurd`, `Ebook`, `Official`
+and `Indexer`) is this adapter now. All per-page parsing stays in the gem's
 `Relaton::Gb::GbScraper`, exactly as it did: the adapter enumerates the
 openstd catalogue, fetches each hit's detail page through the crawl's own
-agent, and hands the page to `GbScraper.scrapped_data`. The jianbiaoku books
-are built from the book page's metadata and the first chapter's preamble
-(below).
+agent, and hands the page to `GbScraper.scrapped_data`. The official
+engineering-construction records are built from the announcement and
+catalogue metadata the enumeration reads (below).
 
 ## Declarations
 
@@ -48,35 +49,49 @@ and the release date. Rows are **de-duplicated by code**: the catalogue can list
 a code twice (a withdrawn and a current row) and one file must hold one document.
 The release date becomes the record's date, so `--since` means what it says.
 
-### The jianbiaoku engineering-construction source
+### The official engineering-construction source
 
 The engineering-construction national standards (工程建设国家标准 — the
 GB/GB-T/GB-Z 5xxxx series) are outside openstd's system, which states that
-工程建设 standards are not included there. `Adapters::Gb::Jianbiaoku`
-enumerates them from jianbiaoku.com's category listings: 国家规范 (117–123,
-167, 887) and 施工验收 (172, 178–181, 306, 307), paged
-`/webarbs/list/<category>/<page>.shtml` with the page's own
-`data-page-count`. Each `book_item` row gives the book id, title, printed
-designation and update date. Rows are filtered to designations matching the
-GB/GB-T/GB-Z 5xxxx range (`GB 50016-2014（2018年版）`, `GB/T 50378-2019`,
-`GB 55016-2021`) and de-duplicated by book id and by base designation (the
-newest listing row wins); the listing's update date becomes the record's
-`updated_at`, so `--since` applies.
+工程建设 standards are not included there. `Adapters::Gb::Official` builds
+them from two official sources:
 
-A **full crawl** (no `--types`) enumerates jianbiaoku alongside openstd.
+* **住房和城乡建设部 标准公告** (`Mohurd`): the ministry's announcement archive
+  at `https://www.mohurd.gov.cn/gongkai/fdzdgknr/bzgg/`, read through the
+  column page's own unit-build API (20 notices a page, ~164 pages, 2000 to
+  today). National-standard notices (`国家标准`, excluding industry/product
+  standards, translations and repeal notices) are parsed from their article
+  pages: the 编号 and name, the 公告号, the approving/ publication date
+  (`发文日期`, else the signature date or 发布时间), the implementation date
+  and the portal URL.
+* **国标电子书库** (`Ebook`): `https://ebook.chinabuilding.com.cn/` (中国建筑标准
+  设计研究院), searched by 编号 (`GB5`, `GB/T5`, ~94 listing pages). It covers
+  every edition including superseded ones and standards published before
+  2000, with 发布日期, 实施日期, 废止日期 and the 现行/废止 status. Only the
+  catalogue metadata is read; the licensed full text is never accessed.
+
+The two are reconciled into one record per base designation: when the e-book
+library lists several editions of a designation the current (现行) one is
+kept, then the newest edition year (`GB 50016-2014（2018年版）`); the edition
+note becomes the printed secondary docidentifier. The announcement that
+matches the edition's publication date (else the 局部修订 notice of the edition
+year, else the same-title 发布 notice) becomes the record's source URL; a
+designation only one source knows (pre-2000, or a brand-new standard the
+e-book library has not listed yet) uses that source. Drafts (征求意见稿,
+公示版), translations (英文版) and commentary volumes (条文说明) are dropped.
+
+A **full crawl** (no `--types`) adds the official records alongside openstd.
 `--types` restricts the crawl to the openstd catalogue (a partial crawl), as
 the repository's own crawler did, so the openstd-only flag keeps its meaning.
 
-The book's record is built from the book page (`/webarbs/book/<id>.shtml`:
-`<meta name="keywords">` carries the title and printed designation, the first
-TOC chapter link is followed) and the first chapter's preamble
-(`div.book-content-text`: the approving ministry's announcement date, else the
-implementation date 施行日期, and the approving ministry — 住建部 or 建设部).
-The primary docidentifier is the base designation pubid reads (`GB 50016-2014`);
-when the site prints an edition note (`GB 50016-2014（2018年版）`) the printed
-designation is a secondary docidentifier. `ext.gbtype.topic` is
-`engineering-and-construction`, the source URI is the book page, and only
-bibliographic metadata is recorded — never the standard's text.
+The record carries the base designation as its primary docidentifier
+(`GB 50016-2014`; pubid cannot parse the edition note) and the printed
+designation when it has one. Dates are `published` (发布日期), `implemented`
+(实施日期) and `obsoleted` (废止日期, when withdrawn); `status` is the e-book
+library's 现行→`activated` / 废止→`obsoleted`; the publisher is the approving
+ministry (住房和城乡建设部 from 2008, 建设部 before); `ext.gbtype.topic` is
+`engineering-and-construction`. Only bibliographic metadata is recorded — never
+the standard's text.
 
 ## `fetch`
 
@@ -94,6 +109,10 @@ build applies are kept:
 byte-identical, so a daily crawl commits only real changes (the pipeline's own
 unchanged-record check compares everything but the `fetched:` line).
 
+For an official record (`raw["official"]`), `fetch` builds the item from the
+metadata the enumeration already parsed from the announcement and catalogue
+pages; the notice page the record's source URL names is not fetched twice.
+
 ## Pruning
 
 `prune :guard` is the repository's own 90% ratio guard seen from the other side:
@@ -104,19 +123,18 @@ mass deletion. A partial crawl (`--limit`, `--since`) prunes nothing.
 ## Quirks
 
 * **`--types 1,2,3`** restricts the crawl to catalogue `p.p1` filter values (a
-  partial crawl: the jianbiaoku source is skipped too).
+  partial crawl: the official GB 5xxxx source is skipped too).
 * **`--workers` is the pipeline's**, defaulting to 4 where the repository's own
   default was 24 detail fetches: pass `--workers 24` to restore it. The listing
-  pages have their own `--page-workers` (default 6 for openstd, 4 for
-  jianbiaoku).
+  pages have their own `--page-workers` (default 6 for openstd, 4 for the
+  official source).
 * **Every published code parses** (70,341 records at the 2026-12 census), so the
   corpus holds no "reported, never dropped" case.
 * **A detail page that lost its structure** is an `UpstreamChanged` record
   failure — counted and listed, never fatal to the crawl.
-* **A jianbiaoku book page without its metadata** falls back to the listing
-  row's title and designation (no chapter preamble: no date, no publisher).
-  A missing book page (HTTP 4xx) is an upstream failure counted for the
-  crawl.
+* **An official notice or catalogue page that cannot be read** is warned about
+  and skipped during the enumeration, never fatal to the crawl; the record
+  then falls back to the other official source.
 
 ## Running it
 
