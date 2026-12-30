@@ -24,16 +24,16 @@ module Relaton
       # detail page through the crawl's own agent, and hands the page to
       # `GbScraper.scrapped_data`.
       #
-      # A second source, jianbiaoku.com ({Jianbiaoku}), carries the
-      # engineering-construction national standards (GB/GB-T/GB-Z 5xxxx) that
-      # openstd excludes. A full crawl enumerates it alongside the openstd
-      # catalogue and builds each book's record from its book page and first
-      # chapter preamble; `--types` restricts the crawl to openstd (a partial
-      # crawl), as the repository's own crawler did.
+      # The engineering-construction national standards (GB/GB-T/GB-Z 5xxxx)
+      # that openstd excludes come from the official sources ({Mohurd} — the
+      # 住房和城乡建设部 标准公告 archive — reconciled with {Ebook}, the 中国建筑
+      # 标准设计研究院 国标电子书库 catalogue). A full crawl adds them alongside
+      # the openstd catalogue; `--types` restricts the crawl to openstd (a
+      # partial crawl), as the repository's own crawler did.
       #
       # What `crawler.rb` does today, kept exactly:
       #
-      #   GbFetcher::JianbiaokuBuild.run(prune: true, types:, limit:, workers:, page_workers:)
+      #   GbFetcher::OfficialBuild.run(types:, limit:, workers:, page_workers:)
       #   GbFetcher::Build.run(prune: true, types:, limit:, workers:, page_workers:)
       #
       # `--limit` and `--workers` are the uniform flags; `--types` and
@@ -45,7 +45,9 @@ module Relaton
       # See docs/adapters/gb.md.
       #
       class Gb < Adapter
-        autoload :Jianbiaoku, "relaton-fetch/adapters/gb/jianbiaoku"
+        autoload :Mohurd, "relaton-fetch/adapters/gb/mohurd"
+        autoload :Ebook, "relaton-fetch/adapters/gb/ebook"
+        autoload :Official, "relaton-fetch/adapters/gb/official"
 
         dataset "gb"
         pubid_flavor :Gb
@@ -74,8 +76,8 @@ module Relaton
         # Every hit the catalogues list, one record each, de-duplicated by code:
         # the openstd catalogue can list a code twice (a withdrawn and a current
         # row) and one file must hold one document. A full crawl (no `--types`)
-        # adds the jianbiaoku engineering-construction books, de-duplicated by
-        # book id and by base designation (the newest listing row wins).
+        # adds the official engineering-construction standards, one record per
+        # base designation (the current edition preferred).
         #
         # @param ctx [Context]
         # @return [Array<Record>]
@@ -102,16 +104,16 @@ module Relaton
           end
           return records if types
 
-          Jianbiaoku.select_books(ctx.http, workers: workers || Jianbiaoku::PAGE_WORKERS).each do |book, docid|
-            next if seen.key?(docid.to_s)
+          Official.records(ctx.http, workers: workers || Official::WORKERS).each do |official|
+            next if seen.key?(official.docid.to_s)
 
-            seen[docid.to_s] = true
+            seen[official.docid.to_s] = true
             records << Record.new(
-              id: docid.to_s,
-              url: Jianbiaoku.book_url(book.id),
-              # The listing's update date is what `--since` filters on.
-              updated_at: Jianbiaoku.date_of(book.updated_at),
-              raw: { "jianbiaoku" => book.id, "book" => book, "docid" => docid },
+              id: official.docid.to_s,
+              url: official.source,
+              # The publication date is what `--since` filters on.
+              updated_at: Official.date_of(official.published),
+              raw: { "official" => official },
             )
           end
           records
@@ -119,8 +121,9 @@ module Relaton
 
         #
         # One document: an openstd hit is parsed by the gem's `GbScraper` from
-        # the detail page this crawl fetched; a jianbiaoku record is built from
-        # its book page's metadata and first chapter preamble.
+        # the detail page this crawl fetched; an official engineering-
+        # construction record is built from the announcement and catalogue
+        # metadata its enumeration already read.
         #
         # @param record [Record]
         # @param ctx [Context]
@@ -128,7 +131,7 @@ module Relaton
         # @raise [Errors::UpstreamChanged] the page carries no readable data
         #
         def fetch(record, ctx)
-          return fetch_jianbiaoku(record, ctx) if record.raw&.key?("jianbiaoku")
+          return fetch_official(record, ctx) if record.raw&.key?("official")
 
           hit = record.raw["hit"]
           source = "#{Relaton::Gb::GbScraper::DOC_URL}#{hit.pid}"
@@ -196,7 +199,7 @@ module Relaton
 
         # p.p1 filter values: 1 mandatory (GB), 2 recommended (GB/T),
         # 3 guidance technical documents (GB/Z). Nil when `--types` is not
-        # given (a full crawl: both openstd and jianbiaoku).
+        # given (a full crawl: openstd and the official GB 5xxxx source).
         def types(ctx)
           raw = ctx.options.extra[:types] || ctx.options.extra["types"]
           return if raw.to_s.strip.empty?
@@ -211,42 +214,26 @@ module Relaton
           raw.to_s.match?(/\A\d+\z/) ? Integer(raw, 10) : nil
         end
 
-        # One jianbiaoku book: its book page carries the title and printed
-        # designation (meta keywords), the first chapter's preamble the
-        # announcement date and approving ministry. Only bibliographic metadata
-        # is recorded — never the standard's text.
+        # One engineering-construction record: the Relaton item is built from
+        # the announcement/catalogue metadata the enumeration already parsed
+        # (the notice page the record's source URL names was read then; a
+        # second fetch would only repeat it).
         #
         # @param record [Record]
-        # @param ctx [Context]
+        # @param _ctx [Context]
         # @return [Document]
-        def fetch_jianbiaoku(record, ctx)
-          book_id = record.raw["jianbiaoku"]
-          docid = record.raw["docid"]
-          book = record.raw["book"]
-          source = Jianbiaoku.book_url(book_id)
-          page = Jianbiaoku.parse_book(Jianbiaoku.get(ctx.http, source), book_id)
-          text = if page[:chapter_id]
-                   Jianbiaoku.text_of(Jianbiaoku.get(ctx.http, Jianbiaoku.chapter_url(book_id, page[:chapter_id])))
-                 else
-                   ""
-                 end
-          item = Jianbiaoku.build_item(
-            docid: docid,
-            title: Jianbiaoku.clean_title(page[:title] || book.title),
-            designation: page[:designation] || book.designation,
-            published: Jianbiaoku.published_on(text),
-            publisher: Jianbiaoku.publisher_of(text),
-            source: source,
-          )
+        def fetch_official(record, _ctx)
+          official = record.raw["official"]
+          item = Official.build_item(official)
           # No crawl date: an unchanged record stays byte-identical, as for the
           # openstd records.
           item.fetched = nil
-          Document.new(item: item, fetched_at: Date.today, source_url: source)
+          Document.new(item: item, fetched_at: Date.today, source_url: official.source)
         rescue Errors::UpstreamError, Errors::UpstreamChanged
           raise
         rescue StandardError => e
           raise Errors::UpstreamChanged,
-                "#{record.printed_id}: the book page carries no readable data " \
+                "#{record.printed_id}: the official record carries no readable data " \
                 "(#{e.class}: #{e.message})"
         end
 

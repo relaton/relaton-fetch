@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "json"
 require "relaton/gb"
 require "relaton/gb/gb_scraper"
 require "relaton/core/http_agent"
@@ -190,253 +191,274 @@ RSpec.describe Relaton::Fetch::Adapters::Gb do
   end
 
   # The engineering-construction national standards (GB/GB-T/GB-Z 5xxxx) come
-  # from jianbiaoku.com: the openstd catalogue excludes them.
-  describe "the jianbiaoku engineering-construction source" do
-    let(:jianbiaoku) { Relaton::Fetch::Adapters::Gb::Jianbiaoku }
-    let(:jianbiaoku_ctx) { build_context(adapter, {}) }
-    let(:list_html) do
-      File.read(File.expand_path("../fixtures/gb/jianbiaoku_list117.html", __dir__), encoding: "UTF-8")
-    end
-    let(:book_html) do
-      File.read(File.expand_path("../fixtures/gb/jianbiaoku_book108603.html", __dir__), encoding: "UTF-8")
-    end
-    let(:chapter_html) do
-      File.read(File.expand_path("../fixtures/gb/jianbiaoku_chapter108603.html", __dir__), encoding: "UTF-8")
-    end
-    let(:empty_listing) { "<html><body></body></html>" }
+
+  # The engineering-construction national standards (GB/GB-T/GB-Z 5xxxx) come
+  # from the official sources: 住房和城乡建设部 标准公告 and 国标电子书库.
+  describe "the official engineering-construction source" do
+    let(:mohurd) { Relaton::Fetch::Adapters::Gb::Mohurd }
+    let(:ebook) { Relaton::Fetch::Adapters::Gb::Ebook }
+    let(:official_mod) { Relaton::Fetch::Adapters::Gb::Official }
+    let(:official_ctx) { build_context(adapter, {}) }
+    let(:fixtures) { File.expand_path("../fixtures/gb", __dir__) }
+    let(:article_2026) { File.read(File.join(fixtures, "mohurd_article_2026.html"), encoding: "UTF-8") }
+    let(:article_2018) { File.read(File.join(fixtures, "mohurd_article_2018_revision.html"), encoding: "UTF-8") }
+    let(:index_html) { File.read(File.join(fixtures, "mohurd_bzgg_index.html"), encoding: "UTF-8") }
+    let(:ebook_html) { File.read(File.join(fixtures, "ebook_search_gb50016.html"), encoding: "UTF-8") }
     let(:empty_portal) do
       '<html><body><table class="table result_list"><tbody><tr><th>序号</th></tr>' \
         "<tbody></tbody></table></body></html>"
     end
+    let(:fire_url) { "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2018/art_17339_235971.html" }
+    let(:new_url) { "https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2026/art_fa8770048aa24b159f69025548c6c812.html" }
+    let(:unit_json) do
+      html = <<~HTML
+        <div class="pagination" rows="20" count="20" pageNo="1"></div>
+        <ul>
+          <li class="date"><a class="fl" href="/gongkai/zc/wjk/art/2018/art_17339_235971.html" title="住房城乡建设部关于发布国家标准《建筑设计防火规范》局部修订的公告">建筑设计防火规范</a><span class="date-info">2018-05-09</span></li>
+          <li class="date"><a class="fl" href="/gongkai/zc/wjk/art/2026/art_fa8770048aa24b159f69025548c6c812.html" title="住房城乡建设部关于发布国家标准《房屋修缮工程工程量计算标准》的公告">房屋修缮</a><span class="date-info">2026-11-30</span></li>
+        </ul>
+      HTML
+      JSON.generate({ "data" => { "html" => html } })
+    end
 
     before do
-      # The openstd catalogue answers no hits in these examples; the recordings
-      # are the jianbiaoku category listing, book page and first chapter.
       [1, 2, 3].each do |type|
         stub_request(:get, "https://openstd.samr.gov.cn/bzgk/std/std_list?page=1&pageSize=200" \
                            "&p.p1=#{type}&p.p90=circulation_date&p.p91=desc")
           .to_return(body: empty_portal)
       end
-      (jianbiaoku::CATEGORIES - [117]).each do |category|
-        stub_request(:get, jianbiaoku.page_url(category, 1)).to_return(body: empty_listing)
-      end
-      stub_request(:get, jianbiaoku.page_url(117, 1)).to_return(body: list_html)
-      (2..jianbiaoku.page_count(list_html)).each do |page|
-        stub_request(:get, jianbiaoku.page_url(117, page)).to_return(body: empty_listing)
-      end
+      stub_request(:get, mohurd::COLUMN_URL).to_return(body: index_html)
+      stub_request(:get, %r{\Ahttps://www\.mohurd\.gov\.cn/api-gateway/jpaas-publish-server/front/page/build/unit\?})
+        .to_return(body: unit_json)
+      stub_request(:get, fire_url).to_return(body: article_2018)
+      stub_request(:get, new_url).to_return(body: article_2026)
+      stub_request(:get, %r{\Ahttps://ebook\.chinabuilding\.com\.cn/zbooklib/search\?})
+        .to_return(body: ebook_html)
     end
 
-    def jianbiaoku_row(id, title, designation, date)
-      '<div class="book_item"><span class="book_name">' \
-        "<a href=\"/webarbs/book/#{id}.shtml\">#{title}</a></span>" \
-        "<span class=\"book_version\">#{designation}</span>" \
-        "<span class=\"book_date\">#{date}</span></div>"
-    end
-
-    it "enumerates the engineering-construction books from the category listings" do
-      records = adapter.enumerate(jianbiaoku_ctx)
-
-      expect(records.size).to eq(26)
+    it "enumerates the official records alongside the openstd hits" do
+      records = adapter.enumerate(official_ctx)
       fire = records.find { |record| record.printed_id == "GB 50016-2014" }
-      expect(fire.url).to eq("http://www.jianbiaoku.com/webarbs/book/56160.shtml")
-      expect(fire.updated_at).to eq(Date.new(2024, 6, 21))
-      expect(fire.raw["jianbiaoku"]).to eq("56160")
-      expect(fire.raw["book"].designation).to eq("GB 50016-2014（2018年版）")
-      expect(records.map(&:printed_id)).not_to include("GB 48014-2026")
+      fresh = records.find { |record| record.printed_id == "GB/T 51479-2026" }
+
+      expect(fire).not_to be_nil
+      expect(fire.raw["official"]).to be_a(official_mod::Record)
+      expect(fire.raw["official"].printed).to eq "GB 50016-2014（2018年版）"
+      expect(fire.url).to eq fire_url
+      expect(fire.updated_at).to eq(Date.new(2018, 3, 30))
+      expect(fresh.url).to eq new_url
+      expect(fresh.updated_at).to eq(Date.new(2026, 10, 23))
     end
 
-    it "walks every page the listing's own count names" do
-      stub_request(:get, jianbiaoku.page_url(117, 40))
-        .to_return(body: jianbiaoku_row(999, "某标准", "GB 50999-2020", "2024-01-01"))
-
-      expect(adapter.enumerate(jianbiaoku_ctx).map(&:printed_id)).to include("GB 50999-2020")
-    end
-
-    it "dedupes by book id and by base designation, the newest listing row winning" do
-      page117 = jianbiaoku_row(5, "建筑设计防火规范", "GB 50016-2014（2018年版）", "2024-06-21") +
-                jianbiaoku_row(6, "建筑设计防火规范", "GB 50016-2014", "2020-01-01") +
-                jianbiaoku_row(7, "绿色建筑评价标准", "GB/T 50378-2019", "2019-03-13") +
-                '<div class="pages_bar" data-page-count="1"></div>'
-      page118 = jianbiaoku_row(5, "建筑设计防火规范", "GB 50016-2014（2018年版）", "2024-06-21")
-      stub_request(:get, jianbiaoku.page_url(117, 1)).to_return(body: page117)
-      stub_request(:get, jianbiaoku.page_url(118, 1)).to_return(body: page118)
-
-      records = adapter.enumerate(jianbiaoku_ctx)
-
-      expect(records.map(&:printed_id)).to eq(["GB 50016-2014", "GB/T 50378-2019"])
-      expect(records.first.raw["jianbiaoku"]).to eq("5")
-      expect(records.first.raw["book"].designation).to eq("GB 50016-2014（2018年版）")
-    end
-
-    it "skips the jianbiaoku source when --types restricts the openstd catalogue" do
+    it "skips the official source when --types restricts the openstd catalogue" do
       adapter.enumerate(ctx)
 
-      expect(a_request(:get, %r{\Ahttp://www\.jianbiaoku\.com/})).not_to have_been_made
+      expect(a_request(:get, %r{\Ahttps://www\.mohurd\.gov\.cn/})).not_to have_been_made
+      expect(a_request(:get, %r{\Ahttps://ebook\.chinabuilding\.com\.cn/})).not_to have_been_made
     end
 
-    it "reads the listing through the crawl's own agent" do
-      adapter.enumerate(jianbiaoku_ctx)
+    it "reads the official pages through the crawl's own agent" do
+      adapter.enumerate(official_ctx)
 
-      expect(jianbiaoku_ctx.http.hosts).to include("www.jianbiaoku.com")
+      expect(official_ctx.http.hosts).to include("www.mohurd.gov.cn", "ebook.chinabuilding.com.cn")
     end
 
-    context "with one book listed" do
-      let(:one_book_listing) do
-        '<!DOCTYPE html><html><body>' \
-          '<div class="book_item"><span class="book_name">' \
-          '<a href="/webarbs/book/108603.shtml">工业建筑节能设计统一标准[附条文说明]</a></span>' \
-          '<span class="book_version">GB 51245-2017</span>' \
-          '<span class="book_date">2024-05-01</span></div>' \
-          '<div class="pages_bar" data-page-count="1"></div>' \
-          "</body></html>"
-      end
+    it "builds the document from the official record the enumeration read" do
+      record = adapter.enumerate(official_ctx).find { |r| r.printed_id == "GB 50016-2014" }
+      document = adapter.fetch(record, official_ctx)
 
-      before do
-        stub_request(:get, jianbiaoku.page_url(117, 1)).to_return(body: one_book_listing)
-        stub_request(:get, "http://www.jianbiaoku.com/webarbs/book/108603.shtml")
-          .to_return(body: book_html)
-        stub_request(:get, "http://www.jianbiaoku.com/webarbs/book/108603/3206053.shtml")
-          .to_return(body: chapter_html)
-      end
+      expect(document.item).to be_a(Relaton::Gb::ItemData)
+      expect(document.printed_id).to eq "GB 50016-2014"
+      expect(document.item.docidentifier.map(&:content)).to eq ["GB 50016-2014", "GB 50016-2014（2018年版）"]
+      expect(document.item.title.first.content).to eq "建筑设计防火规范"
+      expect(document.item.date.map { |d| [d.type, d.at.to_s] })
+        .to eq [["published", "2018-03-30"], ["implemented", "2018-10-01"]]
+      expect(document.item.status.stage.content).to eq "activated"
+      expect(document.item.fetched).to be_nil
+      expect(document.source_url).to eq record.url
+      expect(adapter.file_name_for(document)).to eq "gb-50016-2014"
+    end
 
-      let(:record) { adapter.enumerate(jianbiaoku_ctx).first }
+    it "crawls the official records into the repository with the shared pipeline" do
+      adapter.run(official_ctx)
 
-      it "builds the document from the book page and its first chapter preamble" do
-        document = adapter.fetch(record, jianbiaoku_ctx)
-
-        expect(document.item).to be_a(Relaton::Gb::ItemData)
-        expect(document.printed_id).to eq("GB 51245-2017")
-        expect(document.item.title.first.content).to eq("工业建筑节能设计统一标准")
-        expect(document.item.date.first.at.to_s).to eq("2017-05-27")
-        expect(document.item.contributor.first.organization.name.first.content)
-          .to eq("中华人民共和国住房和城乡建设部")
-        expect(document.item.source.first.content).to eq("http://www.jianbiaoku.com/webarbs/book/108603.shtml")
-        expect(document.item.ext.gbtype.topic).to eq("engineering-and-construction")
-        expect(document.item.fetched).to be_nil
-        expect(document.source_url).to eq(record.url)
-      end
-
-      it "names the file after the base designation" do
-        document = adapter.fetch(record, jianbiaoku_ctx)
-
-        expect(adapter.file_name_for(document)).to eq("gb-51245-2017")
-      end
-
-      it "falls back to the listing's title and designation when the book page has no metadata" do
-        stub_request(:get, "http://www.jianbiaoku.com/webarbs/book/108603.shtml")
-          .to_return(body: "<html></html>")
-
-        document = adapter.fetch(record, jianbiaoku_ctx)
-
-        expect(document.printed_id).to eq("GB 51245-2017")
-        expect(document.item.title.first.content).to eq("工业建筑节能设计统一标准")
-        expect(Array(document.item.date)).to be_empty
-      end
-
-      it "propagates a missing book page as an upstream error" do
-        stub_request(:get, "http://www.jianbiaoku.com/webarbs/book/108603.shtml")
-          .to_return(status: 404)
-
-        expect { adapter.fetch(record, jianbiaoku_ctx) }
-          .to raise_error(Relaton::Fetch::Errors::UpstreamError)
-      end
-
-      it "crawls the book into the repository with the shared pipeline" do
-        adapter.run(jianbiaoku_ctx)
-
-        expect(output_files).to include("data/gb-51245-2017.yaml")
-        item = Relaton::Gb::Item.from_yaml(
-          File.read(File.join(output_root, "data/gb-51245-2017.yaml"), encoding: "UTF-8"),
-        )
-        expect(item.docidentifier.first.content).to eq("GB 51245-2017")
-        expect(item.ext.gbtype.topic).to eq("engineering-and-construction")
-      end
+      expect(output_files).to include("data/gb-50016-2014.yaml")
+      expect(output_files).to include("data/gb-t-51479-2026.yaml")
+      item = Relaton::Gb::Item.from_yaml(
+        File.read(File.join(output_root, "data/gb-50016-2014.yaml"), encoding: "UTF-8"),
+      )
+      expect(item.docidentifier.first.content).to eq "GB 50016-2014"
+      expect(item.ext.gbtype.topic).to eq "engineering-and-construction"
     end
   end
 
-  describe "Jianbiaoku" do
-    let(:jianbiaoku) { Relaton::Fetch::Adapters::Gb::Jianbiaoku }
-    let(:book_html) do
-      File.read(File.expand_path("../fixtures/gb/jianbiaoku_book108603.html", __dir__), encoding: "UTF-8")
-    end
-    let(:chapter_html) do
-      File.read(File.expand_path("../fixtures/gb/jianbiaoku_chapter108603.html", __dir__), encoding: "UTF-8")
-    end
+  describe "Mohurd" do
+    let(:mohurd) { Relaton::Fetch::Adapters::Gb::Mohurd }
+    let(:fixtures) { File.expand_path("../fixtures/gb", __dir__) }
+    let(:article_2026) { File.read(File.join(fixtures, "mohurd_article_2026.html"), encoding: "UTF-8") }
+    let(:article_2018) { File.read(File.join(fixtures, "mohurd_article_2018_revision.html"), encoding: "UTF-8") }
+    let(:article_2006) { File.read(File.join(fixtures, "mohurd_article_2006.html"), encoding: "UTF-8") }
 
-    it "addresses category listings, book pages and chapters" do
-      expect(jianbiaoku.page_url(117, 2)).to eq "http://www.jianbiaoku.com/webarbs/list/117/2.shtml"
-      expect(jianbiaoku.book_url("108603")).to eq "http://www.jianbiaoku.com/webarbs/book/108603.shtml"
-      expect(jianbiaoku.chapter_url("108603", 3206053))
-        .to eq "http://www.jianbiaoku.com/webarbs/book/108603/3206053.shtml"
-    end
+    it "reads the metadata list of the 信息公开 article template" do
+      announcement = mohurd.parse_article(article_2026, "https://www.mohurd.gov.cn/a")
 
-    it "reads the title, designation and first chapter link from a book page" do
-      page = jianbiaoku.parse_book(book_html, "108603")
-
-      expect(page[:title]).to eq "工业建筑节能设计统一标准"
-      expect(page[:designation]).to eq "GB 51245-2017"
-      expect(page[:chapter_id]).to eq "3206053"
+      expect(announcement.name).to eq "房屋修缮工程工程量计算标准"
+      expect(announcement.code).to eq "GB/T 51479-2026"
+      expect(announcement.published).to eq "2026-10-23"
+      expect(announcement.implemented).to eq "2027-02-01"
+      expect(announcement.issuer).to eq "住房城乡建设部"
+      expect(announcement.revision).to be false
     end
 
-    it "reads the announcement date and the approving ministry from the chapter preamble" do
-      text = jianbiaoku.text_of(chapter_html)
+    it "reads a 局部修订 notice and the older 普通文章页 template" do
+      revision = mohurd.parse_article(article_2018, "https://www.mohurd.gov.cn/b")
+      old = mohurd.parse_article(article_2006, "https://www.mohurd.gov.cn/c")
 
-      expect(jianbiaoku.published_on(text)).to eq "2017-05-27"
-      expect(jianbiaoku.publisher_of(text)).to eq [
-        "中华人民共和国住房和城乡建设部",
-        "Ministry of Housing and Urban-Rural Development of the People's Republic of China",
+      expect(revision.code).to eq "GB 50016-2014"
+      expect(revision.published).to eq "2018-03-30"
+      expect(revision.implemented).to eq "2018-10-01"
+      expect(revision.revision).to be true
+      expect(old.code).to eq "GB 50016-2006"
+      expect(old.published).to eq "2006-07-21"
+      expect(old.implemented).to eq "2006-12-01"
+    end
+
+    it "keeps national-standard notices and drops the other notices" do
+      expect(mohurd.national?("住房城乡建设部关于发布国家标准《房屋修缮工程工程量计算标准》的公告")).to be true
+      expect(mohurd.national?("住房城乡建设部关于发布行业标准《住房公积金基础数据标准》的公告")).to be false
+      expect(mohurd.national?("住房城乡建设部关于发布《建筑设计防火规范》等7项工程建设标准英文版的公告")).to be false
+    end
+
+    it "normalizes the standard number from the notice body" do
+      expect(mohurd.code_of("现批准《建筑设计防火规范》为国家标准，编号为GB50016-2014，自2015年5月1日起实施。"))
+        .to eq "GB 50016-2014"
+      expect(mohurd.code_of("现批准国家标准《建筑设计防火规范》GB50016-2014局部修订的条文，自2018年10月1日起实施。"))
+        .to eq "GB 50016-2014"
+      expect(mohurd.code_of("现批准《某标准》为国家标准，编号为GB/T 1.1-2020。")).to be_nil
+    end
+  end
+
+  describe "Ebook" do
+    let(:ebook) { Relaton::Fetch::Adapters::Gb::Ebook }
+    let(:fixtures) { File.expand_path("../fixtures/gb", __dir__) }
+    let(:search_page) { File.read(File.join(fixtures, "ebook_search_gb50016.html"), encoding: "UTF-8") }
+
+    it "reads every result card's code, title, status, dates and detail url" do
+      entries = ebook.parse_page(search_page)
+      current = entries.find { |entry| entry.code == "GB50016-2014(2018年版)" }
+      old = entries.find { |entry| entry.code == "GB50016-2014" }
+
+      expect(ebook.total_of(search_page)).to eq 48
+      expect(current.title).to eq "建筑设计防火规范(2018年版)"
+      expect(current.status).to eq "现行"
+      expect(current.published).to eq "2018-03-30"
+      expect(current.implemented).to eq "2018-10-01"
+      expect(current.abolished).to be_nil
+      expect(current.url).to include "bookID=104559"
+      expect(old.status).to eq "废止"
+      expect(old.abolished).to eq "2018-10-01"
+    end
+
+    it "addresses the catalogue search and the detail page" do
+      expect(ebook.search_url("GB5", 2)).to include("SearchKey=GB5", "fieldType=Bookcode", "PageIndex=2")
+      expect(ebook.book_url("104559")).to include "bookID=104559"
+    end
+  end
+
+  describe "Official" do
+    let(:official_mod) { Relaton::Fetch::Adapters::Gb::Official }
+    let(:mohurd) { Relaton::Fetch::Adapters::Gb::Mohurd }
+    let(:ebook) { Relaton::Fetch::Adapters::Gb::Ebook }
+
+    def announcement(**attrs)
+      mohurd::Announcement.new(**{
+        url: "https://www.mohurd.gov.cn/notice", title: "住房城乡建设部关于发布国家标准《某标准》的公告",
+        name: "某标准", code: "GB 50016-2014", published: "2014-08-27", implemented: "2015-05-01",
+        issuer: "住房城乡建设部", doc_no: "公告第517号", revision: false, list_date: "2014-08-28",
+      }.merge(attrs))
+    end
+
+    def entry(**attrs)
+      merged = {
+        book_id: "1", url: nil, code: "GB50016-2014", title: "建筑设计防火规范",
+        status: "现行", published: "2014-08-27", implemented: "2015-05-01", abolished: nil,
+      }.merge(attrs)
+      merged[:url] ||= ebook.book_url(merged[:book_id])
+      ebook::Entry.new(**merged)
+    end
+
+    it "splits an e-book code into the base designation and the edition note" do
+      parsed = official_mod.parse_ebook_code(entry(code: "GB50016-2014(2018年版)", title: "建筑设计防火规范(2018年版)"))
+
+      expect(parsed[:base]).to eq "GB 50016-2014"
+      expect(parsed[:printed]).to eq "GB 50016-2014（2018年版）"
+      expect(parsed[:title]).to eq "建筑设计防火规范"
+      expect(parsed[:edition_year]).to eq "2018"
+      expect(official_mod.parse_ebook_code(entry(code: "GB 50285-98", title: "道路工程制图标准"))[:base])
+        .to eq "GB 50285-1998"
+    end
+
+    it "drops translations, drafts and commentary volumes" do
+      expect(official_mod.draft_entry?(entry(code: "GB50016-2014（2018）英文版", title: "建筑设计防火规范（英文版）"))).to be true
+      expect(official_mod.draft_entry?(entry(code: "GB50017-2017-T", title: "钢结构设计标准(条文说明)"))).to be true
+      expect(official_mod.draft_entry?(entry(code: "GB50016-2014(2018年版)", title: "建筑设计防火规范(2018年版)"))).to be false
+    end
+
+    it "prefers the current edition, then the newest edition year" do
+      old = entry(code: "GB50016-2014", status: "废止", abolished: "2018-10-01")
+      current = entry(book_id: "104559", code: "GB50016-2014(2018年版)", status: "现行", published: "2018-03-30")
+      selected = official_mod.select_entries([old, current])
+
+      expect(selected["GB 50016-2014"].last).to be current
+    end
+
+    it "joins an edition's e-book metadata with its official announcement" do
+      revision = announcement(
+        url: "https://www.mohurd.gov.cn/notice/2018", published: "2018-03-30", implemented: "2018-10-01",
+        revision: true, name: "建筑设计防火规范",
+      )
+      entries = [
+        entry(code: "GB50016-2014", status: "废止", abolished: "2018-10-01"),
+        entry(book_id: "104559", code: "GB50016-2014(2018年版)", title: "建筑设计防火规范(2018年版)",
+              status: "现行", published: "2018-03-30", implemented: "2018-10-01"),
       ]
+
+      record = official_mod.reconcile([announcement, revision], entries).first
+
+      expect(record.printed).to eq "GB 50016-2014（2018年版）"
+      expect(record.published).to eq "2018-03-30"
+      expect(record.status).to eq "activated"
+      expect(record.source).to eq "https://www.mohurd.gov.cn/notice/2018"
+      expect(record.publisher.first).to eq "中华人民共和国住房和城乡建设部"
     end
 
-    it "falls back to the implementation date when no announcement date is present" do
-      expect(jianbiaoku.published_on("施行日期，2018年1月1日")).to eq "2018-01-01"
-      expect(jianbiaoku.published_on("自2018年10月1日起实施")).to eq "2018-10-01"
-      expect(jianbiaoku.published_on("no date here")).to be_nil
-      expect(jianbiaoku.publisher_of("no ministry here")).to be_nil
+    it "builds a pre-2000 record from the e-book catalogue alone" do
+      entries = [entry(book_id: "57769", code: "GB 50031-91", title: "乙炔站设计规范",
+                       status: "废止", published: "1991-11-15", implemented: "1992-07-01")]
+
+      record = official_mod.reconcile([], entries).first
+
+      expect(record.docid.to_s).to eq "GB 50031-1991"
+      expect(record.source).to include "bookID=57769"
+      expect(record.publisher.first).to eq "中华人民共和国建设部"
     end
 
-    it "normalizes a designation through pubid and drops the edition note" do
-      expect(jianbiaoku.pubid_of("GB50016-2014（2018年版）").to_s).to eq "GB 50016-2014"
-      expect(jianbiaoku.pubid_of("GB/T 50378-2019").to_s).to eq "GB/T 50378-2019"
-      expect(jianbiaoku.pubid_of("JGJ 64-2017")).to be_nil
-    end
+    it "builds an item that round-trips through YAML and carries the official fields" do
+      record = official_mod.reconcile(
+        [announcement(implemented: "2018-10-01", published: "2018-03-30",
+                      url: "https://www.mohurd.gov.cn/notice/2018", revision: true,
+                      name: "建筑设计防火规范")],
+        [entry(book_id: "104559", code: "GB50016-2014(2018年版)", title: "建筑设计防火规范(2018年版)",
+               status: "现行", published: "2018-03-30", implemented: "2018-10-01")],
+      ).first
+      item = official_mod.build_item(record)
 
-    it "builds an item that round-trips through YAML" do
-      docid = jianbiaoku.pubid_of("GB 51245-2017")
-      item = jianbiaoku.build_item(
-        docid: docid, title: "工业建筑节能设计统一标准", designation: "GB 51245-2017",
-        published: "2017-05-27",
-        publisher: ["中华人民共和国住房和城乡建设部",
-                    "Ministry of Housing and Urban-Rural Development of the People's Republic of China"],
-        source: jianbiaoku.book_url("108603"),
-      )
-      yaml = item.to_yaml
-
-      expect(Relaton::Gb::Item.from_yaml(yaml).to_yaml).to eq yaml
-      expect(item.docidentifier.first.primary).to be true
-      expect(item.ext.gbtype.scope).to eq "national"
-      expect(item.ext.gbtype.mandate).to eq "mandatory"
-      expect(item.ext.gbtype.topic).to eq "engineering-and-construction"
-      expect(item.ext.plannumber).to eq "GB 51245"
-      expect(item.ext.structuredidentifier.project_number.origyr).to eq "2017"
-    end
-
-    it "keeps the printed edition designation as a secondary identifier" do
-      item = jianbiaoku.build_item(
-        docid: jianbiaoku.pubid_of("GB 50016-2014（2018年版）"),
-        title: "建筑设计防火规范", designation: "GB 50016-2014（2018年版）",
-        source: jianbiaoku.book_url("56160"),
-      )
-      recommended = jianbiaoku.build_item(
-        docid: jianbiaoku.pubid_of("GB/T 50378-2019"),
-        title: "绿色建筑评价标准", designation: "GB/T 50378-2019",
-        source: jianbiaoku.book_url("1"),
-      )
-
+      expect(Relaton::Gb::Item.from_yaml(item.to_yaml).to_yaml).to eq item.to_yaml
       expect(item.docidentifier.map(&:content)).to eq ["GB 50016-2014", "GB 50016-2014（2018年版）"]
-      expect(item.docidentifier.first.primary).to be true
-      expect(item.docidentifier.last.primary).to be_falsey
-      expect(recommended.ext.gbtype.mandate).to eq "recommended"
+      expect(item.status.stage.content).to eq "activated"
+      expect(item.ext.gbtype.topic).to eq "engineering-and-construction"
+      expect(item.ext.plannumber).to eq "GB 50016"
+      expect(item.source.first.content).to eq "https://www.mohurd.gov.cn/notice/2018"
     end
   end
 end
