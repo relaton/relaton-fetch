@@ -1218,11 +1218,36 @@ module Relaton
           # before_write may have changed the item's identity, so the name is
           # settled here and not on the worker.
           doc.file_name = file_name_for(doc)
+          proposed = doc.file_name.to_s
           name = unique_name_for(doc, ctx, claimed)
           seen << name
           store_document(name, doc, ctx)
+          remove_superseded_file(proposed, name, doc, ctx)
         end
         seen
+      end
+
+      #
+      # Delete the file a rename supersedes (relaton-fetch#53). A record
+      # written under a new name — a bounded cut, a collision suffix — leaves
+      # the file it was stored at before in `data/` unless it is removed here:
+      # the store never deletes, and the index build walks every file, so the
+      # superseded copy is indexed beside the record (and reported as
+      # unindexable when a later rule cannot read it). The old file is deleted
+      # only when it carries this record's own designation, so a name that
+      # belongs to another document is never removed.
+      #
+      def remove_superseded_file(original, name, doc, ctx)
+        return if original.empty? || original == name || ctx.options.dry_run
+        return unless ctx.store.exist?(original)
+
+        old_docid = record_docid(ctx.store.path_for(original))
+        return unless old_docid && normalize_id(old_docid) == normalize_id(doc.printed_id.to_s)
+
+        ctx.store.delete(original)
+        ctx.telemetry.warn("removed the superseded file #{original} for #{doc.printed_id} (written as #{name})")
+      rescue StandardError
+        nil
       end
 
       def store_document(name, doc, ctx)

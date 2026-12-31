@@ -118,6 +118,31 @@ RSpec.describe Relaton::Fetch::Adapter do
       expect(name.bytesize).to be <= Relaton::Fetch::Adapter::MAX_FILE_NAME_BYTES
       expect(name).to match(/-[0-9a-f]{8}\z/)
     end
+
+    it "removes the file a bounded rename supersedes, when it holds the same designation (relaton-fetch#53)" do
+      adapter = SpecAdapters::StoredLongName.new
+      ctx = build_context(adapter)
+      old_name = "a" * 220
+      ctx.store.write(old_name, SpecAdapters.iso_item("ISO 1000:2015").to_yaml)
+      expect(ctx.store.exist?(old_name)).to be(true)
+
+      adapter.run(ctx)
+
+      expect(ctx.store.exist?(old_name)).to be(false)
+      expect(ctx.store.names.size).to eq(1)
+      expect(ctx.store.names.first).to match(/-[0-9a-f]{8}\z/)
+    end
+
+    it "keeps an unbounded file that holds another designation (relaton-fetch#53)" do
+      adapter = SpecAdapters::StoredLongName.new
+      ctx = build_context(adapter)
+      old_name = "a" * 220
+      ctx.store.write(old_name, SpecAdapters.iso_item("ISO 9999:2015").to_yaml)
+
+      adapter.run(ctx)
+
+      expect(ctx.store.exist?(old_name)).to be(true)
+    end
   end
 
   describe "the stage file" do
