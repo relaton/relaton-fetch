@@ -223,4 +223,29 @@ module SpecAdapters
       "product-standard-to-demonstrate-compliance-" * 8
     end
   end
+
+  # A handle of 220 bytes: longer than MAX_FILE_NAME_BYTES (180) but still a
+  # legal file name — the state a record is in when a bounded-name crawl
+  # supersedes the file an earlier crawl stored under its full handle
+  # (relaton-fetch#53).
+  class StoredLongName < Relaton::Fetch::Adapter
+    dataset "long-name-fixture"
+    index_name "index-v2"
+    pubid_flavor :Iso
+    item_class Relaton::Iso::Item
+    display "Stored long name"
+
+    def enumerate(ctx)
+      [Relaton::Fetch::Record.new(id: "ISO 1000:2015")]
+    end
+
+    def fetch(record, ctx)
+      Relaton::Fetch::Document.new(item: SpecAdapters.iso_item(record.printed_id),
+                                   fetched_at: Date.today, source_url: record.url)
+    end
+
+    def file_name_for(_doc)
+      "a" * 220
+    end
+  end
 end
