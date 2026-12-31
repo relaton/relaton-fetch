@@ -418,10 +418,16 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     end
 
     it "raises for a designation no grammar reads" do
-      expect { adapter.parse_pubid("CP 1001:1947") }
-        .to raise_error(Relaton::Fetch::Errors::Error, /no reseller grammar reads it/)
       expect { adapter.parse_pubid("BSI Shade gauge") }
         .to raise_error(Relaton::Fetch::Errors::Error, /no reseller grammar reads it/)
+      expect { adapter.parse_pubid("BSI Unknown Product") }
+        .to raise_error(Relaton::Fetch::Errors::Error, /no reseller grammar reads it/)
+    end
+
+    it "recognises the curated catalogue products as index exceptions" do
+      expect(adapter.index_exception?("Cyber Essentials")).to be(true)
+      expect(adapter.index_exception?("ASME Complete Set:2019")).to be(true)
+      expect(adapter.index_exception?("BS 5950-1:2000")).to be(false)
     end
   end
 
@@ -442,8 +448,17 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
         "handle" => "specification-for-brass-tubes",
         "id" => 7100000000003,
         "title" => "Specification for brass tubes",
-        "meta" => { "global" => { "primaryDesignator" => ["CP 1001:1947"], "publishedDate" => "1947-04-01",
+        "meta" => { "global" => { "primaryDesignator" => ["BSI Unknown Product"], "publishedDate" => "1947-04-01",
                                   "status" => "Withdrawn" } },
+      )
+    end
+    let(:curated_product) do
+      catalogue.first.dup.merge(
+        "handle" => "cyber-essentials",
+        "id" => 7100000000004,
+        "title" => "Cyber Essentials",
+        "meta" => { "global" => { "primaryDesignator" => ["Cyber Essentials"], "publishedDate" => "2022-03-03",
+                                  "status" => "Current" } },
       )
     end
     let(:co_published) do
@@ -460,7 +475,7 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
       index_rows.find { |row| row[:file].include?(printed) }&.dig(:id)
     end
 
-    before { serve_catalogue(catalogue + [resold, unreadable, co_published]) }
+    before { serve_catalogue(catalogue + [resold, unreadable, curated_product, co_published]) }
 
     it "key a resold designation by its own publisher's pubid, and keep the BSI spelling in index-v1" do
       run_crawl
@@ -497,11 +512,20 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
 
       expect(index_rows.map { |row| row[:file] }).not_to include(a_string_including("specification-for-brass-tubes"))
       unindexed = report["lists"]["unindexed"]
-      expect(unindexed.map { |row| row["id"] }).to include("CP 1001:1947")
-      expect(unindexed.find { |row| row["id"] == "CP 1001:1947" }["error"])
+      expect(unindexed.map { |row| row["id"] }).to include("BSI Unknown Product")
+      expect(unindexed.find { |row| row["id"] == "BSI Unknown Product" }["error"])
         .to include("no reseller grammar reads it")
       expect(report["counts"]["records_unindexed"]).to eq(unindexed.size)
       expect(log_io.string).to include("no reseller grammar reads it")
+    end
+
+    it "leave a curated catalogue product out without listing it unindexed" do
+      run_crawl
+
+      expect(index_rows.map { |row| row[:file] }).not_to include(a_string_including("cyber-essentials"))
+      expect(report["lists"]["unindexed"].map { |row| row["id"] }).not_to include("Cyber Essentials")
+      # index-v1 still carries the record under its printed designation.
+      expect(index_rows("index-v1").map { |row| row[:id] }).to include("Cyber Essentials")
     end
   end
 end

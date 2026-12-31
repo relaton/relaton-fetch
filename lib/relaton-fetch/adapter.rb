@@ -1019,6 +1019,18 @@ module Relaton
         klass.parse(printed.to_s)
       end
 
+      # Whether `printed` is a curated non-designation catalogue product the
+      # dataset's index intentionally leaves out (a flavour's
+      # `index_exceptions`, e.g. `Relaton::Bsi::INDEX_EXCEPTIONS`): the index
+      # builder skips such a row without listing it as unindexed. The default
+      # is false; only a dataset that publishes catalogue products overrides it.
+      #
+      # @param printed [String] a record's primary docidentifier
+      # @return [Boolean]
+      def index_exception?(_printed)
+        false
+      end
+
       # @return [String] the dataset slug
       def dataset
         self.class.settings[:dataset]

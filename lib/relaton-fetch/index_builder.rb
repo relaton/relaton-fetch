@@ -337,6 +337,7 @@ module Relaton
         item = adapter.class.resolved_item_class.from_yaml(File.read(path, encoding: "UTF-8"))
         docid = item.docidentifier.find(&:primary) || item.docidentifier.first
         return skip(path, item.id, "no docidentifier") unless docid
+        return if adapter.index_exception?(docid.content.to_s)
 
         add_pubid(index, docid.content.to_s, path, item)
         add_aliases(item, path)
