@@ -55,7 +55,10 @@ module Relaton
         # not a BSI identifier: keying the row on the foreign pubid keeps the
         # record in the BSI dataset while filing it where a query for that
         # standard will look.
-        FOREIGN_FLAVORS = %i[Astm Sae Asme Api Aami Ul Iso Iec CenCenelec Ansi].freeze
+        # …). `Csa` joins the list for the CSA-led dual designations the
+        # catalogue prints (`CSA B44.1-11/ASME A17.5:2011`), whose parse the
+        # CSA flavour delegates to the ASME canonical.
+        FOREIGN_FLAVORS = %i[Astm Sae Asme Csa Api Aami Ul Iso Iec CenCenelec Ansi].freeze
 
         dataset "bsi"
         pubid_flavor :Bsi

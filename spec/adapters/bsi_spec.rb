@@ -93,6 +93,9 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     it "indexes under the base class, because its rows mix flavors" do
       expect(adapter_class.settings[:pubid_flavor]).to eq(:Bsi)
       expect(adapter_class::FOREIGN_FLAVORS.first(2)).to eq(%i[Astm Sae])
+      # The CSA-led dual designations route through the CSA flavour, which
+      # delegates its ASME-led canonical (relaton-data-bsi#2).
+      expect(adapter_class::FOREIGN_FLAVORS).to include(:Csa)
     end
 
     it "derives the legacy index, which is the printed designation" do
