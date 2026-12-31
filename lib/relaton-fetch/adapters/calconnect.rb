@@ -9,13 +9,9 @@ module Relaton
       # CalConnect — the Calendaring and Scheduling Consortium's standards, as
       # `relaton-data-calconnect` publishes them.
       #
-      # A **wrapped** dataset: the flavor's own fetcher does the whole crawl (it
-      # reads one JSON document — `standards.calconnect.org/cc/index.json`, whose
-      # entries carry each record's whole payload — writes `data/` and the pubid
-      # `index-v2` itself, and answers `304 Not Modified` from the `ETag` it
-      # stored beside the records). This adapter declares what the dataset is,
-      # hands the fetcher today's options, and owns the legacy index and the
-      # artifacts around the fetch.
+      # A **wrapped** dataset: the flavor's own fetcher does the whole crawl.
+      # This adapter declares what the dataset is, hands the fetcher today's
+      # options, and owns the legacy index and the artifacts around the fetch.
       #
       # What `crawler.rb` does today, kept exactly:
       #
@@ -34,13 +30,12 @@ module Relaton
         dataset "calconnect"
         mode :passthrough
         # The fetcher takes no source name (`fetch(_source = nil)`); this is the
-        # pipeline's name for the one bulk source it crawls — the register's
-        # `index.json`.
+        # pipeline's name for the one bulk source it crawls.
         sources "calconnect"
         pubid_flavor :Calconnect
         item_class Relaton::Calconnect::Item
         display "CalConnect"
-        source_url "https://standards.calconnect.org/cc/index.json"
+        source_url "https://standards.calconnect.org/catalog.json"
         default_prefix "CalConnect"
         index_name "index-v2"
         # Released relaton v2 consumers still read `index-v1.zip` from this
@@ -86,8 +81,8 @@ module Relaton
         #
         # A crawl that indexed nothing fails the job.
         #
-        # The fetcher swallows every per-document scrape error and never raises,
-        # so an empty `data/` is the one signal that a crawl produced nothing.
+        # The fetcher swallows every per-document scrape error, so an empty
+        # `data/` is the one signal that every document failed.
         # The repository's `crawler.rb` turns `IndexV1.write`'s `nil` into an
         # `abort` for exactly this reason; refusing the corpus here does the
         # same, before any index is built over it.
