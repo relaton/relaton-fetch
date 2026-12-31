@@ -171,10 +171,12 @@ module Relaton
         # (the catalogue's co-published `ISO 9001:2015`, `CWA 15455:2005` rows)
         # is routed the same way: the foreign parse is the key.
         #
-        # A designation no grammar reads (`CP 1001:1947`, `BSI Shade gauge`)
-        # raises: the callers handle a raise the way they handle a parse miss —
-        # the record is kept, warned about, left out of `index-v2`, and stays
-        # in `index-v1` under its printed spelling.
+        # A designation no grammar reads (`BSI Shade gauge`, `BSI Unknown
+        # Product`) raises: the callers handle a raise the way they handle a
+        # parse miss — the record is kept, warned about, left out of
+        # `index-v2`, and stays in `index-v1` under its printed spelling.
+        # Curated catalogue products (Relaton::Bsi::INDEX_EXCEPTIONS) are
+        # skipped from index-v2 without being listed as unindexed.
         #
         # @param printed [String]
         # @return [Pubid::Identifier] a `Pubid::Bsi` identifier, or the foreign
@@ -188,6 +190,20 @@ module Relaton
 
           raise Errors::Error, "#{text}: not a BSI identifier, and no reseller " \
                                "grammar reads it"
+        end
+
+        # Curated catalogue products BSI sells that are not standard
+        # designations (owner-approved special-case policy, pubid-grammar#226;
+        # Relaton::Bsi::INDEX_EXCEPTIONS): left out of index-v2 without being
+        # listed as unindexed, and still carried by index-v1 under the
+        # printed designation.
+        #
+        # @param printed [String]
+        # @return [Boolean]
+        def index_exception?(printed)
+          return false unless defined?(::Relaton::Bsi::INDEX_EXCEPTIONS)
+
+          ::Relaton::Bsi::INDEX_EXCEPTIONS.include?(printed.to_s)
         end
 
         # The repository's own file name: the catalogue handle.

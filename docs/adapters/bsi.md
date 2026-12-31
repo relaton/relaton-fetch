@@ -106,17 +106,21 @@ row may carry a `Pubid::Bsi` hash or a foreign publisher's hash.
 * **Resold designations** — BSI sells another publisher's standard under that
   publisher's own designation: `ASTM D5585 - 21`, `SAE AS 5652A:2025`,
   `ISO 17097:2024`, `IEC 62629-1-2:2021`, `EN 13306:2016` — are routed to the
-  publisher's grammar (`FOREIGN_FLAVORS`: ASTM, SAE, ASME, API, AAMI, UL, ISO,
-  IEC, CenCenelec, ANSI — the declared order) and keyed by **that** pubid,
+  publisher's grammar (`FOREIGN_FLAVORS`: ASTM, SAE, ASME, CSA, API, AAMI, UL,
+  ISO, IEC, CenCenelec, ANSI — the declared order) and keyed by **that** pubid,
   pointing at the BSI record's file (relaton-data-bsi#4). A lookup for the
   standard therefore finds the BSI realisation beside the publisher's own
   record. The stored record's docidentifier is never touched — the record
   stays BSI's, and the printed BSI spelling stays in `index-v1`. A designation
   the BSI grammar itself reads as another flavor's identifier (the co-published
   `ISO 13823:2008`, `CWA 15455:2005` rows) is routed the same way.
-* **A designation no grammar reads** (`CP 1001:1947`, `BSI Shade gauge`) raises
-  from `parse_pubid`; the callers report it and leave the record out of
-  `index-v2` while `index-v1` keeps it by its printed string.
+* **A designation no grammar reads** (`BSI Shade gauge`, `BSI Unknown
+  Product`) raises from `parse_pubid`; the callers report it and leave the
+  record out of `index-v2` while `index-v1` keeps it by its printed string.
+  The curated catalogue products with no standard designation (the owner-
+  approved special-case policy, pubid-grammar#226; the same list
+  `Relaton::Bsi::INDEX_EXCEPTIONS` the Pages machine index excludes) are
+  skipped from `index-v2` without being listed as unindexed.
 
 A resold designation never reaches the BSI grammar: its leading prefix
 (`ASTM`, `ISO`/`ISO/…`, `SAE`, `ASME`, `API`, `IEC`, `ANSI`, `AAMI`, `CSA`,
