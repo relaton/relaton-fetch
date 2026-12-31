@@ -20,7 +20,7 @@ fetch — the index zip and release manifest, `provenance.json`,
 | `sources` | `"calconnect"` | the fetcher takes no source name (`fetch(_source = nil)`); this is the pipeline's name for the one source it crawls |
 | `pubid_flavor` | `:Calconnect` | `Pubid::Calconnect::Identifier` |
 | `item_class` | `Relaton::Calconnect::Item` | the model a record round-trips through |
-| `source_url` | `https://standards.calconnect.org/cc/index.json` | the register the fetcher reads |
+| `source_url` | `https://standards.calconnect.org/catalog.json` | the catalogue the fetcher reads |
 | `default_prefix` | `"CalConnect"` | the primary docidentifier's type |
 | `index_name` | `"index-v2"` | the structured index |
 | `derives_v1` | `true` | see below |
@@ -32,12 +32,21 @@ fetch — the index zip and release manifest, `provenance.json`,
 Relaton::Calconnect::DataFetcher.fetch(prune: true)   # what crawler.rb does today
 ```
 
-One conditional `GET` of `cc/index.json`. The register's entries carry each
-record's whole payload, so the crawl is: parse every entry, write `data/`, index
-each document by the `Pubid::Calconnect::Identifier` its primary docidentifier
-parses to, save the index. An `ETag` stored beside the records
-(`data/etag.txt`) makes an unchanged upstream answer `304 Not Modified`, and the
-run then leaves the tree exactly as it was.
+The fetcher sends one conditional `GET` for `catalog.json`. Its `items` list the
+documents, and each item names one RXL file. For each document, the fetcher:
+
+1. Downloads the RXL file.
+2. Writes the record to `data/`. The `slug` of the item is the file name.
+3. Indexes the record by the `Pubid::Calconnect::Identifier` of its primary
+   docidentifier.
+
+The catalogue lists each edition of a document. The editions share one `slug` and
+one RXL file, so the fetcher reads them one time. It ignores a document with a
+placeholder number, such as `CC/WD XXXXX:2026`.
+
+The fetcher stores the `ETag` of the catalogue in `data/etag.txt` after a crawl
+in which no document failed. If the catalogue did not change, the site answers
+`304 Not Modified`, and the run does not change the tree.
 
 ## `--force` is the repository's own `--force`
 
@@ -63,16 +72,18 @@ parse keeps its v1 row instead of disappearing.
 
 ## Quirks
 
-* **An empty crawl fails the job.** The fetcher swallows every per-document
-  scrape error and never raises, so `data/` holding nothing is the one signal
-  that a crawl produced nothing. `crawler.rb` aborts on `IndexV1.write`'s `nil`
+* **An empty crawl fails the job.** The fetcher raises
+  `Relaton::Calconnect::Error` if the catalogue has no `items`. It swallows every
+  per-document scrape error, so an empty `data/` is the one signal that every
+  document failed. `crawler.rb` aborts on `IndexV1.write`'s `nil`
   for exactly this reason; here `validate_corpus` refuses the empty corpus
   before any index is built over it.
 * **`data/etag.txt` is a record-adjacent cursor.** It lives in `data/` because
   that is where the fetcher writes it, and it is therefore staged with the
   records; a fresh clone with no ETag simply fetches everything once.
 * **Pruning is the fetcher's.** `prune: true` keeps `data/` between runs and
-  deletes what the run did not write, behind the fetcher's own 90% ratio guard;
+  deletes what the run did not write, behind the fetcher's own 90% ratio guard.
+  If a document failed, the fetcher deletes nothing;
   `prune_unwritten` stays off, so the gem does not delete a second time and
   writes no tombstone for what the fetcher removed (the shared crawler workflow
   derives `tombstones.yaml` from `git diff` until the workflow wave).
