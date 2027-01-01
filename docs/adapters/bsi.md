@@ -156,6 +156,13 @@ designation.
   and maps at most N hits; the index still covers everything on disk.
 * **`--since`** is real here: the catalogue's `updated_at` is the record's
   date.
+* **Record-id spelling variants.** A catalogue row's printed designation can be
+  a spelling the pubid grammar normalises on parse — `PD CLC IEC/TR
+  61508-0:2019` renders `PD CLC IEC TR 61508-0:2019`, `BIP 2044:2020` renders
+  `BS 2044:2020`, `ASIS/BSI BCM.01:2010` renders `BS BCM.01:2010`. The
+  document's docidentifier carries the rendered form, so record validation
+  compares the canonical designation as well as the raw string
+  (relaton-fetch#59).
 
 ## Running it
 
