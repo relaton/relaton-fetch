@@ -429,6 +429,49 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     end
   end
 
+  # relaton-fetch#62: a stored record written by an earlier crawl or grammar
+  # can carry a docid that no longer names the row's current designator
+  # (`EP 210` stored as `BS 210`, `BS EN 61526:2007` stored as `BS EN IEC
+  # 61526:2007`). It must be mapped again rather than handed on as fresh and
+  # rejected on every crawl.
+  describe "freshness across a stale stored docidentifier" do
+    def stale_record_for(printed, stored_docid:)
+      hit = catalogue.first.dup
+      hit["handle"] = "stale-#{printed.gsub(/[^a-z0-9]+/i, '-').downcase}"
+      hit["title"] = "Stale stored record"
+      hit["updated_at"] = "2020-01-01T00:00:00.000Z"
+      hit["meta"] = { "global" => { "primaryDesignator" => [printed],
+                                     "publishedDate" => "2019-01-01" } }
+      stored = {
+        "id" => "STALE",
+        "fetched" => "2026-12-16",
+        "type" => "standard",
+        "docidentifier" => [{ "content" => stored_docid, "type" => "BSI", "primary" => true }],
+      }
+      ctx.store.write(hit["handle"], stored.to_yaml)
+      Relaton::Fetch::Record.new(
+        id: printed,
+        url: "#{described_class::SHOP}/products/#{hit['handle']}",
+        updated_at: hit["updated_at"],
+        raw: { "hit" => hit, "designator" => printed },
+      )
+    end
+
+    [
+      ["EP 210", "BS 210", "EP 210"],
+      ["BS EN 61526:2007", "BS EN IEC 61526:2007", "BS EN 61526:2007"],
+      ["BIP 0009:2020", "BS 0009:2020 (Pdf)", "BS 0009:2020"],
+    ].each do |printed, stored_docid, remapped|
+      it "re-maps #{printed.inspect}, stored as #{stored_docid.inspect}" do
+        record = stale_record_for(printed, stored_docid: stored_docid)
+        document = adapter.fetch(record, ctx)
+
+        expect(document.item.docidentifier.first.content).to eq(remapped)
+        expect(adapter.validate(document, ctx)).to be(true)
+      end
+    end
+  end
+
   describe "#parse_pubid" do
     it "answers a BSI identifier for the catalogue's own designators" do
       expect(adapter.parse_pubid("BS EN 50054:1999")).to be_a(::Pubid::Bsi::Identifier)

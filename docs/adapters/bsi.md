@@ -163,6 +163,11 @@ designation.
   document's docidentifier carries the rendered form, so record validation
   compares the canonical designation as well as the raw string
   (relaton-fetch#59).
+* **Stale stored docids are re-mapped.** A stored record whose `fetched:`
+  covers the hit's `updated_at` but whose docidentifier no longer names the
+  row's current designator (`EP 210` stored as `BS 210`, `BS EN 61526:2007`
+  stored as `BS EN IEC 61526:2007`) is fetched again rather than handed on,
+  so validation sees the current spelling (relaton-fetch#62).
 
 ## Running it
 

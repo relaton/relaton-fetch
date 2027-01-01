@@ -299,15 +299,41 @@ module Relaton
         # A record whose stored `fetched:` date is on or after the hit's
         # catalogue `updated_at` is not mapped again, so a crawl resumes and
         # the daily run rebuilds only what changed upstream.
+        #
+        # The stored record's primary docidentifier must also name the row's
+        # current designator: a record stored by an earlier crawl or grammar
+        # can carry an old spelling (`EP 210` stored as `BS 210`, `BS EN
+        # 61526:2007` stored as `BS EN IEC 61526:2007`), and returning it
+        # makes validation reject the same row on every crawl without ever
+        # re-mapping it (relaton-fetch#62).
         def fresh?(record, ctx)
           name = record.raw["hit"]["handle"]
           return false unless ctx.store.exist?(name)
 
-          fetched = Date.parse(ctx.store.load(name)&.dig("fetched").to_s)
+          stored = ctx.store.load(name)
+          return false unless stored_designation_matches?(stored, record)
+
+          fetched = Date.parse(stored&.dig("fetched").to_s)
           updated = Date.iso8601(record.raw["hit"]["updated_at"].to_s)
           fetched && updated && fetched >= updated
         rescue ArgumentError, TypeError
           false
+        end
+
+        # Whether the stored record's primary docidentifier names the row's
+        # current designator — the same designation, spelling variants and
+        # canonical renders included ({Adapter#same_designation?}).
+        #
+        # @param stored [Hash, nil] the stored record's YAML, as {Store#load} reads it
+        # @param record [Record]
+        # @return [Boolean]
+        def stored_designation_matches?(stored, record)
+          docids = Array(stored && stored["docidentifier"])
+          entry = docids.find { |d| d.is_a?(Hash) && d["primary"] } || docids.first
+          content = entry.is_a?(Hash) ? entry["content"] : entry
+          return false if content.nil?
+
+          same_designation?(content.to_s, record.raw["designator"].to_s)
         end
 
         # @return [Document] the stored record, as the pipeline hands it on
