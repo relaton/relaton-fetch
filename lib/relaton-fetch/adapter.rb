@@ -1520,20 +1520,57 @@ module Relaton
       # document's docidentifiers. Spelling that differs only in whitespace or
       # case is the same designation: a catalogue that prints "ISO 9001:2015"
       # and a page that prints "ISO 9001:2015(E)" are the same record, and the
-      # page's own spelling is the primary. What this catches is a fetch that
-      # came back with a different document altogether.
+      # page's own spelling is the primary. A designation the adapter's grammar
+      # reads is also compared by its canonical pubid render, because the
+      # catalogue id can be a spelling variant the grammar normalises
+      # (`PD CLC IEC/TR 61508-0:2019` renders `PD CLC IEC TR 61508-0:2019`,
+      # `BIP 2044:2020` renders `BS 2044:2020`, `ASIS/BSI BCM.01:2010` renders
+      # `BS BCM.01:2010` — relaton-fetch#59) while the document's docidentifier
+      # carries the rendered form. What this catches is a fetch that came back
+      # with a different document altogether.
       def check_record_id(doc, ctx)
         record_id = doc.provenance && doc.provenance["record_id"]
         return unless record_id
 
         printed = doc.item.docidentifier.map { |d| d.content.to_s }
-        return if printed.any? { |content| normalize_id(content) == normalize_id(record_id) }
+        return if printed.any? { |content| same_designation?(content, record_id) }
 
         raise Errors::ValidationError.new(
           "#{record_id}: the fetched document does not carry that designation " \
           "(it carries #{printed.inspect})",
           field: :docidentifier,
         )
+      end
+
+      # Whether `content` and `record_id` name the same designation: equal
+      # after whitespace/case normalisation, or equal in the canonical render
+      # of the adapter's pubid parse (the spelling this record's grammar
+      # normalises to).
+      #
+      # @param content [String] a docidentifier the document carries
+      # @param record_id [String] the designation the catalogue row named
+      # @return [Boolean]
+      def same_designation?(content, record_id)
+        return true if normalize_id(content) == normalize_id(record_id)
+
+        record_keys = designation_keys(record_id)
+        designation_keys(content).any? { |key| record_keys.include?(key) }
+      end
+
+      # The canonical forms a designation answers to: its whitespace/case
+      # normalised string, plus the normalised pubid render when the adapter's
+      # grammar reads it. A designation no grammar reads keeps only the string
+      # form.
+      #
+      # @param content [String]
+      # @return [Array<String>]
+      def designation_keys(content)
+        keys = [normalize_id(content)]
+        parsed = parse_pubid(content)
+        keys << normalize_id(parsed.to_s) if parsed
+        keys.uniq
+      rescue StandardError
+        keys
       end
 
       def normalize_id(content)

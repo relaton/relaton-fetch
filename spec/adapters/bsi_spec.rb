@@ -379,6 +379,56 @@ RSpec.describe Relaton::Fetch::Adapters::Bsi do
     end
   end
 
+  # relaton-fetch#59: a catalogue row prints a spelling the grammar
+  # normalises on parse (`PD CLC IEC/TR 61508-0:2019` renders
+  # `PD CLC IEC TR 61508-0:2019`, `BIP 2044:2020` renders `BS 2044:2020`,
+  # `ASIS/BSI BCM.01:2010` renders `BS BCM.01:2010`). The document's
+  # docidentifier carries the rendered form, so the catalogue id and the
+  # docid are two spellings of one identifier: validation compares the
+  # canonical designation, not the raw strings.
+  describe "#validate across record-id spelling variants" do
+    def document_for(printed)
+      hit = catalogue.first.dup
+      hit["handle"] = "spelling-variant-#{printed.gsub(/[^a-z0-9]+/i, '-').downcase}"
+      hit["title"] = "Spelling variant"
+      hit["meta"] = { "global" => { "primaryDesignator" => [printed],
+                                     "publishedDate" => "2019-01-01" } }
+      record = Relaton::Fetch::Record.new(
+        id: printed,
+        url: "#{described_class::SHOP}/products/#{hit['handle']}",
+        raw: { "hit" => hit, "designator" => printed },
+      )
+      document = adapter.fetch(record, ctx)
+      document.file_name ||= adapter.file_name_for(document)
+      document
+    end
+
+    [
+      ["PD CLC IEC/TR 61508-0:2019", "PD CLC IEC TR 61508-0:2019"],
+      ["BIP 2044:2020", "BS 2044:2020"],
+      ["ASIS/BSI BCM.01:2010", "BS BCM.01:2010"],
+    ].each do |printed, rendered|
+      it "accepts #{printed.inspect}, whose docidentifier renders #{rendered.inspect}" do
+        document = document_for(printed)
+
+        expect(document.item.docidentifier.first.content).to eq(rendered)
+        expect(document.provenance["record_id"]).to eq(printed)
+        expect(adapter.validate(document, ctx)).to be(true)
+      end
+    end
+
+    it "still rejects a document that is a different standard" do
+      document = document_for("BIP 2044:2020")
+      wrong = document.dup
+      wrong.provenance = { "record_id" => "BIP 2045:2020" }
+
+      expect { adapter.validate(wrong, ctx) }
+        .to raise_error(Relaton::Fetch::Errors::ValidationError) do |error|
+               expect(error.field).to be(:docidentifier)
+             end
+    end
+  end
+
   describe "#parse_pubid" do
     it "answers a BSI identifier for the catalogue's own designators" do
       expect(adapter.parse_pubid("BS EN 50054:1999")).to be_a(::Pubid::Bsi::Identifier)
