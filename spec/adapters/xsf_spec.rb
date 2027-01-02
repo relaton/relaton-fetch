@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/xsf/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Xsf do
   include_context "a passthrough source"
 
@@ -13,7 +9,7 @@ RSpec.describe Relaton::Fetch::Adapters::Xsf do
   # contributes that are not documents (`XEP README`, `XEP xxxx`), which current
   # pubid reads and older revisions rejected.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Xsf::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Xsf }
 
   let(:written_ids) do
     [

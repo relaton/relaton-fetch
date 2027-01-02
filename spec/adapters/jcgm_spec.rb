@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/jcgm/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Jcgm do
   include_context "a passthrough source"
 
@@ -14,7 +10,7 @@ RSpec.describe Relaton::Fetch::Adapters::Jcgm do
   # (`#index_paths`), not by the shared ones — the shared examples assert what a
   # crawl *wrote*, and the fetcher writes no guide.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Jcgm::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Jcgm }
 
   let(:written_ids) do
     [

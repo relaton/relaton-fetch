@@ -41,6 +41,10 @@ lib/relaton-fetch/
                                 (reads Adapters' autoloads; nothing is registered by hand)
   cli.rb                        CLI: Thor commands (bin/relaton-fetch)
   adapters.rb                   one autoload line per adapter
+  fetchers.rb                   one autoload line per moved flavor fetcher
+  fetchers/core.rb              Core: the moved DataFetcher base class
+  fetchers/<flavor>.rb          a moved flavor fetcher (Fetchers::<Flavor>)
+  fetchers/<flavor>/            its crawl-only support files
   adapters/<flavor>.rb          a dataset
   pacing.rb  pacing/pacer.rb  pacing/governor.rb
   workers.rb workers/pool.rb
@@ -63,6 +67,25 @@ adapter's own flags onto the Thor command before dispatch (the option set
 depends on the dataset on the command line). It is a one-shot process's
 class-level state, it touches no crawl state, and it is why the CLI is the only
 place allowed to mutate a class.
+
+## Flavor fetchers (`Relaton::Fetch::Fetchers`)
+
+The flavors' bulk crawlers — the classes the `relaton` gem used to ship as
+`Relaton::<Flavor>::DataFetcher` plus `Relaton::Core::DataFetcher` — live here
+(relaton/relaton#873 item 4/5, #932). `relaton` is client-only; everything that
+crawls is on the producer side.
+
+* `lib/relaton-fetch/fetchers/core.rb` — `Fetchers::Core`, the shared base
+  (prune guard, digest ledger, unique output paths, error reporting).
+* `lib/relaton-fetch/fetchers/<flavor>.rb` — `Fetchers::<Flavor> < Core`,
+  the moved `DataFetcher` class.
+* `lib/relaton-fetch/fetchers/<flavor>/` — the crawl-only support files
+  (scrapers, parsers) autoloaded from the flavor fetcher class.
+
+Model classes stay in `relaton` (`Relaton::<Flavor>::ItemData`,
+`Relaton::Bib::…`), and `Relaton::Core::HttpAgent` stays there too because the
+client's online lookups share it. A passthrough adapter calls
+`Relaton::Fetch::Fetchers::<Flavor>.fetch(source, **ctx.fetch_opts)`.
 
 ## The Context
 
@@ -162,7 +185,7 @@ provenance.json, crawl-report.json, .relaton-fetch-stage.txt
 | `:index_only` | nothing, by design | never called | the index build over what `data/` already holds; `data/` is never touched, and the prune step never runs |
 | raw-data (`:passthrough`, no `sources`, no pubid / model / index) | ONE synthetic record for the bulk crawl | the adapter's own bulk unit; it writes `data/` itself | `files_written` is the adapter's own count (`validate_corpus` refuses an empty extraction); no index artifact is built |
 
-`ctx.fetch_opts` is exactly what `Relaton::Core::DataFetcher.fetch` takes —
+`ctx.fetch_opts` is exactly what `Relaton::Fetch::Fetchers::Core.fetch` takes —
 `{ prune:, output:, format: "yaml" }`, with `output:` the `data/` directory —
 plus the adapter's own `extra_options`. `--force` and `--limit` stop at the
 pipeline: no flavor fetcher takes them, and in this mode `--limit` bounds the
