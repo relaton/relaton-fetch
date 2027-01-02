@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/calconnect/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Calconnect do
   include_context "a passthrough source"
 
@@ -12,7 +8,7 @@ RSpec.describe Relaton::Fetch::Adapters::Calconnect do
   # administrative directive and a short code. Every published designation
   # parses, so the corpus holds no "reported, never dropped" case.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Calconnect::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Calconnect }
 
   let(:written_ids) do
     [
@@ -67,7 +63,7 @@ RSpec.describe Relaton::Fetch::Adapters::Calconnect do
     it "names the register the fetcher reads" do
       record = adapter.enumerate(ctx).first
 
-      expect(record.url).to eq(Relaton::Calconnect::DataFetcher::ENDPOINT)
+      expect(record.url).to eq(Relaton::Fetch::Fetchers::Calconnect::ENDPOINT)
     end
   end
 

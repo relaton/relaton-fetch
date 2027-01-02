@@ -15,7 +15,7 @@ module Relaton
       # What `crawler.rb` does today, kept exactly:
       #
       #   FileUtils.rm Dir.glob('index-v*.{yaml,zip}')
-      #   Relaton::Ecma::DataFetcher.fetch(prune: true)
+      #   Relaton::Fetch::Fetchers::Ecma.fetch(prune: true)
       #   IndexV1.write          # derive_index_v1.rb
       #
       # The index wipe is gone by design, and the derivation is the interesting
@@ -44,13 +44,7 @@ module Relaton
         # @param ctx [Context]
         # @return [Object] whatever the flavor's fetcher answers
         def fetch(record, ctx)
-          # `relaton` lazy-loads a flavor's fetcher: its processor requires the
-          # file inside `fetch_data`, so nothing has loaded it by the time a
-          # crawl gets here — and `relaton-fetch list`, which reads every
-          # adapter's declarations, must not load ten crawlers to do it.
-          require "relaton/ecma/data_fetcher"
-
-          Relaton::Ecma::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+          Relaton::Fetch::Fetchers::Ecma.fetch(record.raw["source"], **ctx.fetch_opts)
         end
 
         #
@@ -77,7 +71,7 @@ module Relaton
         # same bare `ECMA-269` on every volume of it; the edition and the volume
         # live in the record's own `edition` and `extent` fields. So the parse
         # of the printed id is only half the key, and this is the other half —
-        # a mirror of the flavor fetcher's own `Relaton::Ecma::DataFetcher#index_id`,
+        # a mirror of the flavor fetcher's own `Relaton::Fetch::Fetchers::Ecma#index_id`,
         # field for field, so the index this pipeline rebuilds and the one the
         # fetcher writes are the same index. Without it 809 rows collapse to 423:
         # every edition of a number files under that number's bare id.

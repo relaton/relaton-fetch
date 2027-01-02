@@ -16,7 +16,7 @@ module Relaton
       # What `crawler.rb` does today, kept exactly:
       #
       #   if ARGV.include?("--force") then rm data/ and index-v2.{yaml,zip} end
-      #   Relaton::Calconnect::DataFetcher.fetch
+      #   Relaton::Fetch::Fetchers::Calconnect.fetch
       #   IndexV1.write or abort "crawler: no document to index; …"
       #
       # The `--force` wipe is {#prepare}'s (the uniform flag reaches the adapter
@@ -69,13 +69,7 @@ module Relaton
         # @param ctx [Context]
         # @return [Object] whatever the flavor's fetcher answers
         def fetch(record, ctx)
-          # `relaton` lazy-loads a flavor's fetcher: its processor requires the
-          # file inside `fetch_data`, so nothing has loaded it by the time a
-          # crawl gets here — and `relaton-fetch list`, which reads every
-          # adapter's declarations, must not load ten crawlers to do it.
-          require "relaton/calconnect/data_fetcher"
-
-          Relaton::Calconnect::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+          Relaton::Fetch::Fetchers::Calconnect.fetch(record.raw["source"], **ctx.fetch_opts)
         end
 
         #

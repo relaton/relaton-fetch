@@ -3,7 +3,7 @@
 `Relaton::Fetch::Adapters::Ogc` populates `relaton/relaton-data-ogc` from the
 Open Geospatial Consortium's Naming Authority register.
 
-It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Ogc::DataFetcher`
+It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Fetch::Fetchers::Ogc`
 does the whole crawl and writes `data/` and `index-v2.yaml` itself. The adapter
 declares what the dataset is, hands the fetcher today's options, and owns the
 artifacts around it — including the legacy `index-v1`, which it derives.
@@ -26,7 +26,7 @@ artifacts around it — including the legacy `index-v1`, which it derives.
 ## The crawl it wraps
 
 ```ruby
-Relaton::Ogc::DataFetcher.fetch(prune: true)   # what crawler.rb does today
+Relaton::Fetch::Fetchers::Ogc.fetch(prune: true)   # what crawler.rb does today
 OgcIndexBuilder.build_index_v1                 # -> #derive_v1_rows here
 ```
 

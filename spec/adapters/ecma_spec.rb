@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/ecma/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Ecma do
   include_context "a passthrough source"
 
@@ -13,7 +9,7 @@ RSpec.describe Relaton::Fetch::Adapters::Ecma do
   # dropped" case — and none of the 809 published pubids carries an edition or a
   # volume, so the split below is covered by #legacy_row_id rather than by data.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Ecma::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Ecma }
 
   let(:written_ids) do
     [
