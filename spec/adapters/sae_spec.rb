@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/sae/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Sae do
   include_context "a passthrough source"
 
@@ -13,7 +9,7 @@ RSpec.describe Relaton::Fetch::Adapters::Sae do
   # `SAE AE4L-78` since the year-suffixed reference became parseable, so the
   # corpus has no unparseable designation.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Sae::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Sae }
 
   let(:written_ids) do
     [
@@ -68,7 +64,7 @@ RSpec.describe Relaton::Fetch::Adapters::Sae do
     it "names the Crossref prefix the fetcher walks" do
       record = adapter.enumerate(ctx).first
 
-      expect(record.url).to eq(Relaton::Sae::DataFetcher::URL)
+      expect(record.url).to eq(Relaton::Fetch::Fetchers::Sae::URL)
     end
   end
 
@@ -155,8 +151,8 @@ RSpec.describe Relaton::Fetch::Adapters::Sae do
 
   describe "its source string" do
     it "is the only one the flavor's fetcher accepts" do
-      expect(Relaton::Sae::DataFetcher::SOURCES).to eq(%w[sae-crossref])
-      expect(adapter_class.settings[:sources]).to eq(Relaton::Sae::DataFetcher::SOURCES)
+      expect(Relaton::Fetch::Fetchers::Sae::SOURCES).to eq(%w[sae-crossref])
+      expect(adapter_class.settings[:sources]).to eq(Relaton::Fetch::Fetchers::Sae::SOURCES)
     end
   end
 end

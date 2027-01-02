@@ -16,6 +16,9 @@ module Relaton
       autoload :Core, "relaton-fetch/fetchers/core"
       autoload :Xsf, "relaton-fetch/fetchers/xsf"
       autoload :Jcgm, "relaton-fetch/fetchers/jcgm"
+      autoload :Nema, "relaton-fetch/fetchers/nema"
+      autoload :Sae, "relaton-fetch/fetchers/sae"
+      autoload :Niso, "relaton-fetch/fetchers/niso"
     end
   end
 end

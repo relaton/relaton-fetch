@@ -1,0 +1,264 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message-version": "1.0.0",
+  "message": {
+    "facets": {},
+    "total-results": 12,
+    "items": [
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/niso-rp-30-2020",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2020,
+              7,
+              6
+            ]
+          ],
+          "date-time": "2020-07-06T15:28:53Z",
+          "timestamp": 1594049333000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2020,
+              7,
+              6
+            ]
+          ]
+        },
+        "title": [
+          "NISO RP-30-2020, Manuscript Exchange Common Approach (MECA)"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "Manuscript Exchange Common Approach (MECA) Working Group",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/rp-30-2020-meca"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/niso-rp-30-2020"
+      },
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/niso-rp-30-2023",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2023,
+              6,
+              29
+            ]
+          ],
+          "date-time": "2023-06-29T21:04:50Z",
+          "timestamp": 1688072690000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2023,
+              6,
+              29
+            ]
+          ]
+        },
+        "title": [
+          "NISO RP-30-2023, Manuscript Exchange Common Approach (MECA), Version 2.0.1"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "NISO MECA Working Group and Standing Committee",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/rp-30-2023-meca"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/niso-rp-30-2023"
+      },
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/niso-rp-2005-02",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2023,
+              2,
+              7
+            ]
+          ],
+          "date-time": "2023-02-07T18:38:59Z",
+          "timestamp": 1675795139000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2005,
+              9,
+              13
+            ]
+          ]
+        },
+        "title": [
+          "NISO RP-2005-02, Search and Retrieval Results Set Metadata"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "National Information Standards Organization",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/niso-rp-2005-02-search-and-retrieval-results-set-metadata"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/niso-rp-2005-02"
+      },
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/niso-rp-40-2021",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2021,
+              11,
+              19
+            ]
+          ],
+          "date-time": "2021-11-19T20:23:08Z",
+          "timestamp": 1637353388000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2021,
+              11,
+              17
+            ]
+          ]
+        },
+        "title": [
+          "NISO JATS4R Software Citations v1.0"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "NISO JATS4R Working Group, Software Citations Subgroup",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/rp-40-2021-jats4r-software-citations-v1.0"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/niso-rp-40-2021"
+      }
+    ],
+    "next-cursor": "cursor-2"
+  }
+}

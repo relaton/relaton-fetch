@@ -1,0 +1,83 @@
+{
+ "products": [
+  {
+   "id": "prod_01KJ90Q17AW06X8RWYHJRJ88P8",
+   "handle": "best-practices-for-operating-fluorescent-lighting-systems",
+   "title": "Best Practices for Operating Fluorescent Lighting Systems",
+   "subtitle": "NEMA LSD 27-2012",
+   "status": "published",
+   "created_at": "2026-02-24T23:45:54.412Z",
+   "updated_at": "2026-02-24T23:45:54.602Z",
+   "standards_product": {
+    "id": "01KJ90Q1DVNASQQ3375TACVD5H",
+    "docId": "100644",
+    "publicationDate": "2012-08-01",
+    "productStatus": "published",
+    "modifiedDate": "2026-02-24T23:45:54.616Z"
+   },
+   "variants": [
+    {
+     "id": "variant_01KJ90Q1GQBP2X7BVAKP54H1PG",
+     "title": "PDF (Immediate Download) / English",
+     "metadata": {
+      "fileSize": "291 KB",
+      "pageCount": 8,
+      "fileFormat": "PDF",
+      "deliveryMethod": "download"
+     }
+    },
+    {
+     "id": "variant_01KJ90Q1RK072YZRRK2HWR1A32",
+     "title": "Printed Edition (Ships in 2-5 business days) / English",
+     "metadata": {
+      "fileSize": "291 KB",
+      "pageCount": 8,
+      "fileFormat": "Hardcopy",
+      "deliveryMethod": "shipping"
+     }
+    }
+   ]
+  },
+  {
+   "id": "prod_01KJ90M2CGBYSKCQE0BC47KYRJ",
+   "handle": "application-profile-for-datex-asn-ap-datex",
+   "title": "Application Profile for DATEX-ASN (AP-DATEX)",
+   "subtitle": "NTCIP 2304:2002",
+   "status": "published",
+   "created_at": "2026-02-24T23:44:17.297Z",
+   "updated_at": "2026-02-24T23:44:17.502Z",
+   "standards_product": {
+    "id": "01KJ90M2KFASPVF3Q2M4Y432T9",
+    "docId": "100019",
+    "publicationDate": "2006-02-26",
+    "productStatus": "published",
+    "modifiedDate": "2026-02-24T23:44:17.515Z"
+   },
+   "variants": [
+    {
+     "id": "variant_01KJ90M2PBZQWAYS5H62F5FSFY",
+     "title": "PDF (Immediate Download) / English",
+     "metadata": {
+      "fileSize": "173 KB",
+      "pageCount": 22,
+      "fileFormat": "PDF",
+      "deliveryMethod": "download"
+     }
+    },
+    {
+     "id": "variant_01KJ90M32SMJZPKQQ21X5V6HFW",
+     "title": "Printed Edition (Ships in 2-5 business days) / English",
+     "metadata": {
+      "fileSize": "173 KB",
+      "pageCount": 22,
+      "fileFormat": "Hardcopy",
+      "deliveryMethod": "shipping"
+     }
+    }
+   ]
+  }
+ ],
+ "count": 5,
+ "offset": 3,
+ "limit": 100
+}

@@ -1,0 +1,264 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message-version": "1.0.0",
+  "message": {
+    "facets": {},
+    "total-results": 12,
+    "items": [
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/ansi.niso.z39.88-2004r2010",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2023,
+              3,
+              19
+            ]
+          ],
+          "date-time": "2023-03-19T17:58:05Z",
+          "timestamp": 1679248685000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2010,
+              5,
+              13
+            ]
+          ]
+        },
+        "title": [
+          "ANSI/NISO Z39.88-2004 (R2010), The OpenURL Framework for Context-Sensitive Services"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "National Information Standards Organization",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/z3988-2004-r2010"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/ansi.niso.z39.88-2004r2010"
+      },
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/ansi.niso.z39.78-2000r2018",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2023,
+              3,
+              19
+            ]
+          ],
+          "date-time": "2023-03-19T17:58:05Z",
+          "timestamp": 1679248685000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2018,
+              3,
+              16
+            ]
+          ]
+        },
+        "title": [
+          "ANSI/NISO/LBC Z39.78-2000 (R2018), Library Binding"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "National Information Standards Organization",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "vocabulary": "crossref",
+                "role": "author"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/z3978-2000-r2018"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/ansi.niso.z39.78-2000r2018"
+      },
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/ansi.niso.z39.83-2-2012",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2023,
+              3,
+              19
+            ]
+          ],
+          "date-time": "2023-03-19T17:58:05Z",
+          "timestamp": 1679248685000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2012,
+              8,
+              9
+            ]
+          ]
+        },
+        "title": [
+          "ANSI/NISO Z39.83-2-2012, NISO Circulation Interchange Protocol (NCIP) Part 2: Implementation Profile 1 (version 2.02)"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "National Information Standards Organization NCIP Standing Committee",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/z3983-2012-ncip-pt2"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/ansi.niso.z39.83-2-2012"
+      },
+      {
+        "publisher-location": "Baltimore, MD",
+        "standards-body": {
+          "name": "National Information Standards Organization",
+          "acronym": "NISO"
+        },
+        "publisher": "NISO",
+        "DOI": "10.3789/ansi.niso.z39.23-1997s2015",
+        "type": "standard",
+        "created": {
+          "date-parts": [
+            [
+              2023,
+              3,
+              19
+            ]
+          ],
+          "date-time": "2023-03-19T17:58:05Z",
+          "timestamp": 1679248685000
+        },
+        "approved": {
+          "date-parts": [
+            [
+              2015,
+              4,
+              6
+            ]
+          ]
+        },
+        "title": [
+          "ANSI/NISO Z39.23-1997 (S2015), Standard Technical Report Number Format and Creation"
+        ],
+        "prefix": "10.3789",
+        "author": [
+          {
+            "name": "National Information Standards Organization",
+            "sequence": "first",
+            "affiliation": [],
+            "role": [
+              {
+                "role": "author",
+                "vocabulary": "crossref"
+              }
+            ]
+          }
+        ],
+        "container-title": [],
+        "resource": {
+          "primary": {
+            "URL": "https://www.niso.org/publications/z39.23-1997-s2015"
+          }
+        },
+        "subtitle": [],
+        "short-title": [],
+        "issued": {
+          "date-parts": [
+            [
+              null
+            ]
+          ]
+        },
+        "URL": "https://doi.org/10.3789/ansi.niso.z39.23-1997s2015"
+      }
+    ],
+    "next-cursor": "cursor-3"
+  }
+}

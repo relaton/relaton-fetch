@@ -15,7 +15,7 @@ module Relaton
       # What `crawler.rb` does today, kept exactly:
       #
       #   FileUtils.rm Dir.glob("index-v*.{yaml,zip}")
-      #   Relaton::Niso::DataFetcher.fetch "niso-crossref", prune: true
+      #   Relaton::Fetch::Fetchers::Niso.fetch "niso-crossref", prune: true
       #
       # The source string is checked, not decorative: the fetcher raises
       # `ArgumentError` for anything but `niso-crossref`.
@@ -49,13 +49,7 @@ module Relaton
         # @param ctx [Context]
         # @return [Object] whatever the flavor's fetcher answers
         def fetch(record, ctx)
-          # `relaton` lazy-loads a flavor's fetcher: its processor requires the
-          # file inside `fetch_data`, so nothing has loaded it by the time a
-          # crawl gets here — and `relaton-fetch list`, which reads every
-          # adapter's declarations, must not load ten crawlers to do it.
-          require "relaton/niso/data_fetcher"
-
-          Relaton::Niso::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+          Relaton::Fetch::Fetchers::Niso.fetch(record.raw["source"], **ctx.fetch_opts)
         end
 
         #

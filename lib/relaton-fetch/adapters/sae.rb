@@ -17,7 +17,7 @@ module Relaton
       # What `crawler.rb` does today, kept exactly:
       #
       #   FileUtils.rm Dir.glob("index-v*.{yaml,zip}")
-      #   Relaton::Sae::DataFetcher.fetch "sae-crossref", prune: true
+      #   Relaton::Fetch::Fetchers::Sae.fetch "sae-crossref", prune: true
       #
       # The index wipe is gone by design: the pipeline rebuilds `index-v2.yaml`
       # from `data/`, so there is no stale index to delete. `data/` is kept, not
@@ -46,13 +46,7 @@ module Relaton
         # @param ctx [Context]
         # @return [Object] whatever the flavor's fetcher answers
         def fetch(record, ctx)
-          # `relaton` lazy-loads a flavor's fetcher: its processor requires the
-          # file inside `fetch_data`, so nothing has loaded it by the time a
-          # crawl gets here — and `relaton-fetch list`, which reads every
-          # adapter's declarations, must not load ten crawlers to do it.
-          require "relaton/sae/data_fetcher"
-
-          Relaton::Sae::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+          Relaton::Fetch::Fetchers::Sae.fetch(record.raw["source"], **ctx.fetch_opts)
         end
 
         #

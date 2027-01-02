@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/niso/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Niso do
   include_context "a passthrough source"
 
@@ -11,7 +7,7 @@ RSpec.describe Relaton::Fetch::Adapters::Niso do
   # relaton-data-niso: two of the RP series and two joint ANSI/NISO
   # designations, which are the two grammars one index has to hold.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Niso::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Niso }
 
   let(:written_ids) do
     [

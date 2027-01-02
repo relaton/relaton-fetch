@@ -25,7 +25,7 @@ dataset whose index rows **mix two pubid grammars**.
 ## The crawl it wraps
 
 ```ruby
-Relaton::Niso::DataFetcher.fetch "niso-crossref", prune: true   # what crawler.rb does today
+Relaton::Fetch::Fetchers::Niso.fetch "niso-crossref", prune: true   # what crawler.rb does today
 ```
 
 One cursor-paged Crossref request covers the whole ~86-record corpus (`rows:

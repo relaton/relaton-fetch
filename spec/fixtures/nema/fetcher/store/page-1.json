@@ -1,0 +1,121 @@
+{
+ "products": [
+  {
+   "id": "prod_01KHBTW782MY71H4X23M3PWD1T",
+   "handle": "magnet-wire",
+   "title": "Magnet Wire",
+   "subtitle": "ANSI NEMA MW 01000-2025",
+   "status": "published",
+   "created_at": "2026-02-13T15:45:54.438Z",
+   "updated_at": "2026-11-04T14:23:55.605Z",
+   "standards_product": {
+    "id": "01KHBTW7JW0MD3Y9KR5NCACWP0",
+    "docId": "100227",
+    "publicationDate": "2025-12-03",
+    "productStatus": "published",
+    "modifiedDate": "2026-03-05T14:11:45.937Z"
+   },
+   "variants": [
+    {
+     "id": "variant_01KHBTW8435CZV2D0PBVC9ZA7F",
+     "title": "Printed Edition (Ships in 2-5 business days) / English",
+     "metadata": {
+      "fileSize": "6.54 MB",
+      "pageCount": 310,
+      "fileFormat": "Hardcopy",
+      "deliveryMethod": "shipping"
+     }
+    },
+    {
+     "id": "variant_01KHBTW7PFB383FJGVPRW7ERQ9",
+     "title": "PDF (Immediate Download) / English",
+     "metadata": {
+      "fileSize": "6.54 MB",
+      "pageCount": 310,
+      "fileFormat": "PDF",
+      "deliveryMethod": "download"
+     }
+    }
+   ]
+  },
+  {
+   "id": "prod_01M4TM4ST8YMPRJPKBAWR79M92",
+   "handle": "nema-bece-design-motors",
+   "title": "NEMA BE/CE Design Motors",
+   "subtitle": "NEMA MG 10070-2026",
+   "status": "published",
+   "created_at": "2026-10-13T12:35:06.698Z",
+   "updated_at": "2026-10-13T12:40:42.000Z",
+   "standards_product": {
+    "id": "01M4TM4T4GZ8Q2YD43SX8T00NG",
+    "docId": "R79M92",
+    "publicationDate": "2026-10-09",
+    "productStatus": "published",
+    "modifiedDate": "2026-10-13T12:40:42.195Z"
+   },
+   "variants": [
+    {
+     "id": "variant_01M4TM4TPJGR342169VHNJR33H",
+     "title": "Printed Edition (Ships in 2-5 business days) / English",
+     "metadata": {
+      "fileSize": "379 KB",
+      "pageCount": 17,
+      "fileFormat": "Hardcopy",
+      "deliveryMethod": "shipping"
+     }
+    },
+    {
+     "id": "variant_01M4TM4TBYGXNX6SBDBN8YR33V",
+     "title": "PDF (Immediate Download) / English",
+     "metadata": {
+      "fileSize": "379 KB",
+      "pageCount": 17,
+      "fileFormat": "PDF",
+      "deliveryMethod": "download"
+     }
+    }
+   ]
+  },
+  {
+   "id": "prod_01KJ90V9MHKQ0Y33VST8FVZG6E",
+   "handle": "calendered-aramid-papers-used-for-electrical-insulation",
+   "title": "Calendered Aramid Papers Used for Electrical Insulation",
+   "subtitle": "ANSI/NEMA FI 3-2004",
+   "status": "published",
+   "created_at": "2026-02-24T23:48:14.098Z",
+   "updated_at": "2026-02-24T23:48:14.279Z",
+   "standards_product": {
+    "id": "01KJ90V9TPZ9249XRYVY2HV0V9",
+    "docId": "100238",
+    "publicationDate": "2004-09-29",
+    "productStatus": "published",
+    "modifiedDate": "2026-02-24T23:48:14.290Z"
+   },
+   "variants": [
+    {
+     "id": "variant_01KJ90V9XFQMAKPKY8NCSJCNVS",
+     "title": "PDF (Immediate Download) / English",
+     "metadata": {
+      "fileSize": "165 KB",
+      "pageCount": 17,
+      "fileFormat": "PDF",
+      "deliveryMethod": "download"
+     }
+    },
+    {
+     "id": "variant_01KJ90VA5N8511YXCD7GQD4091",
+     "title": "Printed Edition (Ships in 2-5 business days) / English",
+     "metadata": {
+      "fileSize": "165 KB",
+      "pageCount": 17,
+      "fileFormat": "Hardcopy",
+      "deliveryMethod": "shipping"
+     }
+    }
+   ]
+  }
+ ],
+ "count": 5,
+ "offset": 0,
+ "limit": 100
+}
