@@ -25,7 +25,7 @@ index — and it is the fleet's dataset whose single index is named `index-v1`.
 ## The crawl it wraps
 
 ```ruby
-Relaton::Jcgm::DataFetcher.fetch("bipm-data-outcomes", prune: true)  # the meetings
+Relaton::Fetch::Fetchers::Jcgm.fetch("bipm-data-outcomes", prune: true)  # the meetings
 Dir["static/**/*.{yml,yaml}"].sort.each { |f| fetcher.add_to_index doc["docnumber"], f }
 fetcher.index.save
 ```

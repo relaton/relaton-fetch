@@ -113,7 +113,7 @@ end
       # loading ten crawlers to read ten declarations.
       require "relaton/cie/data_fetcher"
 
-      Relaton::Cie::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+      Relaton::Fetch::Fetchers::Cie.fetch(record.raw["source"], **ctx.fetch_opts)
     end
 
     def validate_corpus(ctx)
@@ -125,7 +125,7 @@ end
   filesystem (a `data/` snapshot before and after each source), so one source
   may write thousands of files or one.
 
-  `ctx.fetch_opts` is what `Relaton::Core::DataFetcher.fetch` actually takes —
+  `ctx.fetch_opts` is what `Relaton::Fetch::Fetchers::Core.fetch` actually takes —
   `{ prune:, output:, format: "yaml" }`, with `output:` the **`data/`
   directory** (the fetcher writes `<output>/<file>.yaml`) — plus the adapter's
   `extra_options` for a flavor fetcher that takes more of its own. A source that

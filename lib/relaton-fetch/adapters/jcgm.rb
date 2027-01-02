@@ -8,7 +8,7 @@ module Relaton
       # `relaton-data-jcgm` publishes them.
       #
       # A **wrapped** dataset with two record sets and **one** index:
-      # `Relaton::Jcgm::DataFetcher` harvests the meeting proceedings out of a
+      # `Relaton::Fetch::Fetchers::Jcgm` harvests the meeting proceedings out of a
       # local checkout of `metanorma/bipm-data-outcomes` into `data/`, and the
       # curated guide/GUM/VIM records are hand-maintained YAMLs in the
       # repository's own `static/` tree. Both are indexed into `index-v1.yaml` —
@@ -19,7 +19,7 @@ module Relaton
       # What `crawler.rb` does today, kept exactly:
       #
       #   git clone https://github.com/metanorma/bipm-data-outcomes (unless present)
-      #   Relaton::Jcgm::DataFetcher.fetch("bipm-data-outcomes", prune: true)
+      #   Relaton::Fetch::Fetchers::Jcgm.fetch("bipm-data-outcomes", prune: true)
       #   Dir["static/**/*.{yml,yaml}"].sort.each { |f| fetcher.add_to_index doc["docnumber"], f }
       #   fetcher.index.save
       #   Zip::File.open("index-v1.zip", create: true) { … }
@@ -90,14 +90,8 @@ module Relaton
         # @return [Object] whatever the flavor's fetcher answers
         #
         def fetch(record, ctx)
-          # `relaton` lazy-loads a flavor's fetcher: its processor requires the
-          # file inside `fetch_data`, so nothing has loaded it by the time a
-          # crawl gets here — and `relaton-fetch list`, which reads every
-          # adapter's declarations, must not load ten crawlers to do it.
-          require "relaton/jcgm/data_fetcher"
-
           Dir.chdir(ctx.output_dir) do
-            Relaton::Jcgm::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+            Relaton::Fetch::Fetchers::Jcgm.fetch(record.raw["source"], **ctx.fetch_opts)
           end
         end
 

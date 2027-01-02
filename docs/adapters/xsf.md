@@ -3,7 +3,7 @@
 `Relaton::Fetch::Adapters::Xsf` populates `relaton/relaton-data-xsf` from the
 XMPP Standards Foundation's XEP index.
 
-It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Xsf::DataFetcher`
+It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Fetch::Fetchers::Xsf`
 does the whole crawl (it reads the reference list at `xmpp.org/extensions/refs/`,
 fetches each XEP and converts its XML with `Relaton::Bib::Converter::BibXml`, and
 writes `data/` plus `index-v2.yaml` itself). Like JIS, it refuses to publish an
@@ -27,7 +27,7 @@ empty corpus.
 ## The crawl it wraps
 
 ```ruby
-Relaton::Xsf::DataFetcher.fetch(prune: true)          # what crawler.rb does today
+Relaton::Fetch::Fetchers::Xsf.fetch(prune: true)          # what crawler.rb does today
 rows = IndexV1.write
 abort "No documents fetched; …" if rows.nil?          # -> #validate_corpus here
 ```

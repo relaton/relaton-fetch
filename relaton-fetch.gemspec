@@ -70,6 +70,9 @@ Gem::Specification.new do |spec|
   # downloads (`Relaton::Index`, `url:`).
   spec.add_dependency "rubyzip", "~> 3.7", ">= 3.7.0"
   spec.add_dependency "logger", "~> 1.6"
+  # The moved Core fetcher base reads/writes the digest ledger through
+  # Yeptris::Psych (relaton#873); pin matches relaton's own floor.
+  spec.add_dependency "yeptris", "~> 0.6.51"
 
   spec.add_development_dependency "rake", "~> 13.0"
   spec.add_development_dependency "rspec", "~> 3.13"

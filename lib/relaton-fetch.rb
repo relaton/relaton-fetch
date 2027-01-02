@@ -34,6 +34,7 @@ module Relaton
     autoload :Telemetry, "relaton-fetch/telemetry"
     autoload :Registry, "relaton-fetch/registry"
     autoload :Adapters, "relaton-fetch/adapters"
+    autoload :Fetchers, "relaton-fetch/fetchers"
     autoload :CLI, "relaton-fetch/cli"
   end
 end
