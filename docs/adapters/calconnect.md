@@ -5,7 +5,7 @@
 `standards.calconnect.org`.
 
 It is a **wrapped** dataset (`mode :passthrough`):
-`Relaton::Calconnect::DataFetcher` does the whole crawl and writes `data/` and
+`Relaton::Fetch::Fetchers::Calconnect` does the whole crawl and writes `data/` and
 the pubid `index-v2` itself. The adapter declares what the dataset is, hands the
 fetcher today's options, and owns the legacy index and the artifacts around the
 fetch — the index zip and release manifest, `provenance.json`,
@@ -29,7 +29,7 @@ fetch — the index zip and release manifest, `provenance.json`,
 ## The crawl it wraps
 
 ```ruby
-Relaton::Calconnect::DataFetcher.fetch(prune: true)   # what crawler.rb does today
+Relaton::Fetch::Fetchers::Calconnect.fetch(prune: true)   # what crawler.rb does today
 ```
 
 The fetcher sends one conditional `GET` for `catalog.json`. Its `items` list the

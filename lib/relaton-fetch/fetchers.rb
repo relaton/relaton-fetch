@@ -3,7 +3,7 @@
 module Relaton
   module Fetch
     #
-    # The three flavors' own crawlers, moved out of the `relaton` gem
+    # The flavors' own crawlers, moved out of the `relaton` gem
     # (relaton/relaton#873 item 4/5, #932). One file per flavor and one
     # `autoload` line each, exactly like `Adapters`:
     #
@@ -19,6 +19,10 @@ module Relaton
       autoload :Nema, "relaton-fetch/fetchers/nema"
       autoload :Sae, "relaton-fetch/fetchers/sae"
       autoload :Niso, "relaton-fetch/fetchers/niso"
+      autoload :Calconnect, "relaton-fetch/fetchers/calconnect"
+      autoload :Ogc, "relaton-fetch/fetchers/ogc"
+      autoload :Iana, "relaton-fetch/fetchers/iana"
+      autoload :Ecma, "relaton-fetch/fetchers/ecma"
     end
   end
 end

@@ -14,6 +14,7 @@ require "rspec"
 # fulfils.
 Dir[File.expand_path("support/shared_examples/*.rb", __dir__)].sort.each { |f| require f }
 require File.expand_path("support/spec_adapters", __dir__)
+require File.expand_path("support/vcr", __dir__)
 
 # Set environment variables for the duration of a block, restoring them after.
 module EnvHelper

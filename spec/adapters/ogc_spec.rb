@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/ogc/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Ogc do
   include_context "a passthrough source"
 
@@ -16,7 +12,7 @@ RSpec.describe Relaton::Fetch::Adapters::Ogc do
   # designation is `08-069r2`. The v1 index keys on the designation verbatim,
   # which is what the released client searches for.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Ogc::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Ogc }
 
   let(:written_ids) { %w[02-112 03-064r1 08-069r2 08-127] }
   let(:unparseable_id) { nil }
@@ -58,7 +54,7 @@ RSpec.describe Relaton::Fetch::Adapters::Ogc do
     it "names the register document the fetcher reads" do
       record = adapter.enumerate(ctx).first
 
-      expect(record.url).to eq(Relaton::Ogc::DataFetcher::ENDPOINT)
+      expect(record.url).to eq(Relaton::Fetch::Fetchers::Ogc::ENDPOINT)
     end
   end
 

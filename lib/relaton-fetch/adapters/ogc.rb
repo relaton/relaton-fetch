@@ -17,7 +17,7 @@ module Relaton
       # What `crawler.rb` does today, kept exactly:
       #
       #   FileUtils.rm Dir.glob("index-*")
-      #   Relaton::Ogc::DataFetcher.fetch(prune: true)
+      #   Relaton::Fetch::Fetchers::Ogc.fetch(prune: true)
       #   OgcIndexBuilder.build_index_v1
       #
       # The index wipe is gone by design: the pipeline rebuilds
@@ -51,13 +51,7 @@ module Relaton
         # @param ctx [Context]
         # @return [Object] whatever the flavor's fetcher answers
         def fetch(record, ctx)
-          # `relaton` lazy-loads a flavor's fetcher: its processor requires the
-          # file inside `fetch_data`, so nothing has loaded it by the time a
-          # crawl gets here — and `relaton-fetch list`, which reads every
-          # adapter's declarations, must not load ten crawlers to do it.
-          require "relaton/ogc/data_fetcher"
-
-          Relaton::Ogc::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+          Relaton::Fetch::Fetchers::Ogc.fetch(record.raw["source"], **ctx.fetch_opts)
         end
 
         #

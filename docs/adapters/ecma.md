@@ -3,7 +3,7 @@
 `Relaton::Fetch::Adapters::Ecma` populates `relaton/relaton-data-ecma` from ECMA
 International's publications index.
 
-It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Ecma::DataFetcher`
+It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Fetch::Fetchers::Ecma`
 does the whole crawl and writes `data/` and `index-v2.yaml` itself. This is the
 fleet's worked example of a legacy index **derived from the structured one**
 rather than from `data/`.
@@ -26,7 +26,7 @@ rather than from `data/`.
 ## The crawl it wraps
 
 ```ruby
-Relaton::Ecma::DataFetcher.fetch(prune: true)   # what crawler.rb does today
+Relaton::Fetch::Fetchers::Ecma.fetch(prune: true)   # what crawler.rb does today
 IndexV1.write                                   # derive_index_v1.rb
 ```
 
@@ -48,7 +48,7 @@ what the first relaton-fetch crawl did: 809 published rows rewritten to 423, wit
 `data/` intact at 809 files and the API reporting 423 documents.
 
 `#index_pubid` is the fix, and a mirror of the fetcher's own
-`Relaton::Ecma::DataFetcher#index_id`, field for field:
+`Relaton::Fetch::Fetchers::Ecma#index_id`, field for field:
 
 ```ruby
 def index_pubid(pubid, item)

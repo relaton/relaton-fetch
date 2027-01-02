@@ -4,7 +4,7 @@
 registries, read out of the `ietf-tools/iana-registries` mirror.
 
 It is a **wrapped** dataset over a cloned source (`mode :passthrough`):
-`Relaton::Iana::DataFetcher` reads every registry XML under `iana-registries/`, writes
+`Relaton::Fetch::Fetchers::Iana` reads every registry XML under `iana-registries/`, writes
 `data/` and the pubid `index-v2` itself, and **aliases** a registry that carries no
 record of its own onto the file of the registry that holds its records. The adapter
 declares what the dataset is, clones the source, and owns both indexes' extra rules.
@@ -28,7 +28,7 @@ declares what the dataset is, clones the source, and owns both indexes' extra ru
 
 ```ruby
 FileUtils.rm_rf "data"
-Relaton::Iana::DataFetcher.fetch      # what crawler.rb does today
+Relaton::Fetch::Fetchers::Iana.fetch      # what crawler.rb does today
 IanaIndexBuilder.build_index_v1       # index_builder.rb
 ```
 

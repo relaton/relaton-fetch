@@ -10,7 +10,7 @@ module Relaton
       # IANA — the Internet Assigned Numbers Authority's registries, as
       # `relaton-data-iana` publishes them.
       #
-      # A **wrapped** dataset over a cloned source: `Relaton::Iana::DataFetcher`
+      # A **wrapped** dataset over a cloned source: `Relaton::Fetch::Fetchers::Iana`
       # reads every registry XML under `iana-registries/` (the `ietf-tools` mirror
       # of the registries), writes `data/` and the pubid `index-v2` itself, and
       # **aliases** a registry that carries no record of its own onto the file of
@@ -22,7 +22,7 @@ module Relaton
       #   FileUtils.rm Dir.glob("index-*")
       #   git clone https://github.com/ietf-tools/iana-registries.git iana-registries
       #   FileUtils.rm_rf "data"
-      #   Relaton::Iana::DataFetcher.fetch
+      #   Relaton::Fetch::Fetchers::Iana.fetch
       #   IanaIndexBuilder.build_index_v1          # index_builder.rb
       #
       # The index wipe is gone by design (the pipeline rebuilds both indexes from
@@ -92,14 +92,8 @@ module Relaton
         # @return [Object] whatever the flavor's fetcher answers
         #
         def fetch(record, ctx)
-          # `relaton` lazy-loads a flavor's fetcher: its processor requires the
-          # file inside `fetch_data`, so nothing has loaded it by the time a
-          # crawl gets here — and `relaton-fetch list`, which reads every
-          # adapter's declarations, must not load ten crawlers to do it.
-          require "relaton/iana/data_fetcher"
-
           Dir.chdir(ctx.output_dir) do
-            Relaton::Iana::DataFetcher.fetch(record.raw["source"], **ctx.fetch_opts)
+            Relaton::Fetch::Fetchers::Iana.fetch(record.raw["source"], **ctx.fetch_opts)
           end
         end
 

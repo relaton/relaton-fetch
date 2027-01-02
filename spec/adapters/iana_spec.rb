@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/iana/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Iana do
   include_context "a passthrough source"
 
@@ -14,7 +10,7 @@ RSpec.describe Relaton::Fetch::Adapters::Iana do
   # `rpki-signed-objects`). Every published designation parses, so the corpus holds
   # no "reported, never dropped" case.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Iana::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Iana }
 
   let(:written_ids) do
     [
