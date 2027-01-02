@@ -14,7 +14,7 @@ gemspec
 # platform leg (lutaml/lutaml#1937), so this resolves to a source build.
 # Linux is unaffected (the 4.1 ubuntu leg is green without this). Return to
 # the released pin with the next lutaml release that carries the fix.
-gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "569a6e18db93d47a48b4fb07c8e53745686875ef"
+gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "be72de035a8416ca5909aaa7d300ed6d13702bcc"
 
 # BOOTSTRAP PIN — relaton main carries the fetch/client split this gem is the
 # producer half of (relaton/relaton#873, #861). Drop this line once a released
