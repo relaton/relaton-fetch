@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# The flavor's fetcher, which the adapter requires inside `#fetch` (relaton
-# lazy-loads it). Naming the constant in a spec loads it the same way.
-require "relaton/nema/data_fetcher"
-
 RSpec.describe Relaton::Fetch::Adapters::Nema do
   include_context "a passthrough source"
 
@@ -13,7 +9,7 @@ RSpec.describe Relaton::Fetch::Adapters::Nema do
   # published corpus is 927 records of which 253 are like that: they are written
   # to data/, left out of index-v2 and reported as crawl errors.
   let(:adapter_class) { described_class }
-  let(:flavor_fetcher) { Relaton::Nema::DataFetcher }
+  let(:flavor_fetcher) { Relaton::Fetch::Fetchers::Nema }
 
   let(:written_ids) do
     [

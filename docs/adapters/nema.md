@@ -4,7 +4,7 @@
 NEMA Standards Store (`makeitelectric.store`), which serves the National
 Electrical Manufacturers Association's catalogue.
 
-It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Nema::DataFetcher`
+It is a **wrapped** dataset (`mode :passthrough`): `Relaton::Fetch::Fetchers::Nema`
 does the whole crawl and writes `data/` plus `index-v2.yaml` itself.
 
 ## Declarations
@@ -25,7 +25,7 @@ does the whole crawl and writes `data/` plus `index-v2.yaml` itself.
 ## The crawl it wraps
 
 ```ruby
-Relaton::Nema::DataFetcher.fetch "nema-store", prune: true   # what crawler.rb does today
+Relaton::Fetch::Fetchers::Nema.fetch "nema-store", prune: true   # what crawler.rb does today
 ```
 
 `GET /store/products`, paged 100 at a time with limit/offset, one request a

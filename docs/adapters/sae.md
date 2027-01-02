@@ -4,7 +4,7 @@
 International's Crossref deposits.
 
 It is a **wrapped** dataset (`mode :passthrough`):
-`Relaton::Sae::DataFetcher` does the whole crawl and writes `data/` plus the
+`Relaton::Fetch::Fetchers::Sae` does the whole crawl and writes `data/` plus the
 pubid `index-v2` itself.
 
 ## Declarations
@@ -25,7 +25,7 @@ pubid `index-v2` itself.
 ## The crawl it wraps
 
 ```ruby
-Relaton::Sae::DataFetcher.fetch "sae-crossref", prune: true   # what crawler.rb does today
+Relaton::Fetch::Fetchers::Sae.fetch "sae-crossref", prune: true   # what crawler.rb does today
 ```
 
 sae.org answers a script with a CAPTCHA, and Crossref's text search does not find
